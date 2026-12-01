@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FCF9F4">
+  <title>E-vote</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="js/interface/navigation.js"></script>
+  <style>
+    /* Écran d'attente très bref, pendant le choix de la première page */
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #FCF9F4; }
+    [data-bs-theme="dark"] body { background: #0E1A2B; }
+    img { width: 56px; height: 56px; opacity: .9; }
+  </style>
+</head>
+<body>
+  <!--
+    Point d'entrée d'E-vote (responsable : Bryan).
+    Le lien imprimé sur chaque carte de vote ouvre cette page avec un # (#v=1&e=…) :
+    elle redirige aussitôt vers l'écran de vérification de l'électeur, en gardant le #.
+    Sans #, elle ouvre l'accueil.
+  -->
+  <img src="assets/logo.svg" alt="E-vote">
+  <noscript>E-vote a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur.</noscript>
+  <script>Navigation.routeInitiale();</script>
+</body>
+</html>
