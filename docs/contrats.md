@@ -199,7 +199,7 @@ Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 
 ### Sécurité (Arold, `js/securite.js`, classe `Securite`, méthodes statiques)
 
-Disponibles (sprint 0) :
+Disponibles :
 
 ```
 Securite.genererScellement()                          → Promise<{ publique, privee }>
@@ -214,19 +214,40 @@ Securite.importerVerification(texte)                  → Promise<CryptoKey>
 Securite.importerPrivee(texte, usage, exportable)     → Promise<CryptoKey>
 Securite.empreinteCle(texte)                          → Promise<string>
 Securite.canonique(objet)                             → string
+Securite.aleatoire(alphabet, longueur)                → string
+Securite.creerElection()                              → Promise<{ id, scellement, signature }>
+Securite.signerFiche(champs, cleSignature)            → Promise<Fiche>
+Securite.verifierFiche(fiche, lien)                   → Promise<boolean>
 ```
+
+`lien` = `{ e, o }` renvoyé par `Cartes.lireLien`. `signerFiche` reçoit les champs du contrat 6 sans `signature` et renvoie la fiche signée.
+`verifierFiche` contrôle `v`, l'identifiant, le cachet (clé de la fiche = `o` du lien) et la signature.
+
+### Cartes (Arold, `js/cartes.js`, classe `Cartes`, méthodes statiques, à charger après `securite.js`)
+
+Disponibles (sprint 1) :
+
+```
+Cartes.creerCartes(nombre)                            → Promise<Carte[]>
+Cartes.tamponsPublics(cartes, rang)                   → string[]
+Cartes.construireLien(base, idElection, cachet, carte) → string
+Cartes.lireLien(adresse = location.hash)              → { e, o, c, s } | null
+Cartes.effacerAdresse()                               → void
+Cartes.importerTampons(c)                             → Promise<CryptoKey[]>
+```
+
+- `Carte` = `{ code, tampons: [{ publique, privee } × 3] }` ; `code` = code de secours de 8 caractères (alphabet sans O, 0, I, 1), unique dans le lot.
+- La réserve se prépare en demandant plus de cartes : `nombre` = électeurs + cartes de secours.
+- `tamponsPublics(cartes, 1)` donne le champ `tampons` de la fiche de l'élection de rang 1 (2 et 3 pour les élections liées).
+- `cachet` dans `construireLien` = `Securite.empreinteCle` de la clé de signature de l'organisateur (champ `o`).
+- `lireLien` renvoie `null` si le lien est mal formé ; sinon `c` contient les 3 clés privées de tampon, à passer à `importerTampons`. Appeler `effacerAdresse()` juste après la lecture.
 
 Prévues (les noms peuvent encore changer, ils seront figés au sprint 1) :
 
 ```
-Securite.creerElection()                              → Promise<{ id, scellement, signature }>
-Securite.signerFiche(fiche, cleSignature)             → Promise<Fiche>
-Securite.verifierFiche(fiche, lien)                   → Promise<boolean>
 Securite.scellerBulletin(choix, fiche, tampon)        → Promise<Bulletin>
 Securite.controler(bulletin, fiche, registre, etat)   → Promise<{ valide, raison }>
 Securite.signerCloture(cleSignature, cleOuverture)    → Promise<Ordre>
-Cartes.creerCartes(fiche, nombre, reserve)            → Promise<Carte[]>
-Cartes.lireLien(adresse)                              → Carte
 Cartes.annuler(codeSecours, cleSignature)             → Promise<Annulation>
 ```
 
