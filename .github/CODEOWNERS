@@ -1,0 +1,24 @@
+# Propriétaire de chaque fichier : GitHub le propose automatiquement comme relecteur.
+# Remplacer chaque @pseudo-... par le vrai nom d'utilisateur GitHub, puis retirer le # en début de ligne.
+
+# /js/reseau.js                @pseudo-titi
+# /js/securite.js              @pseudo-arold
+# /js/cartes.js                @pseudo-arold
+# /js/stockage.js              @pseudo-adriana
+# /js/qrcode.js                @pseudo-adriana
+# /js/empreinte.js             @pseudo-adriana
+# /js/comptage.js              @pseudo-adriana
+# /index.html                  @pseudo-bryan
+# /css/charte.css              @pseudo-bryan
+# /js/interface/navigation.js  @pseudo-bryan
+# /js/interface/en-direct.js   @pseudo-bryan
+# /js/interface/resultats.js   @pseudo-bryan
+# /js/interface/projection.js  @pseudo-bryan
+# /js/interface/proces-verbal.js @pseudo-bryan
+# /js/interface/composants.js  @pseudo-erna
+# /js/interface/electeur.js    @pseudo-erna
+# /pages/electeur-*            @pseudo-erna
+# /js/interface/organisateur.js @pseudo-helene
+# /pages/organisateur-*        @pseudo-helene
+# /imprimables/                @pseudo-helene
+# /docs/contrats.md            @pseudo-titi @pseudo-arold @pseudo-adriana

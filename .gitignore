@@ -1,0 +1,12 @@
+# Système
+.DS_Store
+Thumbs.db
+
+# Éditeur : on partage seulement les réglages communs
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Divers
+*.log
+node_modules/
