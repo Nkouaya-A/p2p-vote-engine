@@ -14,7 +14,7 @@ Ce document fixe les formats que les modules s'échangent. Les six membres trava
 | 6 | Fiche de l'élection | Arold | À écrire |
 | 7 | Bulletin scellé | Arold | À écrire |
 | 8 | Fonctions publiques des modules backend | Titi, Arold, Adriana | À écrire |
-| 9 | Variables CSS et composants | Bryan, Erna | À écrire |
+| 9 | Variables CSS et composants | Bryan, Erna | Proposé (Bryan) |
 
 ---
 
@@ -131,4 +131,43 @@ Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 
 ## 9. Variables CSS et composants (Bryan, Erna)
 
-À écrire : liste des variables de `charte.css` et des classes des composants maison (`composants.js`).
+Tout est défini dans `css/charte.css` et montré en direct dans **`pages/charte.html`** (thème clair et sombre).
+Pour créer un écran : copier `pages/_modele-telephone.html` ou `pages/_modele-ordinateur.html`.
+
+### Ordre de chargement dans chaque page
+
+1. `js/interface/navigation.js` dans le `<head>`, **sans `defer`** (thème appliqué avant l'affichage) ;
+2. polices Google (Bricolage Grotesque 600, Manrope 500 et 700) ;
+3. Bootstrap 5.3.3 (CSS), puis `css/charte.css` ;
+4. en bas de page : Bootstrap (JS), puis les modules nécessaires.
+
+### Variables de couleur (changent automatiquement avec le thème)
+
+`--ev-fond` · `--ev-surface` · `--ev-texte` · `--ev-texte-doux` · `--ev-sur-couleur` · `--ev-bordure` ·
+`--ev-ocean` · `--ev-ocean-clair` · `--ev-mandarine` · `--ev-mandarine-clair` · `--ev-soleil` · `--ev-soleil-halo` ·
+`--ev-emeraude` · `--ev-emeraude-clair` · `--ev-emeraude-halo` · `--ev-progression-vide` · `--ev-brique` · `--ev-brique-clair`
+
+Autres variables : `--ev-police-titre`, `--ev-police-texte`, `--ev-rayon-s` (14 px), `--ev-rayon` (18 px), `--ev-rayon-l` (24 px), `--ev-rayon-pilule`.
+
+### Classes
+
+| Famille | Classes |
+|---|---|
+| Texte | `.ev-titre-xl` `.ev-titre-l` `.ev-titre-m` `.ev-chiffre` `.ev-corps` `.ev-gras` `.ev-petit` `.ev-surtitre` `.ev-doux` `.ev-succes` `.ev-erreur` |
+| Mise en page | `.ev-ecran` (écran téléphone) `.ev-espace-flexible` `.ev-entete` `.ev-marque` `.ev-bouton-aide` `.ev-barre-superieure` `.ev-contexte` |
+| Boutons | `.ev-bouton` + `.ev-bouton-voter` / `.ev-bouton-principal` / `.ev-bouton-contour` / `.ev-bouton-texte` ; `.ev-bouton-large` |
+| Cartes | `.ev-carte` `.ev-carte-option` (`.ev-icone`, `.ev-textes`) `.ev-carte-candidat` (+ `.est-choisie` ou `aria-checked="true"`) `.ev-avatar` |
+| États | `.ev-pastille` (+ `.est-a-voter` `.est-succes` `.est-attention` `.est-erreur`) · `.ev-bandeau` (+ `.est-attention` `.est-erreur` `.est-succes`) |
+| Parcours | `.ev-progression` (3 `<span>`, `.est-fait` sur les étapes passées) · `.ev-garantie` (`.ev-coche`, `.est-en-cours`) |
+| Formulaires | `.ev-champ` (`label`, `.form-control`, `.ev-aide`, `.est-en-erreur`) · `.ev-saisie` |
+| Compteurs | `.ev-compte-a-rebours` > `.ev-compteur-case` (`.ev-chiffre`, `.ev-unite`) |
+| Pictogrammes | `.ev-picto` > `span` (+ `.est-attention` `.est-erreur` `.est-succes` `.est-neutre`) |
+| Accessibilité | `.ev-visuellement-cache` (texte lu par les lecteurs d'écran seulement) |
+
+### Composants maison (Erna, `js/interface/composants.js`)
+
+À écrire au sprint 2 : bouton à maintenir, fenêtre de confirmation, bandeau réseau. Leurs classes seront ajoutées ici.
+
+### Navigation (`js/interface/navigation.js`)
+
+`Navigation.url(page)` · `Navigation.aller(page, { garderAncre, remplacer })` · `Navigation.theme()` · `Navigation.changerTheme("light" | "dark")` · `Navigation.basculerTheme()` · `Navigation.langue()` · `Navigation.changerLangue("fr" | "en")` · `Navigation.ancreContientCarte()` · `Navigation.routeInitiale()`

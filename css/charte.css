@@ -1,0 +1,326 @@
+/* ==========================================================================
+   E-vote · Charte « Soleil »                                   Responsable : Bryan
+   Valeurs reprises des variables Figma (page 1 · Charte), modes Clair et Sombre.
+
+   Règle d'équipe : aucune couleur écrite en dur ailleurs que dans ce fichier.
+   Toujours utiliser les variables : var(--ev-ocean), var(--ev-texte), etc.
+   Liste complète des classes : docs/contrats.md, section 9.
+   ========================================================================== */
+
+/* ---------- 1. Couleurs : thème clair ---------- */
+:root,
+[data-bs-theme="light"] {
+  --ev-fond: #fcf9f4;            /* ivoire */
+  --ev-surface: #ffffff;
+  --ev-texte: #0e1e3a;           /* nuit */
+  --ev-texte-doux: #5b6478;      /* ardoise */
+  --ev-sur-couleur: #ffffff;     /* texte posé sur un bouton coloré */
+  --ev-bordure: #eee7dc;         /* sable */
+  --ev-ocean: #2457c5;           /* couleur principale */
+  --ev-ocean-clair: #eef3fd;
+  --ev-mandarine: #f26b2a;       /* bouton Voter uniquement */
+  --ev-mandarine-clair: #f9b48e;
+  --ev-soleil: #ffbe0b;          /* sceau uniquement, jamais en fond */
+  --ev-soleil-halo: #ffedb0;
+  --ev-emeraude: #10b26c;        /* preuve, vote compté */
+  --ev-emeraude-clair: #d7f6e6;
+  --ev-emeraude-halo: #9eeac4;
+  --ev-progression-vide: #e6ded1;
+  --ev-brique: #c9503f;          /* vraies erreurs uniquement */
+  --ev-brique-clair: #fbe6e2;
+  --ev-logo: url("../assets/logo.svg");
+}
+
+/* ---------- 2. Couleurs : thème sombre « nuit électorale » ---------- */
+[data-bs-theme="dark"] {
+  --ev-fond: #0e1a2b;
+  --ev-surface: #16263b;
+  --ev-texte: #eef2f7;
+  --ev-texte-doux: #9fb0c3;
+  --ev-sur-couleur: #0e1a2b;
+  --ev-bordure: #2a3d57;
+  --ev-ocean: #5b8def;
+  --ev-ocean-clair: #1c2e52;
+  --ev-mandarine: #f58a55;
+  --ev-mandarine-clair: #7a3a1c;
+  --ev-soleil: #ffc93d;
+  --ev-soleil-halo: #3a3015;
+  --ev-emeraude: #2fd08a;
+  --ev-emeraude-clair: #123a2c;
+  --ev-emeraude-halo: #1a5a40;
+  --ev-progression-vide: #2a3d57;
+  --ev-brique: #e8806f;
+  --ev-brique-clair: #3a1e1a;
+  --ev-logo: url("../assets/logo-sombre.svg");
+}
+
+/* ---------- 3. Polices, rayons, ombres ---------- */
+:root {
+  --ev-police-titre: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ev-police-texte: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ev-rayon-s: 14px;
+  --ev-rayon: 18px;
+  --ev-rayon-l: 24px;
+  --ev-rayon-pilule: 999px;
+  --ev-transition: 160ms ease;
+}
+
+/* ---------- 4. Bootstrap reprend la charte ---------- */
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --bs-body-bg: var(--ev-fond);
+  --bs-body-color: var(--ev-texte);
+  --bs-body-font-family: var(--ev-police-texte);
+  --bs-body-font-size: 15px;
+  --bs-body-font-weight: 500;
+  --bs-body-line-height: 1.5;
+  --bs-emphasis-color: var(--ev-texte);
+  --bs-secondary-color: var(--ev-texte-doux);
+  --bs-border-color: var(--ev-bordure);
+  --bs-border-radius: var(--ev-rayon-s);
+  --bs-border-radius-lg: var(--ev-rayon);
+  --bs-link-color: var(--ev-ocean);
+  --bs-link-hover-color: var(--ev-ocean);
+  --bs-primary: var(--ev-ocean);
+  --bs-success: var(--ev-emeraude);
+  --bs-danger: var(--ev-brique);
+  --bs-warning: var(--ev-soleil);
+  --bs-focus-ring-color: color-mix(in srgb, var(--ev-ocean) 35%, transparent);
+}
+
+body {
+  background: var(--ev-fond);
+  color: var(--ev-texte);
+  font-family: var(--ev-police-texte);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 5. Typographie (styles de texte Figma) ---------- */
+h1, h2, h3, .ev-titre-xl, .ev-titre-l, .ev-titre-m, .ev-chiffre {
+  font-family: var(--ev-police-titre);
+  font-weight: 600;
+  color: var(--ev-texte);
+  margin: 0;
+}
+.ev-titre-xl, h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.01em; }
+.ev-titre-l, h2 { font-size: 26px; line-height: 1.15; letter-spacing: -0.005em; }
+.ev-titre-m, h3 { font-size: 20px; line-height: 1.2; }
+.ev-chiffre { font-size: 38px; line-height: 1; letter-spacing: -0.01em; color: var(--ev-ocean); }
+.ev-corps { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.ev-gras { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.ev-petit { font-size: 13px; font-weight: 500; line-height: 1.45; }
+.ev-surtitre {
+  font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ev-ocean);
+}
+.ev-doux { color: var(--ev-texte-doux); }
+.ev-succes { color: var(--ev-emeraude); }
+.ev-erreur { color: var(--ev-brique); }
+
+/* ---------- 6. Mise en page ---------- */
+/* Écran de téléphone (électeur, spectateur, organisateur mobile) */
+.ev-ecran {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 22px 16px 30px;
+}
+.ev-espace-flexible { flex: 1 1 auto; }
+
+/* En-tête du téléphone : logo + nom + aide */
+.ev-entete { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
+.ev-marque {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ev-police-titre); font-weight: 600; font-size: 20px;
+  color: var(--ev-texte); text-decoration: none;
+}
+.ev-marque::before {
+  content: ""; width: 26px; height: 26px;
+  background: var(--ev-logo) center / contain no-repeat;
+}
+.ev-bouton-aide {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -10px;
+  border: 0; background: none; color: var(--ev-texte-doux); border-radius: 50%;
+}
+
+/* Barre supérieure de l'ordinateur (organisateur) */
+.ev-barre-superieure {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 71px; padding: 20px 40px;
+  background: var(--ev-surface); border-bottom: 1px solid var(--ev-bordure);
+}
+.ev-barre-superieure .ev-marque { font-size: 22px; }
+.ev-barre-superieure .ev-marque::before { width: 30px; height: 30px; }
+.ev-contexte { color: var(--ev-texte-doux); font-size: 13px; }
+
+/* ---------- 7. Boutons ---------- */
+.ev-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 17px 24px;
+  border: 0; border-radius: var(--ev-rayon-pilule);
+  font-family: var(--ev-police-texte); font-size: 18px; font-weight: 700; line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+  transition: background-color var(--ev-transition), transform var(--ev-transition), opacity var(--ev-transition);
+}
+.ev-bouton:active { transform: scale(0.98); }
+.ev-bouton:disabled, .ev-bouton[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; transform: none; }
+.ev-bouton-large { width: 100%; }
+
+/* Mandarine : réservé au geste de voter (et au bouton principal de l'assistant) */
+.ev-bouton-voter { background: var(--ev-mandarine); color: var(--ev-sur-couleur); }
+.ev-bouton-voter:hover { background: color-mix(in srgb, var(--ev-mandarine) 88%, #000); color: var(--ev-sur-couleur); }
+
+/* Océan : action principale des autres écrans */
+.ev-bouton-principal { background: var(--ev-ocean); color: var(--ev-sur-couleur); }
+.ev-bouton-principal:hover { background: color-mix(in srgb, var(--ev-ocean) 88%, #000); color: var(--ev-sur-couleur); }
+
+/* Contour : actions secondaires */
+.ev-bouton-contour {
+  min-height: 55px; padding: 15px 24px;
+  background: transparent; color: var(--ev-ocean); border: 1.5px solid var(--ev-ocean);
+}
+.ev-bouton-contour:hover { background: var(--ev-ocean-clair); color: var(--ev-ocean); }
+
+/* Texte : lien d'action discret */
+.ev-bouton-texte {
+  min-height: 44px; padding: 12px 8px;
+  background: none; color: var(--ev-ocean); font-size: 15px;
+}
+.ev-bouton-texte:hover { text-decoration: underline; color: var(--ev-ocean); }
+
+/* ---------- 8. Cartes et blocs ---------- */
+.ev-carte {
+  background: var(--ev-surface); border: 1px solid var(--ev-bordure);
+  border-radius: var(--ev-rayon); padding: 18px;
+}
+
+/* Carte option (accueil, choix de l'assistant) */
+.ev-carte-option {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 16px 14px 16px 16px; text-align: left;
+  background: var(--ev-surface); border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon);
+  color: var(--ev-texte); text-decoration: none;
+}
+.ev-carte-option:hover { border-color: var(--ev-ocean); color: var(--ev-texte); }
+.ev-carte-option .ev-icone {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: var(--ev-rayon-s); background: var(--ev-ocean-clair); color: var(--ev-ocean);
+}
+.ev-carte-option .ev-textes { flex: 1; min-width: 0; }
+
+/* Carte candidat (bulletin) : sélection visible par la bordure et le fond */
+.ev-carte-candidat {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px;
+  padding: 14px; text-align: left;
+  background: var(--ev-surface); border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon);
+  color: var(--ev-texte); cursor: pointer;
+}
+.ev-carte-candidat.est-choisie,
+.ev-carte-candidat[aria-checked="true"] {
+  border: 2px solid var(--ev-ocean); padding: 13px; background: var(--ev-ocean-clair);
+}
+.ev-avatar {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  font-weight: 700; font-size: 14px; color: #fff; background: var(--ev-ocean);
+}
+
+/* Bandeau d'information (connexion, astuces) */
+.ev-bandeau {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; border-radius: var(--ev-rayon-s);
+  background: var(--ev-ocean-clair); color: var(--ev-texte); font-size: 13px;
+}
+.ev-bandeau.est-attention { background: var(--ev-soleil-halo); }
+.ev-bandeau.est-erreur { background: var(--ev-brique-clair); }
+.ev-bandeau.est-succes { background: var(--ev-emeraude-clair); }
+
+/* ---------- 9. Pastilles d'état ---------- */
+.ev-pastille {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--ev-rayon-pilule);
+  font-size: 13px; font-weight: 700; line-height: 1.4;
+  background: var(--ev-ocean-clair); color: var(--ev-ocean);
+}
+.ev-pastille.est-a-voter { background: var(--ev-mandarine-clair); color: var(--ev-texte); }
+.ev-pastille.est-succes { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+.ev-pastille.est-attention { background: var(--ev-soleil-halo); color: var(--ev-texte); }
+.ev-pastille.est-erreur { background: var(--ev-brique-clair); color: var(--ev-brique); }
+
+/* ---------- 10. Progression (3 segments en haut du parcours électeur) ---------- */
+.ev-progression { display: flex; gap: 6px; }
+.ev-progression > span { flex: 1; height: 5px; border-radius: 3px; background: var(--ev-progression-vide); }
+.ev-progression > span.est-fait { background: var(--ev-ocean); }
+
+/* ---------- 11. Champ de saisie ---------- */
+.ev-champ { display: flex; flex-direction: column; gap: 8px; }
+.ev-champ label { font-weight: 700; font-size: 15px; }
+.ev-champ .form-control,
+.ev-saisie {
+  min-height: 56px; padding: 15px 16px;
+  background: var(--ev-surface); color: var(--ev-texte);
+  border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s);
+  font-size: 16px; /* 16 px minimum : évite le zoom automatique sur iPhone */
+}
+.ev-champ .form-control:focus,
+.ev-saisie:focus {
+  border-color: var(--ev-ocean);
+  box-shadow: 0 0 0 4px var(--bs-focus-ring-color);
+  background: var(--ev-surface); color: var(--ev-texte);
+}
+.ev-champ .ev-aide { font-size: 13px; color: var(--ev-texte-doux); }
+.ev-champ.est-en-erreur .form-control,
+.ev-champ.est-en-erreur .ev-saisie { border-color: var(--ev-brique); }
+.ev-champ.est-en-erreur .ev-aide { color: var(--ev-brique); }
+
+/* ---------- 12. Compte à rebours ---------- */
+.ev-compte-a-rebours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ev-compteur-case {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 16px 0 14px; background: var(--ev-surface);
+  border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon);
+}
+.ev-compteur-case .ev-unite { font-size: 13px; color: var(--ev-texte-doux); }
+
+/* ---------- 13. Lignes de garantie (✓ + texte) ---------- */
+.ev-garantie { display: flex; gap: 12px; align-items: flex-start; }
+.ev-garantie .ev-coche {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--ev-emeraude-clair); color: var(--ev-emeraude); font-size: 13px; font-weight: 700;
+}
+.ev-garantie.est-en-cours .ev-coche { background: var(--ev-progression-vide); color: transparent; }
+
+/* ---------- 14. Pictogrammes ronds (écrans de vérification et cas particuliers) ---------- */
+.ev-picto {
+  display: grid; place-items: center; width: 112px; height: 112px; margin: 0 auto;
+  border-radius: 50%; background: var(--ev-ocean-clair);
+}
+.ev-picto > span {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+  background: var(--ev-ocean); color: var(--ev-sur-couleur);
+}
+.ev-picto.est-attention { background: var(--ev-soleil-halo); }
+.ev-picto.est-attention > span { background: var(--ev-soleil); color: #0e1e3a; } /* le soleil reste clair : texte toujours foncé */
+.ev-picto.est-erreur { background: var(--ev-brique-clair); }
+.ev-picto.est-erreur > span { background: var(--ev-brique); }
+.ev-picto.est-succes { background: var(--ev-emeraude-halo); }
+.ev-picto.est-succes > span { background: var(--ev-emeraude); }
+.ev-picto.est-neutre { background: var(--ev-bordure); }
+.ev-picto.est-neutre > span { background: var(--ev-texte-doux); }
+
+/* ---------- 15. Accessibilité ---------- */
+:focus-visible { outline: 3px solid var(--ev-ocean); outline-offset: 2px; }
+.ev-bouton:focus-visible { outline-offset: 3px; }
+.ev-visuellement-cache {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}

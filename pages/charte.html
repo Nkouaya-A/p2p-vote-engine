@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FCF9F4">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <!-- 1. Navigation en premier, sans defer : applique le thème avant l’affichage -->
+  <script src="../js/interface/navigation.js"></script>
+  <!-- 2. Polices de la charte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap">
+  <!-- 3. Bootstrap 5.3, puis la charte E-vote (toujours après Bootstrap) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/charte.css">
+  <title>E-vote · Charte et composants</title>
+  <style>
+    /* Styles propres à cette page de démonstration uniquement */
+    .demo-nuancier { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .demo-teinte { border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s); overflow: hidden; background: var(--ev-surface); }
+    .demo-teinte > div { height: 64px; }
+    .demo-teinte > p { margin: 0; padding: 8px 10px; font-size: 12px; }
+    .demo-telephone { max-width: 390px; border: 1px solid var(--ev-bordure); border-radius: 32px; overflow: hidden; background: var(--ev-fond); }
+    .demo-telephone .ev-ecran { min-height: 760px; }
+    section + section { margin-top: 56px; }
+  </style>
+</head>
+<body>
+  <header class="ev-barre-superieure">
+    <a class="ev-marque" href="../index.html">E-vote</a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="ev-contexte d-none d-sm-inline">Charte et composants · sprint 0</span>
+      <button id="bouton-theme" class="ev-bouton ev-bouton-contour" type="button" style="min-height:44px;padding:8px 18px;font-size:15px">Thème sombre</button>
+    </div>
+  </header>
+
+  <main class="container-xxl px-4 px-lg-5 py-5">
+    <p class="ev-surtitre mb-1">Référence de l'équipe</p>
+    <h1 class="ev-titre-xl">Charte et composants E-vote</h1>
+    <p class="ev-corps ev-doux mt-2 mb-0" style="max-width:720px">
+      Cette page montre toutes les classes de <code>css/charte.css</code>, en thème clair et sombre.
+      Copiez le code d'un élément (clic droit → Inspecter) plutôt que de le réécrire.
+      La liste complète des classes est dans <code>docs/contrats.md</code>, section 9.
+    </p>
+
+    <!-- ===== Couleurs ===== -->
+    <section class="mt-5">
+      <h2 class="ev-titre-l mb-3">Couleurs</h2>
+      <div class="demo-nuancier" id="nuancier"></div>
+    </section>
+
+    <!-- ===== Typographie ===== -->
+    <section>
+      <h2 class="ev-titre-l mb-3">Typographie</h2>
+      <div class="ev-carte d-grid gap-3">
+        <p class="ev-surtitre mb-0">.ev-surtitre · Manrope Bold 12</p>
+        <p class="ev-titre-xl mb-0">.ev-titre-xl · Votez en toute confiance</p>
+        <p class="ev-titre-l mb-0">.ev-titre-l · Qui doit présider le bureau ?</p>
+        <p class="ev-titre-m mb-0">.ev-titre-m · Votre vote est enregistré</p>
+        <p class="ev-chiffre mb-0">142</p>
+        <p class="ev-corps mb-0">.ev-corps · Simple, secret et vérifiable. Sans application à installer.</p>
+        <p class="ev-gras mb-0">.ev-gras · Votre choix a été scellé.</p>
+        <p class="ev-petit ev-doux mb-0">.ev-petit .ev-doux · Personne ne peut le lire.</p>
+      </div>
+    </section>
+
+    <!-- ===== Boutons ===== -->
+    <section>
+      <h2 class="ev-titre-l mb-3">Boutons</h2>
+      <div class="d-flex flex-wrap gap-3 align-items-center">
+        <button class="ev-bouton ev-bouton-voter" type="button">Scanner, voter</button>
+        <button class="ev-bouton ev-bouton-principal" type="button">Suivre l'élection</button>
+        <button class="ev-bouton ev-bouton-contour" type="button">Lancer la projection</button>
+        <button class="ev-bouton ev-bouton-texte" type="button">Modifier mon choix</button>
+        <button class="ev-bouton ev-bouton-principal" type="button" disabled>Désactivé</button>
+      </div>
+      <p class="ev-petit ev-doux mt-3 mb-0">
+        Mandarine (<code>.ev-bouton-voter</code>) : réservé au geste de voter et au bouton « Continuer » de l'assistant.
+        Ajouter <code>.ev-bouton-large</code> pour toute la largeur.
+        Le bouton « Maintenir pour voter » est un composant d'Erna (<code>js/interface/composants.js</code>).
+      </p>
+    </section>
+
+    <!-- ===== Écran téléphone ===== -->
+    <section>
+      <h2 class="ev-titre-l mb-3">Exemple d'écran téléphone</h2>
+      <div class="row g-4">
+        <div class="col-md-6 col-xl-4">
+          <div class="demo-telephone">
+            <div class="ev-ecran">
+              <header class="ev-entete">
+                <a class="ev-marque" href="../index.html">E-vote</a>
+                <button class="ev-bouton-aide" type="button" aria-label="Aide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+              </header>
+              <div class="ev-progression mt-3" aria-label="Étape 1 sur 3"><span class="est-fait"></span><span></span><span></span></div>
+              <p class="ev-surtitre mt-4 mb-1">Élection BDE 2027</p>
+              <h3 class="ev-titre-l mb-3">Qui doit présider le bureau ?</h3>
+              <div class="d-grid gap-2" role="radiogroup" aria-label="Candidats">
+                <button class="ev-carte-candidat est-choisie" role="radio" aria-checked="true" type="button">
+                  <span class="ev-avatar" style="background:var(--ev-mandarine)">AN</span>
+                  <span class="flex-grow-1"><span class="ev-gras d-block">Amina Ndzié</span><span class="ev-petit ev-doux">Liste Horizon</span></span>
+                </button>
+                <button class="ev-carte-candidat" role="radio" aria-checked="false" type="button">
+                  <span class="ev-avatar" style="background:var(--ev-emeraude)">PE</span>
+                  <span class="flex-grow-1"><span class="ev-gras d-block">Paul Essomba</span><span class="ev-petit ev-doux">Liste Renouveau</span></span>
+                </button>
+                <button class="ev-carte-candidat" role="radio" aria-checked="false" type="button">
+                  <span class="ev-avatar">BK</span>
+                  <span class="flex-grow-1"><span class="ev-gras d-block">Brice Kamga</span><span class="ev-petit ev-doux">Liste Unité</span></span>
+                </button>
+              </div>
+              <div class="ev-espace-flexible"></div>
+              <button class="ev-bouton ev-bouton-voter ev-bouton-large mt-4" type="button">Continuer</button>
+              <p class="ev-petit ev-doux text-center mt-3 mb-0">Votre choix reste secret</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <div class="demo-telephone">
+            <div class="ev-ecran">
+              <header class="ev-entete">
+                <a class="ev-marque" href="../index.html">E-vote</a>
+                <button class="ev-bouton-aide" type="button" aria-label="Aide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+              </header>
+              <div class="ev-espace-flexible"></div>
+              <div class="ev-picto"><span>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+              </span></div>
+              <h3 class="ev-titre-l text-center mt-4">Vérification de votre carte</h3>
+              <p class="ev-corps ev-doux text-center mt-2">Élection BDE 2027</p>
+              <div class="d-grid gap-3 mt-3">
+                <div class="ev-garantie"><span class="ev-coche">✓</span><div><p class="ev-gras mb-0">Carte reconnue</p><p class="ev-petit ev-doux mb-0">Le lien de votre carte est valide.</p></div></div>
+                <div class="ev-garantie"><span class="ev-coche">✓</span><div><p class="ev-gras mb-0">Élection authentique</p><p class="ev-petit ev-doux mb-0">Signée par l'organisateur.</p></div></div>
+                <div class="ev-garantie est-en-cours"><span class="ev-coche">✓</span><div><p class="ev-gras mb-0">Connexion aux témoins…</p><p class="ev-petit ev-doux mb-0">Quelques secondes.</p></div></div>
+              </div>
+              <div class="ev-espace-flexible"></div>
+              <p class="ev-petit ev-doux text-center mb-0">Site officiel : adresse GitHub Pages</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12 col-xl-4 d-grid gap-4 align-content-start">
+          <div>
+            <h3 class="ev-titre-m mb-3">Cartes option</h3>
+            <div class="d-grid gap-2">
+              <a class="ev-carte-option" href="#">
+                <span class="ev-icone" aria-hidden="true">＋</span>
+                <span class="ev-textes"><span class="ev-gras d-block">Organiser une élection</span><span class="ev-petit ev-doux">Créez un vote en 4 étapes</span></span>
+                <span aria-hidden="true" class="ev-doux">›</span>
+              </a>
+            </div>
+          </div>
+          <div>
+            <h3 class="ev-titre-m mb-3">Pastilles</h3>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="ev-pastille">Information</span>
+              <span class="ev-pastille est-a-voter">À voter</span>
+              <span class="ev-pastille est-succes">✓ Voté</span>
+              <span class="ev-pastille est-attention">Avant l'ouverture</span>
+              <span class="ev-pastille est-erreur">Carte annulée</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="ev-titre-m mb-3">Bandeaux</h3>
+            <div class="d-grid gap-2">
+              <div class="ev-bandeau">Astuce : les codes n'utilisent ni O ni 0, ni I ni 1.</div>
+              <div class="ev-bandeau est-attention"><span><strong>Connexion interrompue.</strong> Votre vote est en sécurité sur ce téléphone.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Formulaires et compteurs ===== -->
+    <section>
+      <h2 class="ev-titre-l mb-3">Champs, compte à rebours, pictogrammes</h2>
+      <div class="row g-4">
+        <div class="col-lg-6 d-grid gap-4">
+          <div class="ev-champ">
+            <label for="demo-code">Code de secours</label>
+            <input id="demo-code" class="form-control" value="K7F2-9QXM" autocomplete="off">
+            <span class="ev-aide">8 caractères, le tiret est ajouté pour vous.</span>
+          </div>
+          <div class="ev-champ est-en-erreur">
+            <label for="demo-code-faux">Code de secours</label>
+            <input id="demo-code-faux" class="form-control" value="K7F2-9QXN" aria-invalid="true" aria-describedby="demo-aide-faux">
+            <span class="ev-aide" id="demo-aide-faux">Ce code ne correspond à aucune carte de cette élection.</span>
+          </div>
+        </div>
+        <div class="col-lg-6 d-grid gap-4 align-content-start">
+          <div class="ev-compte-a-rebours" aria-label="Clôture dans 2 heures 14 minutes 36 secondes">
+            <div class="ev-compteur-case"><span class="ev-chiffre">02</span><span class="ev-unite">heures</span></div>
+            <div class="ev-compteur-case"><span class="ev-chiffre">14</span><span class="ev-unite">minutes</span></div>
+            <div class="ev-compteur-case"><span class="ev-chiffre">36</span><span class="ev-unite">secondes</span></div>
+          </div>
+          <div class="d-flex flex-wrap gap-3">
+            <div class="ev-picto"><span>i</span></div>
+            <div class="ev-picto est-attention"><span>!</span></div>
+            <div class="ev-picto est-erreur"><span>×</span></div>
+            <div class="ev-picto est-succes"><span>✓</span></div>
+            <div class="ev-picto est-neutre"><span>—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Nuancier construit à partir des variables de la charte (mis à jour au changement de thème)
+    const VARIABLES = ["fond", "surface", "texte", "texte-doux", "bordure", "ocean", "ocean-clair",
+      "mandarine", "mandarine-clair", "soleil", "soleil-halo", "emeraude", "emeraude-clair",
+      "emeraude-halo", "progression-vide", "brique", "brique-clair"];
+
+    function dessinerNuancier() {
+      const styles = getComputedStyle(document.documentElement);
+      document.getElementById("nuancier").innerHTML = VARIABLES.map((nom) => {
+        const valeur = styles.getPropertyValue("--ev-" + nom).trim();
+        return '<div class="demo-teinte"><div style="background:var(--ev-' + nom + ')"></div>' +
+          '<p><strong>--ev-' + nom + '</strong><br><span class="ev-doux">' + valeur + "</span></p></div>";
+      }).join("");
+    }
+
+    const boutonTheme = document.getElementById("bouton-theme");
+    function libelleTheme() {
+      boutonTheme.textContent = Navigation.theme() === "dark" ? "Thème clair" : "Thème sombre";
+    }
+    boutonTheme.addEventListener("click", () => {
+      Navigation.basculerTheme();
+      libelleTheme();
+      dessinerNuancier();
+    });
+
+    // Démonstration de la sélection d'un candidat
+    document.querySelectorAll(".ev-carte-candidat").forEach((carte) => {
+      carte.addEventListener("click", () => {
+        document.querySelectorAll(".ev-carte-candidat").forEach((c) => {
+          c.classList.remove("est-choisie");
+          c.setAttribute("aria-checked", "false");
+        });
+        carte.classList.add("est-choisie");
+        carte.setAttribute("aria-checked", "true");
+      });
+    });
+
+    libelleTheme();
+    dessinerNuancier();
+  </script>
+</body>
+</html>
