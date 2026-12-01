@@ -22,7 +22,7 @@ Les tâches de chacun : onglet **Projects** du dépôt.
 | Pôle | Membre | Domaine |
 |---|---|---|
 | Backend | **Titi** | Réseau de témoins (PeerJS) |
-| Backend | **Arold** | Sécurité et cartes (Web Crypto) |
+| Backend | **Arnold** | Sécurité et cartes (Web Crypto) |
 | Backend | **Adriana** | Stockage (IndexedDB) et algorithmes (QR code, empreinte, comptage) |
 | Frontend | **Bryan** | Socle et charte, page En direct, résultats, projection |
 | Frontend | **Erna** | Parcours électeur |
@@ -34,10 +34,10 @@ Les tâches de chacun : onglet **Projects** du dépôt.
 e-vote/
 ├── index.html            Point d'entrée de l'application ............ Bryan
 ├── css/                  charte.css (Bryan) · electeur.css (Erna) · organisateur.css (Hélène)
-├── js/                   Modules backend ............................ Titi · Arold · Adriana
+├── js/                   Modules backend ............................ Titi · Arnold · Adriana
 │   ├── reseau.js            Titi
-│   ├── securite.js          Arold
-│   ├── cartes.js            Arold
+│   ├── securite.js          Arnold
+│   ├── cartes.js            Arnold
 │   ├── stockage.js          Adriana
 │   ├── qrcode.js            Adriana
 │   ├── empreinte.js         Adriana

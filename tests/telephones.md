@@ -3,7 +3,7 @@
 | Propriétaire | Téléphone | Système | Navigateurs | Lit les QR codes avec l'appareil photo ? |
 |---|---|---|---|---|
 | Titi | | | | |
-| Arold | | | | |
+| Arnold | | | | |
 | Adriana | | | | |
 | Bryan | | | | |
 | Erna | | | | |

@@ -1,7 +1,7 @@
 # imprimables/
 
 Les documents à imprimer, en HTML et CSS d'impression (`@media print`). Responsable : **Hélène**.
-Les données (QR code, codes, clés) sont fournies par Arold (`cartes.js`) et Adriana (`qrcode.js`, `comptage.js`).
+Les données (QR code, codes, clés) sont fournies par Arnold (`cartes.js`) et Adriana (`qrcode.js`, `comptage.js`).
 
 | Modèle à créer | Format | Maquette Figma | Besoins | Pour le |
 |---|---|---|---|---|

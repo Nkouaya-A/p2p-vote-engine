@@ -42,7 +42,7 @@ Nom de la branche : `domaine/numéro-description`.
 | Membre | Préfixe | Exemple |
 |---|---|---|
 | Titi | `reseau/` | `reseau/8-connexion-voisins` |
-| Arold | `securite/` | `securite/15-cinq-controles` |
+| Arnold | `securite/` | `securite/15-cinq-controles` |
 | Adriana | `stockage/` | `stockage/5-tables-indexeddb` |
 | Bryan | `resultats/` | `resultats/30-depouillement-anime` |
 | Erna | `electeur/` | `electeur/14-ecran-verification` |
@@ -75,8 +75,8 @@ git merge main
 
 | Auteur | Relecteur |
 |---|---|
-| Titi | Arold |
-| Arold | Adriana |
+| Titi | Arnold |
+| Arnold | Adriana |
 | Adriana | Titi |
 | Bryan | Erna |
 | Erna | Hélène |

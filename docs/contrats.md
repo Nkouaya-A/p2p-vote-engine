@@ -6,19 +6,19 @@ Ce document fixe les formats que les modules s'échangent. Les six membres trava
 
 | N° | Contrat | Écrit par | Statut |
 |---|---|---|---|
-| 1 | Lien de la carte | Arold | Proposé |
+| 1 | Lien de la carte | Arnold | Proposé |
 | 2 | Identifiants PeerJS | Titi | Proposé |
 | 3 | Enveloppe des messages réseau | Titi | Proposé |
 | 4 | Types de messages réseau | Titi | Proposé |
 | 5 | Tables IndexedDB | Adriana | Proposé |
-| 6 | Fiche de l'élection | Arold | Proposé |
-| 7 | Bulletin scellé | Arold | Proposé |
-| 8 | Fonctions publiques des modules backend | Titi, Arold, Adriana | À écrire |
+| 6 | Fiche de l'élection | Arnold | Proposé |
+| 7 | Bulletin scellé | Arnold | Proposé |
+| 8 | Fonctions publiques des modules backend | Titi, Arnold, Adriana | À écrire |
 | 9 | Variables CSS et composants | Bryan, Erna | Proposé (Bryan) |
 
 ---
 
-## 1. Lien de la carte (Arold)
+## 1. Lien de la carte (Arnold)
 
 Le QR code de chaque carte contient un lien. Scanné avec l'appareil photo, il ouvre directement E-vote.
 
@@ -78,9 +78,9 @@ Chaque appareil garde **5 à 8 voisins** ; au-delà, il refuse poliment les nouv
 |---|---|---|---|
 | `BONJOUR` | Tout nouvel arrivant | `{ role }` : organisateur, electeur ou spectateur | Répondre par `PAIRS` et `FICHE` |
 | `PAIRS` | Tout témoin | `{ pairs: [...] }` | Se relier à des voisins jusqu'à en avoir 5 à 8 |
-| `FICHE` | Organisateur, puis tout témoin | `{ fiche }` (contrat 6) | Vérifier la signature (Arold), puis la garder |
+| `FICHE` | Organisateur, puis tout témoin | `{ fiche }` (contrat 6) | Vérifier la signature (Arnold), puis la garder |
 | `RATTACHEMENTS` | Hôte de l'élection qui a créé les cartes | `{ elections: [{ id, tampon }] }` | Le téléphone de l'électeur rejoint aussi ces élections (page Mes élections) |
-| `BULLETIN` | Électeur, puis chaque témoin | `{ bulletin }` (contrat 7) | 5 contrôles (Arold). S'il est valide et nouveau : l'enregistrer et le retransmettre aux voisins, sauf l'expéditeur |
+| `BULLETIN` | Électeur, puis chaque témoin | `{ bulletin }` (contrat 7) | 5 contrôles (Arnold). S'il est valide et nouveau : l'enregistrer et le retransmettre aux voisins, sauf l'expéditeur |
 | `INVENTAIRE` | Nouvel arrivant ou appareil revenu | `{ empreintes: [...] }` | Répondre par `RATTRAPAGE` |
 | `RATTRAPAGE` | Tout témoin | `{ bulletins: [...] }` | Contrôler chaque bulletin comme un `BULLETIN` |
 | `ANNULATION` | Organisateur | `{ carte, signature }` | Vérifier la signature, enregistrer : la carte est refusée dans toutes les élections rattachées |
