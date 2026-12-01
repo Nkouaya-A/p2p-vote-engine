@@ -1,5 +1,5 @@
 /**
- * E-vote · Sécurité (Web Crypto)                                    Responsable : Arold
+ * E-vote · Sécurité (Web Crypto)                                    Responsable : Arnold
  *
  * Fonctions publiques (toutes statiques, `async` quand elles renvoient une promesse) :
  *   Securite.genererScellement()                   → { publique, privee }   paire RSA-OAEP 2048 bits

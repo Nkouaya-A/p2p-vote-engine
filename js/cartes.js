@@ -1,5 +1,5 @@
 /**
- * E-vote · Cartes de vote                                           Responsable : Arold
+ * E-vote · Cartes de vote                                           Responsable : Arnold
  *
  * À charger après js/securite.js.
  *

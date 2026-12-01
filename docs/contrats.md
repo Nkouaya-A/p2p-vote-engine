@@ -109,7 +109,7 @@ Base `evote`, version 1.
 - Le LocalStorage ne garde que les préférences : `evote:theme`, `evote:langue`.
 - Après l'export du procès-verbal, les tables `cartes` et `cles` de l'élection sont vidées.
 
-## 6. Fiche de l'élection (Arold)
+## 6. Fiche de l'élection (Arnold)
 
 ```json
 {
@@ -149,7 +149,7 @@ Base `evote`, version 1.
 - **Vérification par le téléphone de l'électeur** (`Securite.verifierFiche`, sprint 1) : 1) `id` = paramètre `e` du lien ; 2) `empreinteCle(cachet)` = paramètre `o` du lien ; 3) la signature est valide avec `cachet`. Une fiche qui échoue est ignorée.
 - Une fiche ne change pas une fois le vote ouvert (l'ajout d'une carte, BF11, est un bonus : hors périmètre pour l'instant).
 
-## 7. Bulletin scellé (Arold)
+## 7. Bulletin scellé (Arnold)
 
 ```json
 {
@@ -197,7 +197,7 @@ Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 ```
 
-### Sécurité (Arold, `js/securite.js`, classe `Securite`, méthodes statiques)
+### Sécurité (Arnold, `js/securite.js`, classe `Securite`, méthodes statiques)
 
 Disponibles :
 
@@ -223,7 +223,7 @@ Securite.verifierFiche(fiche, lien)                   → Promise<boolean>
 `lien` = `{ e, o }` renvoyé par `Cartes.lireLien`. `signerFiche` reçoit les champs du contrat 6 sans `signature` et renvoie la fiche signée.
 `verifierFiche` contrôle `v`, l'identifiant, le cachet (clé de la fiche = `o` du lien) et la signature.
 
-### Cartes (Arold, `js/cartes.js`, classe `Cartes`, méthodes statiques, à charger après `securite.js`)
+### Cartes (Arnold, `js/cartes.js`, classe `Cartes`, méthodes statiques, à charger après `securite.js`)
 
 Disponibles (sprint 1) :
 
