@@ -15,6 +15,12 @@
  *   Securite.importerPrivee(texte, usage, exportable = false) → clé privée ; usage : "scellement" ou "signature"
  *   Securite.empreinteCle(texte)                   → empreinte courte d'une clé exportée (cachet)
  *   Securite.canonique(objet)                      → texte JSON aux clés triées (celui qui est signé)
+ *   Securite.aleatoire(alphabet, longueur)         → texte aléatoire (Web Crypto, sans biais)
+ *   Securite.creerElection()                       → { id, scellement, signature } : identifiant (10 caractères
+ *                                                    a-z0-9) et deux paires de clés (BF03)
+ *   Securite.signerFiche(champs, clePrivee)        → fiche signée (contrat 6) ; remplace une ancienne signature
+ *   Securite.verifierFiche(fiche, lien)            → true si l'identifiant, le cachet et la signature
+ *                                                    correspondent ; lien = { e, o } lu par Cartes.lireLien
  *   Securite.versBase64url(octets) / Securite.depuisBase64url(texte)
  *
  * `donnees` est un texte ou un objet ; un objet est signé sous sa forme canonique.
@@ -87,7 +93,11 @@ class Securite {
   }
 
   static async signer(clePrivee, donnees) {
-    const signature = await crypto.subtle.sign(Securite.#SIGNER, clePrivee, Securite.#octets(donnees));
+    const signature = await crypto.subtle.sign(
+      Securite.#SIGNER,
+      clePrivee,
+      Securite.#octets(donnees)
+    );
     return Securite.versBase64url(signature);
   }
 
@@ -148,5 +158,41 @@ class Securite {
   static async empreinteCle(texte) {
     const condense = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texte));
     return Securite.versBase64url(new Uint8Array(condense).slice(0, 16));
+  }
+
+  static aleatoire(alphabet, longueur) {
+    const limite = 256 - (256 % alphabet.length);
+    let texte = "";
+    while (texte.length < longueur) {
+      for (const octet of crypto.getRandomValues(new Uint8Array(longueur * 2))) {
+        if (octet < limite && texte.length < longueur) texte += alphabet[octet % alphabet.length];
+      }
+    }
+    return texte;
+  }
+
+  static async creerElection() {
+    return {
+      id: Securite.aleatoire("abcdefghijklmnopqrstuvwxyz0123456789", 10),
+      scellement: await Securite.genererScellement(),
+      signature: await Securite.genererSignature(),
+    };
+  }
+
+  static async signerFiche(champs, clePrivee) {
+    const { signature: _ancienne, ...sansSignature } = champs;
+    return { ...sansSignature, signature: await Securite.signer(clePrivee, sansSignature) };
+  }
+
+  static async verifierFiche(fiche, lien) {
+    try {
+      if (fiche.v !== 1 || fiche.id !== lien.e) return false;
+      if ((await Securite.empreinteCle(fiche.cachet)) !== lien.o) return false;
+      const { signature, ...sansSignature } = fiche;
+      const cle = await Securite.importerVerification(fiche.cachet);
+      return await Securite.verifier(cle, sansSignature, signature);
+    } catch {
+      return false;
+    }
   }
 }
