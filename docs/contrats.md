@@ -11,8 +11,8 @@ Ce document fixe les formats que les modules s'échangent. Les six membres trava
 | 3 | Enveloppe des messages réseau | Titi | Proposé |
 | 4 | Types de messages réseau | Titi | Proposé |
 | 5 | Tables IndexedDB | Adriana | Proposé |
-| 6 | Fiche de l'élection | Arold | À écrire |
-| 7 | Bulletin scellé | Arold | À écrire |
+| 6 | Fiche de l'élection | Arold | Proposé |
+| 7 | Bulletin scellé | Arold | Proposé |
 | 8 | Fonctions publiques des modules backend | Titi, Arold, Adriana | À écrire |
 | 9 | Variables CSS et composants | Bryan, Erna | Proposé (Bryan) |
 
@@ -30,8 +30,8 @@ https://<compte>.github.io/<depot>/#v=1&e=<idElection>&o=<cachet>&c=<cle1>.<cle2
 |---|---|
 | `v` | Version du format (1) |
 | `e` | Identifiant de l'élection qui a créé les cartes : 10 caractères `a-z0-9` |
-| `o` | Cachet de l'organisateur : empreinte de sa clé publique de signature |
-| `c` | Les 3 tampons secrets de la carte (clés privées ECDSA, base64url), séparés par des points |
+| `o` | Cachet de l'organisateur : `Securite.empreinteCle` de sa clé publique de signature (SHA-256 tronqué à 16 octets, 22 caractères base64url) |
+| `c` | Les 3 tampons secrets de la carte (clés privées ECDSA au format PKCS#8, base64url, 184 caractères chacune), séparés par des points. Le tampon n° 1 sert dans l'élection qui a créé les cartes, les n° 2 et 3 dans les élections rattachées |
 | `s` | Code de secours (8 caractères, sans O, 0, I ni 1) |
 
 - Tout est placé **après le `#`** : cette partie n'est jamais envoyée à GitHub Pages.
@@ -111,11 +111,79 @@ Base `evote`, version 1.
 
 ## 6. Fiche de l'élection (Arold)
 
-À écrire : champs (titre, question, type de scrutin, choix, heure de fin, élections rattachées), encodage des clés publiques, champ de signature.
+```json
+{
+  "v": 1,
+  "id": "k3x9p2m7qa",
+  "titre": "Élection du BDE",
+  "question": "Qui doit présider le BDE ?",
+  "type": "unique",
+  "regle": {},
+  "choix": ["Alice", "Bob", "Chantal"],
+  "fin": 1733054400000,
+  "rang": 1,
+  "scellement": "<clé publique RSA-OAEP, base64url>",
+  "cachet": "<clé publique ECDSA de l'organisateur, base64url>",
+  "tampons": ["<clé publique ECDSA, base64url>", "..."],
+  "signature": "<base64url>"
+}
+```
+
+| Champ | Contenu |
+|---|---|
+| `v` | Version du format (1) |
+| `id` | Identifiant de l'élection (10 caractères `a-z0-9`) |
+| `titre`, `question` | Textes affichés à l'électeur |
+| `type` | `unique`, `multiple` ou `pondere` |
+| `regle` | `{}` pour `unique` ; `{ "max": 2 }` pour `multiple` ; `{ "points": 10 }` pour `pondere` |
+| `choix` | Libellés des choix. **Le rang dans le tableau (0, 1, 2…) sert d'identifiant** |
+| `fin` | Heure de fin prévue (millisecondes). Information : la clôture réelle est l'ordre de clôture signé |
+| `rang` | Tampon utilisé par les cartes dans cette élection : 1, 2 ou 3 (voir contrat 1, paramètre `c`) |
+| `scellement` | Clé publique qui chiffre les bulletins (RSA-OAEP 2048 bits, format SPKI) |
+| `cachet` | Clé publique de signature de l'organisateur (ECDSA P-256, format brut de 65 octets) |
+| `tampons` | Modèles des tampons : la clé publique du tampon de rang `rang` de **chaque** carte (réserve comprise). Sans identifiant de carte, pour que deux élections rattachées ne puissent pas être reliées |
+| `signature` | Signature ECDSA du `cachet`, calculée sur la fiche **sans** ce champ, en forme canonique |
+
+- **Encodage** : toutes les clés et signatures sont en base64url, sans `=`. Une signature ECDSA fait 64 octets (86 caractères).
+- **Forme canonique** : objet JSON dont les clés sont triées par ordre alphabétique à tous les niveaux, sans espaces (`Securite.canonique`). C'est ce texte qui est signé, quel que soit l'ordre des champs reçus.
+- **Vérification par le téléphone de l'électeur** (`Securite.verifierFiche`, sprint 1) : 1) `id` = paramètre `e` du lien ; 2) `empreinteCle(cachet)` = paramètre `o` du lien ; 3) la signature est valide avec `cachet`. Une fiche qui échoue est ignorée.
+- Une fiche ne change pas une fois le vote ouvert (l'ajout d'une carte, BF11, est un bonus : hors périmètre pour l'instant).
 
 ## 7. Bulletin scellé (Arold)
 
-À écrire : champs (élection, numéro de tampon, clé publique de la carte, choix scellé, signature), calcul de l'empreinte (avec Adriana).
+```json
+{
+  "v": 1,
+  "election": "k3x9p2m7qa",
+  "tampon": "<clé publique ECDSA du tampon de la carte, base64url>",
+  "scelle": "<choix chiffré, base64url>",
+  "signature": "<base64url>"
+}
+```
+
+| Champ | Contenu |
+|---|---|
+| `v` | Version du format (1) |
+| `election` | Identifiant de l'élection |
+| `tampon` | Clé publique du tampon utilisé : doit figurer dans `tampons` de la fiche |
+| `scelle` | Le choix, chiffré avec `scellement` (RSA-OAEP). Toujours 256 octets (342 caractères), quel que soit le choix |
+| `signature` | Signature ECDSA avec le tampon, calculée sur le bulletin **sans** ce champ, en forme canonique |
+
+**Contenu scellé** : le texte JSON `{ "v": [..], "n": "<aléa>" }`.
+- `v` : un nombre par choix, dans l'ordre de `choix`. `unique` : un seul 1, les autres 0. `multiple` : des 0 et des 1, au plus `max` fois 1. `pondere` : des points, de somme inférieure ou égale à `points`. Tout à 0 = vote blanc.
+- `n` : 16 caractères aléatoires, pour que deux votes identiques ne donnent pas le même scellé.
+- Un bulletin dont le contenu ne respecte pas ces règles est compté **nul** au dépouillement (jamais rejeté avant la clôture, puisqu'il est illisible).
+
+**Les cinq contrôles** (`Securite.controler`, sprint 2), dans cet ordre :
+1. **Tampon valide** : `tampon` figure dans `tampons` de la fiche, n'est pas annulé, et la signature est valide ;
+2. **Carte non encore utilisée** : aucun bulletin déjà enregistré avec ce `tampon` ;
+3. **Scellé conforme** : `scelle` est du base64url qui décode en exactement 256 octets ;
+4. **Avant la clôture** : aucun ordre de clôture signé n'a encore été reçu ;
+5. **Appartenance** : `election` = `id` de la fiche.
+
+**Empreinte du bulletin** (clé de la table `bulletins`, contenu de `INVENTAIRE`) : calculée par Adriana (`empreinte.js`) sur le texte canonique du bulletin complet, signature comprise. À valider avec elle.
+
+**Départage** (BF23) : si deux bulletins ont le même `tampon`, on garde celui dont l'empreinte est la plus petite (ordre alphabétique), sur tous les appareils.
 
 ## 8. Fonctions publiques des modules backend
 
@@ -127,6 +195,39 @@ Reseau.diffuser(type, contenu)           → void
 Reseau.surMessage(type, fonction)        → void
 Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
+```
+
+### Sécurité (Arold, `js/securite.js`, classe `Securite`, méthodes statiques)
+
+Disponibles (sprint 0) :
+
+```
+Securite.genererScellement()                          → Promise<{ publique, privee }>
+Securite.genererSignature()                           → Promise<{ publique, privee }>
+Securite.sceller(clePublique, texte)                  → Promise<string>
+Securite.ouvrir(clePrivee, scelle)                    → Promise<string>
+Securite.signer(clePrivee, donnees)                   → Promise<string>
+Securite.verifier(clePublique, donnees, signature)    → Promise<boolean>
+Securite.exporterPublique(cle) / exporterPrivee(cle)  → Promise<string>
+Securite.importerScellement(texte)                    → Promise<CryptoKey>
+Securite.importerVerification(texte)                  → Promise<CryptoKey>
+Securite.importerPrivee(texte, usage, exportable)     → Promise<CryptoKey>
+Securite.empreinteCle(texte)                          → Promise<string>
+Securite.canonique(objet)                             → string
+```
+
+Prévues (les noms peuvent encore changer, ils seront figés au sprint 1) :
+
+```
+Securite.creerElection()                              → Promise<{ id, scellement, signature }>
+Securite.signerFiche(fiche, cleSignature)             → Promise<Fiche>
+Securite.verifierFiche(fiche, lien)                   → Promise<boolean>
+Securite.scellerBulletin(choix, fiche, tampon)        → Promise<Bulletin>
+Securite.controler(bulletin, fiche, registre, etat)   → Promise<{ valide, raison }>
+Securite.signerCloture(cleSignature, cleOuverture)    → Promise<Ordre>
+Cartes.creerCartes(fiche, nombre, reserve)            → Promise<Carte[]>
+Cartes.lireLien(adresse)                              → Carte
+Cartes.annuler(codeSecours, cleSignature)             → Promise<Annulation>
 ```
 
 ## 9. Variables CSS et composants (Bryan, Erna)
