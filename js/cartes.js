@@ -12,7 +12,11 @@
  *   Cartes.construireLien(base, idElection, cachet, carte) → string        lien du QR code ; `cachet` = empreinte de la clé de signature de l'organisateur
  *   Cartes.lireLien(adresse = location.hash)       → { e, o, c, s } ou null   lit le lien d'une carte ; null si le format est invalide
  *   Cartes.effacerAdresse()                        → void                  retire le # de la barre d'adresse (history.replaceState)
- *   Cartes.importerTampons(c)                      → Promise<CryptoKey[]>  tampons non exportables, prêts à signer
+ *   Cartes.importerTampons(c)                      → Promise<{ publique, privee }[]>  privee : CryptoKey non exportable
+ *   Cartes.codeRattachement()                      → string                code court à afficher, ex. R4TK-82HQ (BF35)
+ *   Cartes.accorderRattachement(fiche, cartes, demande, clePrivee, rangsPris) → { rattachement, rang, tampons } ou null
+ *   Cartes.annuler(cartes, code, idElection, clePrivee) → Promise<Annulation> ou null si le code est inconnu (BF36)
+ *   Cartes.verifierAnnulation(annulation, fiche)   → Promise<boolean>      signée par l'organisateur qui a créé les cartes
  */
 class Cartes {
   static ALPHABET_SECOURS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -69,7 +73,71 @@ class Cartes {
     history.replaceState(null, "", location.pathname + location.search);
   }
 
-  static importerTampons(c) {
-    return Promise.all(c.map((cle) => Securite.importerPrivee(cle, "signature")));
+  static async importerTampons(c) {
+    const tampons = [];
+    for (const texte of c) {
+      const exportable = await Securite.importerPrivee(texte, "signature", true);
+      const jwk = await crypto.subtle.exportKey("jwk", exportable);
+      const brute = new Uint8Array(65);
+      brute[0] = 4;
+      brute.set(Securite.depuisBase64url(jwk.x), 1);
+      brute.set(Securite.depuisBase64url(jwk.y), 33);
+      tampons.push({
+        publique: Securite.versBase64url(brute),
+        privee: await Securite.importerPrivee(texte, "signature"),
+      });
+    }
+    return tampons;
+  }
+
+  static codeRattachement() {
+    const code = Securite.aleatoire(Cartes.ALPHABET_SECOURS, 8);
+    return `${code.slice(0, 4)}-${code.slice(4)}`;
+  }
+
+  static async accorderRattachement(fiche, cartes, demande, clePrivee, rangsPris) {
+    const rang = [2, 3].find((r) => !rangsPris.includes(r));
+    if (!rang) return null;
+    const rattachement = {
+      v: 1,
+      origine: fiche.id,
+      cachetOrigine: fiche.cachet,
+      election: demande.election,
+      cachet: demande.cachet,
+      rang,
+    };
+    return {
+      rattachement: { ...rattachement, signature: await Securite.signer(clePrivee, rattachement) },
+      rang,
+      tampons: Cartes.tamponsPublics(cartes, rang),
+    };
+  }
+
+  static async annuler(cartes, code, idElection, clePrivee) {
+    const propre = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const carte = cartes.find((c) => c.code === propre);
+    if (!carte) return null;
+    const annulation = {
+      v: 1,
+      election: idElection,
+      carte: carte.code,
+      tampons: carte.tampons.map((t) => t.publique),
+    };
+    return { ...annulation, signature: await Securite.signer(clePrivee, annulation) };
+  }
+
+  static async verifierAnnulation(annulation, fiche) {
+    try {
+      const r = fiche.rattachement;
+      const origine = r ? r.origine : fiche.id;
+      const cachet = r ? r.cachetOrigine : fiche.cachet;
+      if (annulation.v !== 1 || annulation.election !== origine) return false;
+      if (!Array.isArray(annulation.tampons) || annulation.tampons.length !== 3) return false;
+      const { signature, ...sansSignature } = annulation;
+      const cle = await Securite.importerVerification(cachet);
+      return await Securite.verifier(cle, sansSignature, signature);
+    } catch {
+      return false;
+    }
   }
 }
