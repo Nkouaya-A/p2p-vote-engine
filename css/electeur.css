@@ -1,0 +1,131 @@
+.choix{
+    background: var(--ev-surface);
+    border:2px solid var(--ev-bordure);
+    border-radius: 1rem;
+    cursor: pointer;
+    min-height: 64px;
+    
+}
+
+.choix:has(input:checked) {
+    border-color: var(--ev-ocean);
+    background: var(--ev-ocean-clair);
+}
+
+.choix:has(input:checked) .coche{
+    background: var(--ev-ocean);
+    border-color: var(--ev-ocean);
+    color: var(--ev-sur-couleur);
+}
+
+.choix:has(input:focus-visible){
+    outline: 3px solid var(--ev-ocean);
+    outline-offset: 2px;
+}
+
+.pastille{
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ev-ocean);
+    color: var(--ev-ocean-halo);
+    font-weight: 700;
+}
+
+.pastille-1{
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ev-soleil);
+    color: var(--ev-soleil-halo);
+}
+.pastille-2 {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ev-emeraude);
+    color: var(--ev-emeraude-halo);
+}
+.pastille-3 {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ev-brique);
+    color: var(--ev-brique_halo);
+}
+
+.pastille-neutre {
+    background:var(--ev-bordure);
+    color:var(--ev-texte-doux);
+}
+
+.coche{
+    width: 24px;
+    height: 24px;
+    flex:none;
+    border-radius:50%;
+    border: 2px solid var(--ev-bordure);
+    display: grid;
+    place-items: center;
+    font-size: 0,8rem;
+    color: mandarine;
+}
+
+.etape{
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ev-bordure);
+}
+.etape.active{
+    background: var(--ev-ocean);
+}
+.ecran {
+    max-width: 430px;
+}
+
+.surtitre{
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em
+    col
+
+}
+.detail{
+    color: var(--ev-texte-doux);
+}
+
+.aide{
+    width: 44px;
+    height: 44px;
+    border:0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ev-texte);
+    font-weight: 700;
+}
+
+.btn-continuer {
+    min-height: 52px;
+    border: 0;
+    border-radius: 1rem;
+    background:var(--ev-mandarine);
+    color:var(--ev-sur-couleur);
+    font-weight: 600;
+}
+
+.btn-continuer:disabled {
+    opacity: 0.45;
+}
