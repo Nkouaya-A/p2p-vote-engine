@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Test stockage</title></head>
+<body>
+  <h1>Test du stockage</h1>
+  <script src="../js/stockage.js"></script>
+  <script>
+    Stockage.ouvrir()
+      .then((db) => console.log("Base ouverte :", db.name, [...db.objectStoreNames]))
+      .catch((e) => console.error("Erreur :", e));
+  </script>
+</body>
+</html>
