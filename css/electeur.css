@@ -1,131 +1,216 @@
-.choix{
-    background: var(--ev-surface);
-    border:2px solid var(--ev-bordure);
-    border-radius: 1rem;
-    cursor: pointer;
-    min-height: 64px;
-    
+.choix {
+  background: var(--ev-surface);
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  cursor: pointer;
+  min-height: 64px;
 }
 
 .choix:has(input:checked) {
-    border-color: var(--ev-ocean);
-    background: var(--ev-ocean-clair);
+  border-color: var(--ev-ocean);
+  background: var(--ev-ocean-clair);
 }
 
-.choix:has(input:checked) .coche{
-    background: var(--ev-ocean);
-    border-color: var(--ev-ocean);
-    color: var(--ev-sur-couleur);
+.choix:has(input:checked) .coche {
+  background: var(--ev-ocean);
+  border-color: var(--ev-ocean);
+  color: var(--ev-sur-couleur);
 }
 
-.choix:has(input:focus-visible){
-    outline: 3px solid var(--ev-ocean);
-    outline-offset: 2px;
+.choix:has(input:focus-visible) {
+  outline: 3px solid var(--ev-ocean);
+  outline-offset: 2px;
 }
 
-.pastille{
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--ev-ocean);
-    color: var(--ev-ocean-halo);
-    font-weight: 700;
+.pastille {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-ocean);
+  color: var(--ev-ocean-halo);
+  font-weight: 700;
 }
 
-.pastille-1{
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--ev-soleil);
-    color: var(--ev-soleil-halo);
+.pastille-1 {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-soleil);
+  color: var(--ev-soleil-halo);
 }
 .pastille-2 {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--ev-emeraude);
-    color: var(--ev-emeraude-halo);
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-emeraude);
+  color: var(--ev-emeraude-halo);
 }
 .pastille-3 {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--ev-brique);
-    color: var(--ev-brique_halo);
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-brique);
+  color: var(--ev-brique_halo);
 }
 
 .pastille-neutre {
-    background:var(--ev-bordure);
-    color:var(--ev-texte-doux);
+  background: var(--ev-bordure);
+  color: var(--ev-texte-doux);
 }
 
-.coche{
-    width: 24px;
-    height: 24px;
-    flex:none;
-    border-radius:50%;
-    border: 2px solid var(--ev-bordure);
-    display: grid;
-    place-items: center;
-    font-size: 0,8rem;
-    color: mandarine;
+.coche {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--ev-bordure);
+  display: grid;
+  place-items: center;
+  font-size: 0, 8rem;
+  color: mandarine;
 }
 
-.etape{
-    flex: 1;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--ev-bordure);
+.etape {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ev-bordure);
 }
-.etape.active{
-    background: var(--ev-ocean);
+.etape.active {
+  background: var(--ev-ocean);
 }
 .ecran {
-    max-width: 430px;
+  max-width: 430px;
 }
 
-.surtitre{
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 0.04em
-    col
-
+.surtitre {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em col;
 }
-.detail{
-    color: var(--ev-texte-doux);
+.detail {
+  color: var(--ev-texte-doux);
 }
 
-.aide{
-    width: 44px;
-    height: 44px;
-    border:0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--ev-texte);
-    font-weight: 700;
+.aide {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ev-texte);
+  font-weight: 700;
 }
 
 .btn-continuer {
-    min-height: 52px;
-    border: 0;
-    border-radius: 1rem;
-    background:var(--ev-mandarine);
-    color:var(--ev-sur-couleur);
-    font-weight: 600;
+  min-height: 52px;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--ev-mandarine);
+  color: var(--ev-sur-couleur);
+  font-weight: 600;
 }
 
 .btn-continuer:disabled {
-    opacity: 0.45;
+  opacity: 0.45;
+}
+
+.marque-nom {
+  font-weight: 700;
+  color: var(--ev-texte);
+}
+
+.verif-centre {
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+}
+
+.verif-halo {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: var(--ev-ocean-clair);
+  display: grid;
+  place-items: center;
+  color: var(--ev-ocean);
+  font-size: 2rem;
+}
+
+.verif-bouclier {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--ev-ocean);
+  display: grid;
+  place-items: center;
+  color: var(--ev-sur-couleur);
+  font-size: 2rem;
+}
+
+.verif-liste {
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.verif-etape {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.verif-icone {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-bordure);
+}
+
+/*etat "en cours": un cercle qui tourne */
+.verif-etape[data-etat="en-cours"] .verif-icone {
+  border: 2px solid var(--ev-bordure);
+  border-top-color: var(--ev-emeraude);
+  animation: rotation 1s linear infinite;
+}
+
+/*etat "terminé": une coche */
+.verif-etape[data-etat="ok"] .verif-icone {
+  background: var(--ev-emeraude-clair);
+  color: var(--ev-sur-emeraude);
+}
+
+.verif-etape[data-etat="ok"] .verif-icone::after {
+  content: "✓";
+  font-weight: 700;
+  color: var(--ev-emeraude);
+}
+
+@keyframes rotation {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verif-etape[data-etat="en-cours"] .verif-icone {
+    animation: none;
+  }
 }
