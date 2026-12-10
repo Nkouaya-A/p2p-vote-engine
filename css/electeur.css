@@ -214,3 +214,49 @@
     animation: none;
   }
 }
+
+.accueil-centre {
+  margin-top: 4rem;
+  margin-bottom: 2rem;
+}
+
+.lien-carte {
+  background: var(--ev-surface);
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  color: var(--ev-texte);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.lien-carte:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-texte);
+}
+
+.lien-carte:focus-visible {
+  outline: 3px solid var(--ev-ocean);
+  outline-offset: 2px;
+}
+
+.lien-icone {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 0.75rem;
+  background: var(--ev-ocean-clair);
+  color: var(--ev-ocean);
+  display: grid;
+  place-items: center;
+}
+
+a.btn-continuer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+a.btn-continuer:hover {
+  color: var(--ev-sur-couleur);
+}
