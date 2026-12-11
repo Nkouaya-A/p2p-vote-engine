@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Test stockage</title></head>
+<head>
+  <meta charset="utf-8">
+  <title>Test · Stockage</title>
+  <link rel="stylesheet" href="banc.css">
+</head>
 <body>
-  <h1>Test du stockage</h1>
+  <h1>Stockage (IndexedDB)</h1>
+  <ul id="resultats"></ul>
+
   <script src="../js/stockage.js"></script>
-  <script>
-    Stockage.ouvrir()
-      .then((db) => console.log("Base ouverte :", db.name, [...db.objectStoreNames]))
-      .catch((e) => console.error("Erreur :", e));
-  </script>
+  <script src="banc.js"></script>
+  <script src="test-stockage.js"></script>
 </body>
 </html>
