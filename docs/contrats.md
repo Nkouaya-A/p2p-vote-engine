@@ -128,7 +128,29 @@ Reseau.surMessage(type, fonction)        → void
 Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 ```
+### Comptage, reçus et clé organisateur (Adriana)
 
+```
+Comptage.depouiller(fiche, listeDeVotes, inscrits)        → Résultat
+new Comptage(fiche, inscrits) · .ajouter(votes) → "valide" | "blanc" | "nul" · .resultat() → Résultat
+VerificationRecu.etat(idElection, close)                  → Promise<{ etat, recu }>
+new VerificationRecu(idElection, { surChangement, estClose, intervalle }) · .demarrer() · .arreter()
+VerificationRecu.codeDansRegistre(code, empreintes)       → boolean
+CleOrganisateur.creerSecret()                             → string (32 caractères)
+CleOrganisateur.lienCarte(idElection, secret)             → "#v=1&org=<id>&k=<secret>"
+CleOrganisateur.lireLien(adresse = location.hash)         → { id, secret } | null
+CleOrganisateur.exporter(idElection, cles, secret, cachet) → Promise<{ nom, texte }>
+CleOrganisateur.telecharger(fichier)                      → void
+CleOrganisateur.importer(texte, lien, fiche)              → Promise<{ signature, scellement }>
+CleOrganisateur.ranger(idElection, cles)                  → Promise<void>
+CleOrganisateur.estOrganisateur(fiche)                    → Promise<boolean>
+CleOrganisateur.effacerApresProcesVerbal(idElection)      → Promise<boolean>
+```
+
+- `listeDeVotes` = ce que renvoie `Securite.ouvrirBulletins` (null = bulletin nul).
+- Résultat = `{ inscrits, votants, abstentions, participation, blancs, nuls, exprimes, pctBlancs, options: [{ index, nom, voix, pctVotants, pctExprimes }], tete, egalite, gagnant }` ; pourcentages à une décimale.
+- `etat` du reçu : `sans-recu`, `en-attente`, `compte`, `absent` (élection close sans le bulletin).
+- Le secret de la carte organisateur se crée avec `CleOrganisateur.creerSecret()`. Fichier `evote-<id>.cle` = `{ v: 1, type: "evote-cle", election, sel, iv, chiffre }` (AES-GCM, clé tirée du secret par HKDF).
 ## 9. Variables CSS et composants (Bryan, Erna)
 
 Tout est défini dans `css/charte.css` et montré en direct dans **`pages/charte.html`** (thème clair et sombre).
