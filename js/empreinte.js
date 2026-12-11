@@ -5,23 +5,24 @@
  * le même contenu donne toujours la même empreinte, et on ne peut pas remonter au contenu.
  * L'algorithme (SHA-256, norme FIPS 180-4) est écrit ici par l'équipe, sans bibliothèque.
  *
- * Fonctions publiques :
+ * Classe Empreinte, méthodes statiques :
  *   Empreinte.sha256(octets)              → Uint8Array de 32 octets (calcul brut)
  *   Empreinte.canonique(valeur)           → texte JSON aux clés triées (même objet = même texte partout)
  *   Empreinte.calculer(valeur)            → empreinte hexadécimale (64 caractères)
  *   Empreinte.versCode(empreinteHex)      → code lisible « K7F2-9QXM-3HTA-PW8C » (16 caractères)
  *   Empreinte.duRegistre(empreintes)      → empreinte d'un registre entier (ordre sans importance)
  *
+ * Classe Recu, méthodes statiques (à charger après stockage.js) :
  *   Recu.creer(idElection, bulletin)      → Promise<recu> : calcule et range le reçu dans IndexedDB
  *   Recu.lire(idElection)                 → Promise<recu | undefined>
  *   Recu.estCompte(idElection)            → Promise<boolean> : le bulletin du reçu est-il dans le registre ?
  *
  * Un reçu : { idElection, empreinte, code, creeLe }
  */
-const Empreinte = (() => {
+class Empreinte {
   // ---------- 1. Les constantes de SHA-256 ----------
   // K : les 32 premiers bits des parties décimales des racines cubiques des 64 premiers nombres premiers.
-  const K = new Uint32Array([
+  static #K = new Uint32Array([
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
     0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
@@ -32,13 +33,21 @@ const Empreinte = (() => {
     0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
   ]);
   // H0 : valeurs de départ (racines carrées des 8 premiers nombres premiers).
-  const H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  static #H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+
+  // Base 32 sans O, 0, I ni 1 (comme le code de secours) : 5 bits par caractère.
+  static #ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   // Rotation à droite de n bits sur un mot de 32 bits.
-  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  static #rotr(x, n) {
+    return (x >>> n) | (x << (32 - n));
+  }
 
   // ---------- 2. Le calcul ----------
-  function sha256(octets) {
+  static sha256(octets) {
+    const rotr = Empreinte.#rotr;
+    const K = Empreinte.#K;
+
     // a) Remplissage : message + un bit « 1 » + des zéros + la longueur en bits sur 8 octets.
     //    La taille totale devient un multiple de 64 octets (512 bits).
     const longueurBits = octets.length * 8;
@@ -51,7 +60,7 @@ const Empreinte = (() => {
     vue.setUint32(taille - 4, longueurBits >>> 0);
 
     // b) Traitement de chaque bloc de 64 octets.
-    const H = H0.slice();
+    const H = Empreinte.#H0.slice();
     const W = new Uint32Array(64);
     for (let debut = 0; debut < taille; debut += 64) {
       // Les 16 premiers mots viennent du bloc, les 48 suivants sont mélangés à partir d'eux.
@@ -92,69 +101,64 @@ const Empreinte = (() => {
   // ---------- 3. Rendre un objet « canonique » ----------
   // Deux téléphones doivent obtenir le même texte pour le même bulletin,
   // même si les clés de l'objet ne sont pas dans le même ordre : on les trie.
-  function canonique(valeur) {
+  static canonique(valeur) {
     if (valeur === null || typeof valeur !== "object") return JSON.stringify(valeur);
     if (valeur instanceof ArrayBuffer || ArrayBuffer.isView(valeur)) {
       // Sinon JSON donnerait « {} » et deux bulletins différents auraient la même empreinte.
       throw new Error("Empreinte : convertir les octets en texte (base64url) avant le calcul");
     }
-    if (Array.isArray(valeur)) return "[" + valeur.map(canonique).join(",") + "]";
+    if (Array.isArray(valeur)) return "[" + valeur.map((v) => Empreinte.canonique(v)).join(",") + "]";
     const cles = Object.keys(valeur).filter((k) => valeur[k] !== undefined).sort();
-    return "{" + cles.map((k) => JSON.stringify(k) + ":" + canonique(valeur[k])).join(",") + "}";
+    return "{" + cles.map((k) => JSON.stringify(k) + ":" + Empreinte.canonique(valeur[k])).join(",") + "}";
   }
 
-  function versOctets(valeur) {
+  static #versOctets(valeur) {
     if (valeur instanceof Uint8Array) return valeur;
     if (valeur instanceof ArrayBuffer) return new Uint8Array(valeur);
-    const texte = typeof valeur === "string" ? valeur : canonique(valeur);
+    const texte = typeof valeur === "string" ? valeur : Empreinte.canonique(valeur);
     return new TextEncoder().encode(texte);
   }
 
-  const versHex = (octets) => Array.from(octets, (o) => o.toString(16).padStart(2, "0")).join("");
+  static #versHex(octets) {
+    return Array.from(octets, (o) => o.toString(16).padStart(2, "0")).join("");
+  }
 
-  function calculer(valeur) {
-    return versHex(sha256(versOctets(valeur)));
+  static calculer(valeur) {
+    return Empreinte.#versHex(Empreinte.sha256(Empreinte.#versOctets(valeur)));
   }
 
   // ---------- 4. Un code lisible pour le reçu ----------
-  // Base 32 sans O, 0, I ni 1 (comme le code de secours) : 5 bits par caractère.
-  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-  function versCode(empreinteHex) {
+  static versCode(empreinteHex) {
     let bits = "";
     for (let i = 0; i < 20; i += 2) bits += parseInt(empreinteHex.slice(i, i + 2), 16).toString(2).padStart(8, "0");
     let code = "";
-    for (let i = 0; i < 16; i++) code += ALPHABET[parseInt(bits.slice(i * 5, i * 5 + 5), 2)];
+    for (let i = 0; i < 16; i++) code += Empreinte.#ALPHABET[parseInt(bits.slice(i * 5, i * 5 + 5), 2)];
     return code.match(/.{4}/g).join("-");
   }
 
   // ---------- 5. Empreinte d'un registre entier ----------
   // Les témoins ne reçoivent pas les bulletins dans le même ordre : on trie avant de calculer.
-  function duRegistre(empreintes) {
-    return calculer([...empreintes].sort().join("\n"));
+  static duRegistre(empreintes) {
+    return Empreinte.calculer([...empreintes].sort().join("\n"));
   }
+}
 
-  return { sha256, canonique, calculer, versCode, duRegistre };
-})();
-
-const Recu = (() => {
-  async function creer(idElection, bulletin) {
+class Recu {
+  static async creer(idElection, bulletin) {
     const empreinte = Empreinte.calculer(bulletin);
     const recu = { idElection, empreinte, code: Empreinte.versCode(empreinte), creeLe: Date.now() };
     await Stockage.ecrire("recus", recu);
     return recu;
   }
 
-  function lire(idElection) {
+  static lire(idElection) {
     return Stockage.lire("recus", idElection);
   }
 
-  async function estCompte(idElection) {
-    const recu = await lire(idElection);
+  static async estCompte(idElection) {
+    const recu = await Recu.lire(idElection);
     if (!recu) return false;
     const ligne = await Stockage.lire("bulletins", recu.empreinte);
     return Boolean(ligne && ligne.idElection === idElection);
   }
-
-  return { creer, lire, estCompte };
-})();
+}
