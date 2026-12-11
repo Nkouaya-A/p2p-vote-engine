@@ -1,0 +1,86 @@
+/* ==========================================================================
+   E-vote · Documents à imprimer                                Responsable : Hélène
+   Tailles réelles en millimètres. Fond blanc, couleurs sobres (variables de la charte).
+   ========================================================================== */
+
+html, body { background: var(--ev-surface); }
+body { color: var(--ev-texte); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* Barre visible seulement à l'écran */
+.ev-barre-impression {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 24px; background: var(--ev-ocean-clair); font-size: 13px;
+}
+.ev-barre-impression .ev-bouton { min-height: 44px; padding: 10px 20px; font-size: 15px; }
+.ev-feuilles { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0 48px; background: var(--ev-bordure); }
+
+/* Une feuille = une page imprimée */
+.ev-feuille {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--ev-surface); box-shadow: 0 1px 4px color-mix(in srgb, var(--ev-texte) 15%, transparent);
+}
+.ev-feuille.est-a4 { width: 210mm; height: 297mm; padding: 14mm 19.4mm 12mm; }
+.ev-feuille.est-a5-paysage { width: 210mm; height: 148mm; padding: 12mm 12mm 10mm; }
+.ev-feuille-entete { display: flex; align-items: center; justify-content: space-between; font-size: 9pt; color: var(--ev-texte-doux); margin-bottom: 5mm; }
+.ev-feuille-entete .ev-marque { font-size: 11pt; }
+.ev-feuille-entete .ev-marque::before { width: 5mm; height: 5mm; }
+.ev-feuille-pied { margin-top: auto; text-align: center; font-size: 8.5pt; color: var(--ev-texte-doux); }
+
+/* ---------- Carte de vote : 85,6 × 54 mm ---------- */
+.ev-grille-cartes { display: grid; grid-template-columns: repeat(2, 85.6mm); grid-auto-rows: 54mm; border-left: 1px dashed var(--ev-texte-doux); border-top: 1px dashed var(--ev-texte-doux); width: max-content; margin: 0 auto; }
+.ev-grille-cartes > * { border-right: 1px dashed var(--ev-texte-doux); border-bottom: 1px dashed var(--ev-texte-doux); }
+.ev-carte-imprimee {
+  display: flex; flex-direction: column; justify-content: space-between;
+  width: 85.6mm; height: 54mm; padding: 4.5mm 5mm; overflow: hidden; background: var(--ev-surface);
+}
+.ev-carte-imprimee .ev-marque { font-size: 10pt; gap: 1.6mm; }
+.ev-carte-imprimee .ev-marque::before { width: 4mm; height: 4mm; }
+.ev-carte-imprimee .ev-surtitre { font-size: 7pt; margin: 1.4mm 0 0.6mm; }
+.ev-carte-imprimee h3 { font-size: 13pt; line-height: 1.15; margin: 0 0 1.4mm; }
+.ev-carte-imprimee p { margin: 0; font-size: 8.5pt; line-height: 1.4; }
+.ev-recto { display: flex; gap: 3mm; align-items: center; height: 100%; }
+.ev-recto > div:first-child { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; }
+.ev-recto .ev-code { margin-top: auto; font-size: 8.5pt; color: var(--ev-texte); }
+.ev-recto .ev-qr { width: 26mm; }
+
+.ev-verso .ev-surtitre { margin-top: 0; }
+.ev-verso ol { list-style: none; padding: 0; margin: 1mm 0 0; display: flex; flex-direction: column; gap: 1.4mm; font-size: 8pt; }
+.ev-verso li { display: flex; gap: 2mm; align-items: center; }
+.ev-verso li b { display: grid; place-items: center; width: 4.2mm; height: 4.2mm; flex: none; border-radius: 50%; background: var(--ev-ocean-clair); color: var(--ev-ocean); font-size: 6.5pt; }
+.ev-verso .ev-avertissement { padding: 1.6mm 2.4mm; border-radius: 1.6mm; background: var(--ev-soleil-halo); font-weight: 700; font-size: 7.5pt; }
+.ev-verso .ev-pied { display: flex; justify-content: space-between; align-items: center; font-size: 7pt; color: var(--ev-texte-doux); }
+.ev-verso .ev-pied .ev-marque { font-size: 9pt; color: var(--ev-texte); }
+
+/* Modèle d'une carte, recto et verso, avec coins arrondis (aperçu) */
+.ev-modele-carte { border: 1px solid var(--ev-bordure); border-radius: 3mm; overflow: hidden; }
+
+/* ---------- Carte organisateur (A5 paysage) ---------- */
+.ev-orga-corps { display: grid; grid-template-columns: 100mm 1fr; gap: 8mm; align-items: start; }
+.ev-orga-corps .ev-carte-orga { max-width: none; padding: 7mm 6mm; border-radius: 4mm; }
+.ev-orga-corps .ev-carte-orga h2 { font-size: 17pt; }
+.ev-orga-corps .ev-carte-orga .ev-qr { width: 36mm; padding: 3mm; }
+.ev-orga-corps ul { padding-left: 4mm; margin: 3mm 0 0; font-size: 9pt; }
+.ev-orga-corps li { margin-bottom: 2mm; }
+.ev-orga-corps li::marker { color: var(--ev-ocean); }
+.ev-confidentiel { color: var(--ev-mandarine); font-weight: 700; font-size: 9pt; }
+.ev-alerte-impression { margin-top: 6mm; padding: 3mm 4mm; border-radius: 2.5mm; background: var(--ev-soleil-halo); font-weight: 700; font-size: 9pt; }
+
+/* Format du papier : A4 portrait par défaut, A5 paysage pour la carte organisateur */
+@page { size: A4 portrait; margin: 0; }
+@page paysage { size: A5 landscape; margin: 0; }
+.ev-feuille.est-a5-paysage { page: paysage; }
+
+/* Petites classes qui remplacent les anciens style="" */
+.ev-largeur-contenu { width: max-content; }
+.ev-feuille-entete .ev-marque.est-sombre { color: var(--ev-texte); }
+.ev-orga-texte { font-size: 9.5pt; }
+.ev-orga-corps h3 { font-size: 13pt; }
+
+@media print {
+  .ev-barre-impression { display: none; }
+  .ev-feuilles { display: block; padding: 0; background: none; }
+  .ev-feuille { box-shadow: none; break-after: page; }
+  .ev-feuille:last-child { break-after: auto; }
+  .ev-modele-carte { border-color: var(--ev-bordure); }
+}

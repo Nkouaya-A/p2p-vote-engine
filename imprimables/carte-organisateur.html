@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/charte.css">
+  <link rel="stylesheet" href="../css/organisateur.css">
+  <link rel="stylesheet" href="../css/imprimables.css">
+  <title>E-vote · Carte organisateur</title>
+</head>
+<body data-document="carte-organisateur">
+  <!-- Maquette Figma : Imprimables · Carte organisateur (A5 paysage, 210 × 148 mm) · BF07 -->
+  <div class="ev-barre-impression">
+    <span>Carte organisateur, format A5 paysage. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante.</span>
+    <button class="ev-bouton ev-bouton-principal" type="button" id="bouton-imprimer">Imprimer ou enregistrer en PDF</button>
+  </div>
+  <div class="ev-feuilles" id="feuilles">
+    <section class="ev-feuille est-a5-paysage">
+      <div class="ev-feuille-entete"><span class="ev-marque est-sombre">E-vote</span><span class="ev-confidentiel">Document confidentiel</span></div>
+      <div class="ev-orga-corps">
+        <div class="ev-carte-orga">
+          <div>
+            <span class="ev-marque">E-vote</span>
+            <p class="ev-surtitre mt-2 mb-0">Carte organisateur</p>
+            <h2 id="titre"></h2>
+            <p class="m-0 ev-orga-texte">La clé de votre élection. À conserver en lieu sûr, comme la clé d'une urne.</p>
+          </div>
+          <div class="ev-qr" id="qr"></div>
+        </div>
+        <div>
+          <h3>À quoi sert cette carte&nbsp;?</h3>
+          <ul>
+            <li>Retrouver votre élection sur un nouvel appareil</li>
+            <li>Remplacer un téléphone perdu ou en panne</li>
+            <li>Garantir l'ouverture des bulletins à la clôture</li>
+          </ul>
+        </div>
+      </div>
+      <p class="ev-alerte-impression">Ne la photographiez pas et ne la partagez pas : toute personne qui la possède peut piloter l'élection.</p>
+      <p class="ev-feuille-pied text-start" id="pied"></p>
+    </section>
+  </div>
+
+  <script src="../js/interface/navigation.js"></script>
+  <script src="../js/stockage.js"></script>
+  <script src="../js/qrcode.js"></script>
+  <script src="../js/interface/organisateur.js"></script>
+  <script src="../js/interface/imprimables.js"></script>
+</body>
+</html>

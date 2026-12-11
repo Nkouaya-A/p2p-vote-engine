@@ -1,0 +1,293 @@
+/* ==========================================================================
+   E-vote · Parcours organisateur (ordinateur)                  Responsable : Hélène
+   Uniquement des variables de css/charte.css : aucune couleur écrite en dur.
+   ========================================================================== */
+
+/* ---------- Mise en page de l'assistant : formulaire à gauche, aperçu à droite ---------- */
+.ev-assistant {
+  display: grid;
+  grid-template-columns: minmax(0, 880fr) minmax(0, 560fr);
+  min-height: calc(100dvh - 71px);
+}
+.ev-assistant-formulaire {
+  display: flex; flex-direction: column;
+  padding: 36px 74px 30px 72px;
+}
+.ev-assistant-contenu { max-width: 658px; }
+.ev-assistant-apercu {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 40px 24px;
+  background: var(--ev-ocean-clair);
+}
+.ev-assistant-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 734px; margin-top: auto; padding-top: 24px;
+}
+.ev-assistant-actions .ev-bouton-voter { min-width: 258px; }
+.ev-assistant-actions .ev-bouton-texte { color: var(--ev-texte); padding-left: 8px; }
+
+@media (max-width: 991.98px) {
+  .ev-assistant { grid-template-columns: 1fr; }
+  .ev-assistant-formulaire { padding: 28px 20px; }
+  .ev-assistant-apercu { padding: 32px 16px; }
+  .ev-assistant-actions .ev-bouton-voter { min-width: 0; flex: 1; margin-left: 16px; }
+}
+
+/* ---------- Fil des 4 étapes ---------- */
+.ev-etapes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+.ev-etape { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--ev-texte); }
+.ev-etape-numero {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--ev-progression-vide); color: var(--ev-texte-doux); font-size: 13px;
+}
+.ev-etape.est-active .ev-etape-numero { background: var(--ev-ocean); color: var(--ev-sur-couleur); }
+.ev-etape.est-faite .ev-etape-numero { background: var(--ev-emeraude); color: var(--ev-sur-couleur); }
+.ev-etape.est-a-venir { color: var(--ev-texte-doux); }
+.ev-etape-trait { width: 36px; height: 2px; border-radius: 1px; background: var(--ev-progression-vide); }
+.ev-etape-trait.est-fait { background: var(--ev-emeraude); }
+@media (max-width: 575.98px) {
+  .ev-etapes { gap: 6px; flex-wrap: nowrap; }
+  .ev-etape:not(.est-active) { font-size: 0; gap: 0; }
+  .ev-etape-trait { width: 14px; }
+}
+
+/* ---------- Petits libellés sous les champs ---------- */
+.ev-champ + .ev-champ, .ev-bloc + .ev-bloc { margin-top: 22px; }
+.ev-champ .form-control { min-height: 56px; }
+
+/* ---------- Cartes à choisir (type de vote, source des électeurs) ---------- */
+.ev-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ev-choix-carte {
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  padding: 16px; text-align: left; min-height: 136px;
+  background: var(--ev-surface); color: var(--ev-texte);
+  border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s);
+  cursor: pointer;
+}
+.ev-choix-carte:hover { border-color: var(--ev-ocean); }
+.ev-choix-carte input { position: absolute; opacity: 0; pointer-events: none; }
+.ev-choix-carte .ev-rond {
+  display: grid; place-items: center; width: 20px; height: 20px; margin-bottom: 8px;
+  border-radius: 50%; border: 1.5px solid var(--ev-bordure); color: transparent;
+}
+.ev-choix-carte:has(input:checked) { border: 2px solid var(--ev-ocean); padding: 15px; background: var(--ev-ocean-clair); }
+.ev-choix-carte:has(input:checked) .ev-rond { background: var(--ev-ocean); border-color: var(--ev-ocean); color: var(--ev-sur-couleur); }
+.ev-choix-carte:has(input:focus-visible) { outline: 3px solid var(--ev-ocean); outline-offset: 2px; }
+.ev-choix-carte:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
+@media (max-width: 575.98px) { .ev-choix { grid-template-columns: 1fr; } }
+
+/* ---------- Candidats (étape 2) ---------- */
+.ev-candidat-ligne {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px 12px 10px; margin-bottom: 18px;
+  background: var(--ev-surface); border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s);
+}
+.ev-candidat-ligne.est-deplacee { opacity: 0.5; }
+.ev-poignee { display: grid; place-items: center; width: 24px; height: 44px; color: var(--ev-texte-doux); cursor: grab; border: 0; background: none; }
+.ev-candidat-ligne .ev-textes { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ev-saisie-discrete {
+  width: 100%; padding: 0; border: 0; background: transparent; color: var(--ev-texte);
+  font-family: var(--ev-police-texte);
+}
+.ev-saisie-discrete:focus { outline: none; box-shadow: 0 2px 0 var(--ev-ocean); }
+.ev-saisie-discrete.est-nom { font-size: 15px; font-weight: 700; }
+.ev-saisie-discrete.est-liste { font-size: 13px; color: var(--ev-texte-doux); }
+.ev-bouton-icone {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border: 0; border-radius: 50%; background: none; color: var(--ev-texte-doux);
+}
+.ev-bouton-icone:hover { background: var(--ev-ocean-clair); color: var(--ev-texte); }
+.ev-ajouter {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px;
+  background: none; color: var(--ev-ocean); font-weight: 700; font-size: 15px;
+  border: 1.5px dashed var(--ev-ocean); border-radius: var(--ev-rayon-s);
+}
+.ev-ajouter:hover { background: var(--ev-ocean-clair); }
+.ev-interrupteur { display: flex; align-items: flex-start; gap: 12px; margin-top: 22px; }
+.ev-interrupteur.form-switch { padding-left: 0; }
+.ev-interrupteur .form-check-input {
+  width: 46px; height: 26px; margin: 0; flex: none; cursor: pointer;
+  background-color: var(--ev-progression-vide); border-color: var(--ev-progression-vide);
+}
+.ev-interrupteur .form-check-input:checked { background-color: var(--ev-ocean); border-color: var(--ev-ocean); }
+
+/* Couleurs des pastilles d'initiales, dans l'ordre des candidats */
+.ev-avatar.est-couleur-0 { background: var(--ev-mandarine); color: var(--ev-sur-couleur); }
+.ev-avatar.est-couleur-1 { background: var(--ev-emeraude); color: var(--ev-sur-couleur); }
+.ev-avatar.est-couleur-2 { background: var(--ev-ocean); color: var(--ev-sur-couleur); }
+.ev-avatar.est-blanc { background: var(--ev-progression-vide); color: var(--ev-texte-doux); }
+.ev-avatar.est-vide { background: var(--ev-progression-vide); color: var(--ev-texte-doux); }
+
+/* ---------- Électeurs (étape 3) ---------- */
+.ev-fichier {
+  display: flex; align-items: center; gap: 14px; padding: 18px 16px;
+  background: var(--ev-surface); border: 1.5px solid var(--ev-emeraude); border-radius: var(--ev-rayon-s);
+}
+.ev-fichier.est-vide { border: 1.5px dashed var(--ev-ocean); }
+.ev-fichier.est-en-erreur { border-color: var(--ev-brique); }
+.ev-fichier-icone {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none;
+  border-radius: 10px; background: var(--ev-emeraude-clair); color: var(--ev-emeraude);
+}
+.ev-fichier.est-vide .ev-fichier-icone { background: var(--ev-ocean-clair); color: var(--ev-ocean); }
+.ev-ligne-reglage {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px; background: var(--ev-surface);
+  border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s);
+}
+.ev-compteur {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px;
+  background: var(--ev-ocean-clair); border-radius: var(--ev-rayon-pilule);
+}
+.ev-compteur button {
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: none; color: var(--ev-ocean); font-weight: 700; font-size: 18px;
+}
+.ev-compteur button:hover { background: var(--ev-surface); }
+.ev-compteur output { min-width: 36px; text-align: center; font-family: var(--ev-police-titre); font-weight: 600; font-size: 20px; color: var(--ev-ocean); }
+
+/* ---------- Récapitulatif (étape 4) ---------- */
+.ev-recap { background: var(--ev-surface); border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s); padding: 4px 16px; }
+.ev-recap > div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--ev-bordure); }
+.ev-recap > div:last-child { border-bottom: 0; }
+.ev-recap dt { font-weight: 500; font-size: 13px; color: var(--ev-texte-doux); }
+.ev-recap dd { margin: 0; font-weight: 700; font-size: 15px; text-align: right; }
+
+/* ---------- Aperçu du téléphone ---------- */
+.ev-telephone {
+  width: 310px; height: 640px; padding: 20px 14px; overflow: hidden;
+  background: var(--ev-fond); border: 8px solid var(--ev-texte); border-radius: 40px;
+}
+.ev-telephone .ev-entete { margin-bottom: 12px; }
+.ev-telephone .ev-marque { font-size: 18px; }
+.ev-telephone .ev-titre-apercu { font-family: var(--ev-police-titre); font-weight: 600; font-size: 22px; line-height: 1.2; margin: 2px 0 14px; }
+.ev-telephone .ev-carte-candidat { min-height: 0; padding: 10px; margin-bottom: 8px; gap: 10px; pointer-events: none; }
+.ev-telephone .ev-avatar { width: 36px; height: 36px; font-size: 13px; }
+.ev-telephone .ev-carte-candidat .ev-rond-vide { width: 20px; height: 20px; margin-left: auto; flex: none; border: 1.5px solid var(--ev-bordure); border-radius: 50%; }
+.ev-telephone .est-attente { opacity: 0.55; }
+
+/* ---------- Carte de vote (aperçu à l'écran et impression) ---------- */
+.ev-carte-vote {
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+  width: 290px; padding: 18px; color: var(--ev-texte);
+  background: var(--ev-surface); border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon);
+}
+.ev-carte-vote .ev-marque { font-size: 13px; gap: 6px; }
+.ev-carte-vote .ev-marque::before { width: 16px; height: 16px; }
+.ev-carte-vote h3 { font-size: 20px; margin: 2px 0 6px; }
+.ev-qr { flex: none; width: 92px; line-height: 0; }
+.ev-assistant-apercu .ev-carte-vote { width: 380px; max-width: 100%; padding: 24px; }
+.ev-assistant-apercu .ev-carte-vote .ev-qr { width: 100px; }
+.ev-qr svg { width: 100%; height: auto; }
+
+/* ---------- Carte organisateur (fond nuit) ---------- */
+.ev-carte-orga {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  width: 100%; max-width: 498px; padding: 28px 24px 28px 24px;
+  background: var(--ev-texte); color: var(--ev-fond); border-radius: var(--ev-rayon-l);
+}
+.ev-carte-orga .ev-marque { color: inherit; font-size: 15px; }
+.ev-carte-orga .ev-marque::before { width: 20px; height: 20px; }
+.ev-carte-orga h2 { color: inherit; font-size: 24px; margin: 4px 0 10px; }
+.ev-carte-orga .ev-surtitre { color: var(--ev-soleil); }
+.ev-carte-orga .ev-qr { width: 128px; padding: 10px; background: var(--ev-surface); border-radius: var(--ev-rayon-s); }
+
+/* ---------- Écran « Votre élection est créée » ---------- */
+.ev-centre { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 72px 20px 48px; }
+.ev-centre .ev-introduction { max-width: 620px; }
+.ev-halo-succes {
+  display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
+  background: var(--ev-emeraude-clair); box-shadow: 0 0 0 8px color-mix(in srgb, var(--ev-emeraude-halo) 45%, transparent);
+}
+.ev-halo-succes > span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ev-emeraude); color: var(--ev-sur-couleur); }
+.ev-case { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.ev-case input { width: 20px; height: 20px; margin: 0; accent-color: var(--ev-ocean); }
+.ev-lien-suite { font-weight: 700; color: var(--ev-ocean); text-decoration: none; }
+.ev-lien-suite[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
+
+/* ---------- Cartes de vote : étapes numérotées et planche ---------- */
+.ev-deux-colonnes { display: grid; grid-template-columns: minmax(0, 796fr) minmax(0, 644fr); min-height: calc(100dvh - 71px); }
+.ev-deux-colonnes > :first-child { display: flex; flex-direction: column; padding: 64px 72px 40px; }
+.ev-deux-colonnes > :last-child { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 24px; background: var(--ev-ocean-clair); }
+@media (max-width: 991.98px) {
+  .ev-deux-colonnes { grid-template-columns: 1fr; }
+  .ev-deux-colonnes > :first-child { padding: 32px 20px; }
+}
+.ev-liste-etapes { list-style: none; padding: 0; margin: 28px 0 32px; display: flex; flex-direction: column; gap: 22px; }
+.ev-liste-etapes li { display: flex; gap: 16px; align-items: flex-start; }
+.ev-numero-rond { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--ev-ocean-clair); color: var(--ev-ocean); font-weight: 700; }
+.ev-planche-apercu {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  width: 100%; max-width: 448px; padding: 14px; background: var(--ev-surface);
+  border: 1px solid var(--ev-bordure); border-radius: 6px;
+}
+.ev-planche-apercu .ev-carte-vote { width: auto; padding: 10px; gap: 6px; border-radius: 8px; }
+.ev-planche-apercu .ev-carte-vote .ev-marque { font-size: 8px; }
+.ev-planche-apercu .ev-carte-vote .ev-marque::before { width: 9px; height: 9px; }
+.ev-planche-apercu .ev-carte-vote .ev-surtitre { font-size: 6.4px; }
+.ev-planche-apercu .ev-carte-vote h3 { font-size: 10px; margin: 2px 0 4px; }
+.ev-planche-apercu .ev-carte-vote p { font-size: 6.9px; margin: 0; }
+.ev-planche-apercu .ev-qr { width: 46px; }
+
+/* ---------- Tableau de bord ---------- */
+.ev-tableau { padding: 36px 64px 28px; }
+@media (max-width: 991.98px) { .ev-tableau { padding: 24px 16px; } }
+.ev-tableau .ev-carte { padding: 24px; border-radius: var(--ev-rayon); height: 100%; }
+.ev-jauge { height: 8px; margin: 16px 0 12px; border-radius: 4px; background: var(--ev-progression-vide); overflow: hidden; }
+.ev-jauge > span { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--ev-ocean); transition: width 400ms ease; }
+.ev-tableau .ev-compteur-case { padding: 12px 0 10px; }
+.ev-activite { list-style: none; padding: 0; margin: 0; max-height: 268px; overflow: auto; }
+.ev-activite li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 10px; border-radius: 10px; }
+.ev-activite li + li { margin-top: 6px; }
+.ev-activite .ev-point { width: 8px; height: 8px; margin-top: 15px; flex: none; border-radius: 50%; background: var(--ev-ocean); }
+.ev-activite li.est-succes .ev-point { background: var(--ev-emeraude); }
+.ev-activite li.est-attention { background: var(--ev-soleil-halo); }
+.ev-activite li.est-attention .ev-point { background: var(--ev-soleil); }
+.ev-pied-tableau { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+.ev-pied-tableau .ev-bouton { min-width: 244px; }
+
+/* ---------- Bouton à maintenir (anneau qui se remplit) ---------- */
+.ev-anneau {
+  --progression: 0;
+  width: 18px; height: 18px; flex: none; border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--progression) * 1turn), color-mix(in srgb, currentColor 35%, transparent) 0);
+  -webkit-mask: radial-gradient(circle, transparent 5.5px, #000 6px);
+  mask: radial-gradient(circle, transparent 5.5px, #000 6px);
+}
+
+/* ---------- Fenêtre de confirmation (écrite par l'équipe, élément <dialog>) ---------- */
+.ev-fenetre {
+  width: min(540px, calc(100vw - 32px)); padding: 32px 36px 20px; text-align: center;
+  background: var(--ev-surface); color: var(--ev-texte);
+  border: 0; border-radius: var(--ev-rayon-l);
+}
+.ev-fenetre::backdrop { background: color-mix(in srgb, var(--ev-texte) 40%, transparent); }
+.ev-fenetre[open] { animation: ev-apparition 180ms ease-out; }
+@keyframes ev-apparition { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+/* ---------- Petites classes qui remplacent les anciens style="" ---------- */
+.ev-legende { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.ev-icone-ocean { flex: none; color: var(--ev-ocean); }
+.ev-icone-douce { flex: none; color: var(--ev-texte-doux); }
+.ev-surtitre-doux { color: var(--ev-texte-doux); }
+.ev-bouton-texte.est-doux { color: var(--ev-texte-doux); }
+.ev-zone-graphique { position: relative; height: 220px; }
+
+/* ---------- Fil des étapes : chiffre ou coche selon l'état ---------- */
+.ev-etape-coche { display: none; }
+.ev-etape.est-faite .ev-etape-coche { display: block; }
+.ev-etape.est-faite .ev-etape-chiffre { display: none; }
+
+/* ---------- QR codes dessinés en SVG ---------- */
+.ev-qr-fond { fill: #ffffff; }     /* le QR code reste noir sur blanc dans les deux thèmes : */
+.ev-qr-carres { fill: #000000; }   /* sinon certains appareils photo ne le lisent pas */
+
+/* ---------- Soleil de la fenêtre de clôture ---------- */
+.ev-soleil-rayons { stroke: var(--ev-soleil); stroke-width: 3; stroke-linecap: round; fill: none; }
+.ev-soleil-halo { fill: var(--ev-soleil-halo); }
+.ev-soleil-disque { fill: var(--ev-soleil); }
+.ev-soleil-coche { fill: none; stroke: var(--ev-texte); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Pastille et bouton du tableau de bord ---------- */
+.ev-tableau .ev-pastille.est-succes::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ev-anneau.est-decoratif { --progression: 0.25; }
