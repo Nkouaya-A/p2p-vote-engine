@@ -98,12 +98,12 @@ Base `evote`, version 1.
 | Table | Clé | Contenu | Index |
 |---|---|---|---|
 | `elections` | `id` | `{ id, titre, role, etat, creeLe }` ; `etat` : attente, ouvert, clos, depouille | `role` |
-| `fiches` | `idElection` | Fiche vérifiée (contrat 6) | — |
+| `fiches` | `idElection` | `{ idElection, fiche, recueLe }` : la fiche vérifiée (contrat 6) dans une enveloppe, sans champ ajouté (sa signature reste valide) | — |
 | `bulletins` | `empreinte` | `{ empreinte, idElection, bulletin, recuLe }` | `idElection` |
-| `envois` | `empreinte` | Bulletins préparés hors connexion, en attente d'envoi | — |
+| `envois` | `empreinte` | `{ empreinte, idElection, bulletin, creeLe }` : bulletins préparés hors connexion, en attente d'envoi | `idElection` |
 | `cartes` | `idElection` | Carte lue par cet appareil : tampons (CryptoKey **non exportables**), code de secours | — |
-| `recus` | `idElection` | Reçu de l'électeur | — |
-| `cles` | `idElection` | Clés de l'organisateur (CryptoKey non exportables) | — |
+| `recus` | `idElection` | `{ idElection, empreinte, code, creeLe }` : reçu de l'électeur | — |
+| `cles` | `idElection` | `{ idElection, signature, scellement, carteOrganisateur, cartesImprimables }` : `signature` non exportable ; `scellement` exportable jusqu'à la clôture (ordre de clôture) | — |
 | `annulations` | `carte` | Cartes annulées, avec la signature de l'organisateur | — |
 
 - Le LocalStorage ne garde que les préférences : `evote:theme`, `evote:langue`.
@@ -128,7 +128,78 @@ Reseau.surMessage(type, fonction)        → void
 Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 ```
-### Comptage, reçus et clé organisateur (Adriana)
+
+### Stockage et algorithmes (Adriana)
+
+Toutes des classes à méthodes statiques, sauf `Comptage` et `VerificationRecu` qui se créent avec `new`.
+Ordre de chargement : `stockage.js`, `securite.js`, `empreinte.js`, puis `qrcode.js`, `reprise.js`, `registre.js`, `comptage.js`, `verification.js`, `cle-organisateur.js`.
+
+**Stockage** (`js/stockage.js`)
+
+```
+Stockage.ouvrir()                                  → Promise<IDBDatabase>
+Stockage.ecrire(table, objet)                      → Promise<void>
+Stockage.ajouterSiNouveau(table, objet)            → Promise<boolean> (false si la clé existait déjà)
+Stockage.lire(table, cle)                          → Promise<objet | undefined>
+Stockage.lireTout(table)                           → Promise<objet[]>
+Stockage.lireParIndex(table, index, valeur)        → Promise<objet[]>
+Stockage.compter(table, index?, valeur?)           → Promise<number>
+Stockage.supprimer(table, cle)                     → Promise<void>
+Stockage.effacerClesSensibles(idElection)          → Promise<void> (vide « cartes » et « cles »)
+Stockage.oublierElection(idElection)               → Promise<void>
+```
+
+**Empreintes et reçus** (`js/empreinte.js`)
+
+```
+Empreinte.sha256(octets)                           → Uint8Array (32 octets)
+Empreinte.canonique(valeur)                        → string (JSON aux clés triées)
+Empreinte.calculer(valeur)                         → string (64 caractères hexadécimaux)
+Empreinte.versCode(empreinte)                      → "K7F2-9QXM-3HTA-PW8C"
+Empreinte.duRegistre(empreintes)                   → string (ordre sans importance)
+Recu.creer(idElection, bulletin)                   → Promise<{ idElection, empreinte, code, creeLe }>
+Recu.lire(idElection)                              → Promise<recu | undefined>
+Recu.estCompte(idElection)                         → Promise<boolean>
+```
+
+- L'empreinte d'un bulletin (clé de la table `bulletins`, contenu de `INVENTAIRE`) = `Empreinte.calculer(bulletin)` sur le bulletin complet, signature comprise.
+
+**QR codes** (`js/qrcode.js`)
+
+```
+QRCode.generer(texte, { niveau })                  → { version, taille, niveau, masque, modules }
+QRCode.versElement(qr, { marge, titre })           → SVGSVGElement (noir sur blanc, construit avec le DOM)
+```
+
+**Reprise après rafraîchissement** (`js/reprise.js`)
+
+```
+Reprise.marquerActive(idElection)                  → Promise<void>
+Reprise.electionCourante()                         → Promise<idElection | null>
+Reprise.ecranPour(idElection)                      → Promise<page | null>
+Reprise.reprendre()                                → Promise<page | null>
+Reprise.garder(pageActuelle)                       → Promise<page | null> (redirige si besoin)
+```
+
+**Registre d'une élection** (`js/registre.js`, pour le réseau et les contrôles)
+
+```
+Registre.ecrireFiche(fiche) · Registre.lireFiche(idElection)
+Registre.ajouterBulletin(idElection, bulletin)      → Promise<{ ajoute, empreinte }>
+Registre.departager(idElection, bulletin)           → Promise<{ garde, empreinte }> (BF23)
+Registre.lireBulletins(idElection)                  → Promise<Bulletin[]>
+Registre.listerEmpreintes(idElection)               → Promise<string[]> (INVENTAIRE)
+Registre.bulletinsManquants(idElection, empreintes) → Promise<Bulletin[]> (RATTRAPAGE)
+Registre.compterBulletins(idElection)               → Promise<number> (PARTICIPATION)
+Registre.empreinte(idElection)                      → Promise<{ empreinte, nombre }> (EMPREINTE_REGISTRE)
+Registre.etatPourControle(idElection)               → Promise<{ tamponsUtilises, tamponsAnnules, clos }>
+Registre.mettreEnAttente(idElection, bulletin)      → Promise<empreinte> (BF38)
+Registre.lireEnvois(idElection) · Registre.retirerEnvoi(empreinte)
+Registre.ecrireAnnulation(annulation)               → Promise<void> (BF36)
+Registre.changerEtat(idElection, etat)              → Promise<void> ("attente", "ouvert", "clos", "depouille")
+```
+
+**Comptage, reçus et clé organisateur**
 
 ```
 Comptage.depouiller(fiche, listeDeVotes, inscrits)        → Résultat
@@ -151,6 +222,7 @@ CleOrganisateur.effacerApresProcesVerbal(idElection)      → Promise<boolean>
 - Résultat = `{ inscrits, votants, abstentions, participation, blancs, nuls, exprimes, pctBlancs, options: [{ index, nom, voix, pctVotants, pctExprimes }], tete, egalite, gagnant }` ; pourcentages à une décimale.
 - `etat` du reçu : `sans-recu`, `en-attente`, `compte`, `absent` (élection close sans le bulletin).
 - Le secret de la carte organisateur se crée avec `CleOrganisateur.creerSecret()`. Fichier `evote-<id>.cle` = `{ v: 1, type: "evote-cle", election, sel, iv, chiffre }` (AES-GCM, clé tirée du secret par HKDF).
+
 ## 9. Variables CSS et composants (Bryan, Erna)
 
 Tout est défini dans `css/charte.css` et montré en direct dans **`pages/charte.html`** (thème clair et sombre).
