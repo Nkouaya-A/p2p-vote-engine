@@ -20,6 +20,7 @@
  *   Reseau.envoyerA(idPair, type, contenu)   → boolean          envoie à un seul voisin (false s'il n'est pas relié)
  *   Reseau.surMessage(type, fonction)        → void             fonction(contenu, enveloppe) à chaque message reçu
  *   Reseau.surEtat(fonction)                 → void             fonction({ enLigne, temoins }) à chaque changement
+ *   Reseau.definirLien({ e, o })             → void             lien de la carte (Cartes.lireLien), pour vérifier la fiche reçue
  *   Reseau.monIdentifiant()                  → string | null
  *   Reseau.nombreTemoins()                   → number           voisins reliés en ce moment (BF27)
  *   Reseau.envoyerBulletin(bulletin)         → Promise<{ atteint: boolean }>  BF21 + BF38 (envoi différé)
@@ -41,6 +42,9 @@
   const VOISINS_MIN = 5;
   const VOISINS_MAX = 8;
   const PERIODE_PARTICIPATION = 5000; // ms, type PARTICIPATION
+  const DELAI_ACCUSE = 5000; // ms d'attente d'un ACCUSE avant de ranger le bulletin en « envois »
+  const DELAI_APPEL = 8000; // ms avant de renoncer à joindre un pair
+  const TAILLE_PAQUET = 50; // bulletins par message RATTRAPAGE
   const TAILLE_MEMOIRE_IDS = 5000; // nombre d'id de messages déjà vus que l'on garde
 
   const TYPES = Object.freeze({
@@ -87,6 +91,15 @@
   const ecouteurs = new Map(); // type → [fonctions]
   const ecouteursEtat = [];
   let minuteurParticipation = null;
+  let minuteurReconnexion = null;
+  let tentativesReconnexion = 0;
+  let completionEnCours = false; // évite deux passes de completerVoisins en même temps
+  let viderEnCours = false; // évite deux vidages de la table « envois » en même temps
+  const appelsEnCours = new Map(); // idPair → fonction qui fait échouer l'appel en cours
+  const sortantes = new WeakSet(); // connexions que cet appareil a ouvertes
+  let fileTraitement = Promise.resolve(); // les messages reçus sont traités un par un, dans l'ordre
+
+  const registreDispo = () => typeof Registre !== "undefined" && !!election;
 
   // ====================================================================================
   // 3. Identifiants (contrat 2)
@@ -146,6 +159,9 @@
   // 5. Connexion et maillage (BF20) · sprint 0 puis sprint 1 (08/12)
   // ====================================================================================
 
+  const pause = (ms) => new Promise((resoudre) => setTimeout(resoudre, ms));
+  const melanger = (liste) => liste.slice().sort(() => Math.random() - 0.5);
+
   /** Crée le Peer. L'organisateur prend l'identifiant fixe evote-<idElection>. */
   function creerPeer(id) {
     return new Promise((resoudre, rejeter) => {
@@ -154,16 +170,66 @@
         return;
       }
       const p = new Peer(id);
-      p.on("open", () => resoudre(p));
-      p.on("error", (erreur) => rejeter(erreur));
+      const surErreur = (erreur) => {
+        p.destroy();
+        rejeter(erreur);
+      };
+      p.on("error", surErreur);
+      p.on("open", () => {
+        p.off("error", surErreur); // après l'ouverture, les erreurs sont gérées par surErreurPeer
+        resoudre(p);
+      });
     });
   }
 
+  /**
+   * L'identifiant de l'hôte reste réservé quelques secondes chez PeerJS après le départ de
+   * l'ancienne page (application multi-pages) : on réessaie avant d'abandonner.
+   */
+  async function creerPeerAvecEssais(id, essais) {
+    for (let i = 1; ; i++) {
+      try {
+        return await creerPeer(id);
+      } catch (erreur) {
+        if (erreur && erreur.type === "unavailable-id" && i < essais) {
+          await pause(2000);
+          continue;
+        }
+        throw erreur;
+      }
+    }
+  }
+
+  // Pairs déjà vus, gardés le temps de la session de l'onglet : ils permettent d'entrer par un témoin
+  // quand l'hôte est hors ligne, même après un changement de page. (Le contrat 5 n'a pas de table pour ça.)
+  function retenirPairs() {
+    try {
+      sessionStorage.setItem(`evote:pairs:${election}`, JSON.stringify([...pairsConnus].slice(-30)));
+    } catch {
+      /* stockage indisponible : on s'en passe */
+    }
+  }
+
+  function relirePairs() {
+    try {
+      const liste = JSON.parse(sessionStorage.getItem(`evote:pairs:${election}`) || "[]");
+      liste.forEach((id) => typeof id === "string" && pairsConnus.add(id));
+    } catch {
+      /* stockage indisponible ou contenu illisible : on s'en passe */
+    }
+  }
+
   async function rejoindre(idElection, nouveauRole) {
+    if (peer) quitter();
     election = idElection;
     role = nouveauRole;
+    idsVus.clear();
+    pairsConnus.clear();
+    relirePairs();
+
     const id = role === "organisateur" ? idHote(idElection) : idAleatoire(idElection);
-    peer = await creerPeer(id);
+    peer = await creerPeerAvecEssais(id, role === "organisateur" ? 5 : 1);
+    tentativesReconnexion = 0;
 
     // Un voisin nous appelle.
     peer.on("connection", (connexion) => {
@@ -179,13 +245,24 @@
     });
     peer.on("disconnected", () => {
       signalerEtat();
-      // TODO sprint 2 (BF38) : peer.reconnect() avec délai croissant.
+      programmerReconnexion();
     });
+    peer.on("open", () => {
+      // Signal retrouvé après une coupure (BF38) : on se relie de nouveau et on rattrape.
+      tentativesReconnexion = 0;
+      signalerEtat();
+      completerVoisins();
+      demanderRattrapage();
+    });
+    peer.on("error", surErreurPeer);
 
     if (role !== "organisateur") {
-      // Entrer par l'hôte. TODO sprint 1 : si l'hôte est hors ligne, essayer un témoin
-      // déjà connu (pairsConnus, à relire dans IndexedDB via Stockage).
-      await appeler(idHote(idElection));
+      try {
+        await entrer();
+      } catch (erreur) {
+        quitter();
+        throw erreur;
+      }
     }
 
     demarrerParticipation();
@@ -193,49 +270,135 @@
     return peer.id;
   }
 
-  /** Ouvre une connexion vers un pair et attend qu'elle soit prête. */
+  /** Entre dans le réseau par l'hôte, ou à défaut par un témoin déjà connu. */
+  async function entrer() {
+    const candidats = [idHote(election), ...melanger([...pairsConnus])];
+    let derniereErreur = null;
+    for (const idPair of candidats) {
+      try {
+        await appeler(idPair);
+        return;
+      } catch (erreur) {
+        derniereErreur = erreur;
+        pairsConnus.delete(idPair);
+      }
+    }
+    throw derniereErreur || new Error("Aucun témoin joignable.");
+  }
+
+  /** Ouvre une connexion vers un pair et attend qu'elle soit prête (échec après DELAI_APPEL). */
   function appeler(idPair) {
     return new Promise((resoudre, rejeter) => {
-      if (voisins.has(idPair) || idPair === peer.id) return resoudre();
+      if (!peer || idPair === peer.id || voisins.has(idPair)) return resoudre();
       const connexion = peer.connect(idPair, { reliable: true });
-      connexion.on("open", () => resoudre());
-      connexion.on("error", rejeter);
+      sortantes.add(connexion);
+      let minuteur = null;
+      const echec = (erreur) => {
+        clearTimeout(minuteur);
+        appelsEnCours.delete(idPair);
+        try {
+          connexion.close();
+        } catch {
+          /* déjà fermée */
+        }
+        rejeter(erreur instanceof Error ? erreur : new Error(`Pair ${idPair} injoignable`));
+      };
+      minuteur = setTimeout(() => echec(new Error(`Pair ${idPair} injoignable`)), DELAI_APPEL);
+      appelsEnCours.set(idPair, echec);
+      connexion.on("open", () => {
+        clearTimeout(minuteur);
+        appelsEnCours.delete(idPair);
+        resoudre();
+      });
+      connexion.on("error", echec);
       brancher(connexion);
     });
+  }
+
+  /** Qui a ouvert cette connexion ? Sert à départager deux appels simultanés entre les mêmes appareils. */
+  function dialeur(connexion) {
+    return sortantes.has(connexion) ? peer.id : connexion.peer;
   }
 
   /** Branche les événements d'une connexion (entrante ou sortante). */
   function brancher(connexion) {
     connexion.on("open", () => {
+      if (!peer) return connexion.close();
+      const existante = voisins.get(connexion.peer);
+      if (existante && existante !== connexion && existante.open) {
+        // Deux connexions entre les mêmes appareils : les deux côtés gardent celle du plus petit appelant.
+        if (dialeur(existante) < dialeur(connexion)) {
+          connexion.close();
+          return;
+        }
+        existante.close();
+      }
       voisins.set(connexion.peer, connexion);
       pairsConnus.add(connexion.peer);
+      retenirPairs();
       connexion.send(emballer(TYPES.BONJOUR, { role }));
       signalerEtat();
+      envoyerInventaire(connexion.peer); // rattrapage dans les deux sens (BF25)
     });
     connexion.on("data", (donnees) => recevoir(donnees, connexion));
     connexion.on("close", () => {
+      if (voisins.get(connexion.peer) !== connexion) return; // connexion écartée ou jamais ouverte
       voisins.delete(connexion.peer);
       signalerEtat();
       completerVoisins();
     });
     connexion.on("error", () => {
+      if (voisins.get(connexion.peer) !== connexion) return;
       voisins.delete(connexion.peer);
       signalerEtat();
     });
   }
 
-  /** Se relie à des pairs connus jusqu'à avoir au moins VOISINS_MIN voisins. */
+  /** Erreurs du Peer après son ouverture. */
+  function surErreurPeer(erreur) {
+    if (erreur && erreur.type === "peer-unavailable") {
+      // PeerJS signale un pair absent sur le Peer, pas sur la connexion : on fait échouer l'appel en cours.
+      const trouve = /peer (\S+)\s*$/.exec(erreur.message || "");
+      const echec = trouve && appelsEnCours.get(trouve[1]);
+      if (echec) echec(erreur);
+      return;
+    }
+    if (peer && peer.disconnected) programmerReconnexion();
+  }
+
+  /** Retente la connexion au serveur de signalisation, avec un délai qui double (1 s, 2 s… 30 s). */
+  function programmerReconnexion() {
+    if (!peer || minuteurReconnexion) return;
+    const delai = Math.min(1000 * 2 ** tentativesReconnexion, 30000);
+    minuteurReconnexion = setTimeout(() => {
+      minuteurReconnexion = null;
+      if (!peer || !peer.disconnected) return;
+      tentativesReconnexion++;
+      try {
+        peer.reconnect();
+      } catch {
+        /* on réessaiera */
+      }
+      programmerReconnexion(); // s'arrête tout seul dès que « open » remet tentativesReconnexion à 0
+    }, delai);
+  }
+
+  /** Se relie à des pairs connus, pris au hasard, jusqu'à avoir au moins VOISINS_MIN voisins. */
   async function completerVoisins() {
-    // TODO sprint 1 (08/12) : choisir au hasard parmi pairsConnus, ne pas dépasser VOISINS_MAX.
-    for (const idPair of pairsConnus) {
-      if (voisins.size >= VOISINS_MIN) break;
-      if (!voisins.has(idPair) && idPair !== peer.id) {
+    if (completionEnCours || !peer) return;
+    completionEnCours = true;
+    try {
+      const candidats = melanger([...pairsConnus].filter((id) => id !== peer.id && !voisins.has(id)));
+      for (const idPair of candidats) {
+        if (!peer || voisins.size >= VOISINS_MIN) break;
         try {
           await appeler(idPair);
         } catch {
           pairsConnus.delete(idPair); // pair injoignable
         }
       }
+    } finally {
+      completionEnCours = false;
     }
   }
 
@@ -245,10 +408,14 @@
 
   function quitter() {
     clearInterval(minuteurParticipation);
+    clearTimeout(minuteurReconnexion);
+    minuteurReconnexion = null;
+    appelsEnCours.clear();
+    const ancien = peer;
+    peer = null; // d'abord : les « close » qui suivent ne doivent plus rien relancer
     voisins.forEach((c) => c.close());
     voisins.clear();
-    if (peer) peer.destroy();
-    peer = null;
+    if (ancien) ancien.destroy();
     signalerEtat();
   }
 
@@ -275,7 +442,14 @@
     return true;
   }
 
-  async function recevoir(enveloppe, connexion) {
+  /** Met le message dans la file : ainsi FICHE, RATTRAPAGE et BULLETIN sont traités dans l'ordre d'arrivée. */
+  function recevoir(enveloppe, connexion) {
+    fileTraitement = fileTraitement
+      .then(() => traiterEntrant(enveloppe, connexion))
+      .catch((erreur) => console.error("Réseau : message non traité", erreur));
+  }
+
+  async function traiterEntrant(enveloppe, connexion) {
     if (!enveloppeValide(enveloppe)) return; // autre version ou autre élection : ignoré
     if (idsVus.has(enveloppe.id)) return; // déjà vu : ni traité, ni retransmis
     memoriserId(enveloppe.id);
@@ -303,11 +477,12 @@
     switch (enveloppe.type) {
       case TYPES.BONJOUR:
         envoyerA(connexion.peer, TYPES.PAIRS, { pairs: listePairsAPartager() });
-        // TODO sprint 1 (11/12, BF25) : envoyer aussi FICHE si on la possède.
+        await envoyerFiche(connexion.peer); // BF25 : l'arrivant reçoit la fiche si on l'a
         return true;
 
       case TYPES.PAIRS:
-        (c.pairs || []).forEach((id) => pairsConnus.add(id));
+        (Array.isArray(c.pairs) ? c.pairs : []).forEach((id) => typeof id === "string" && pairsConnus.add(id));
+        retenirPairs();
         completerVoisins();
         return true;
 
@@ -324,7 +499,7 @@
         return repondreInventaire(c.empreintes, connexion);
 
       case TYPES.RATTRAPAGE:
-        return recevoirRattrapage(c.bulletins);
+        return recevoirRattrapage(c.bulletins, connexion);
 
       case TYPES.ANNULATION:
         return recevoirAnnulation(c);
@@ -355,9 +530,36 @@
   // ====================================================================================
   // 7. Fiche de l'élection (BF25) · sprint 1 (11/12)
   // ====================================================================================
+  // Lien de la carte { e, o } nécessaire à Securite.verifierFiche (contrat 1).
+  // Il est effacé de la barre d'adresse après lecture : la page le donne à Reseau.definirLien,
+  // sinon on le cherche dans la table « cartes » (champ `lien`, à confirmer avec Erna et Arnold).
+  let lienCarte = null;
+
+  function definirLien(lien) {
+    lienCarte = lien && lien.e && lien.o ? { e: lien.e, o: lien.o } : null;
+  }
+
+  async function lireLien() {
+    if (lienCarte) return lienCarte;
+    const carte = await Stockage.lire("cartes", election);
+    return carte && carte.lien ? carte.lien : null;
+  }
+
+  /** Envoie la fiche gardée sur cet appareil à un voisin (rien si on ne l'a pas encore). */
+  async function envoyerFiche(idPair) {
+    if (!registreDispo()) return;
+    const fiche = await Registre.lireFiche(election);
+    if (fiche) envoyerA(idPair, TYPES.FICHE, { fiche });
+  }
+
   async function recevoirFiche(fiche) {
-    // TODO : const ok = await Securite.verifierFiche(fiche);       (Arold, contrat 6)
-    // TODO : si ok, await Stockage.ecrireFiche(election, fiche);   (Adriana, contrat 5)
+    if (!fiche || fiche.id !== election) return false; // autre élection : ignorée
+    if (await Registre.lireFiche(election)) return false; // déjà gardée : pas retransmise
+    const lien = await lireLien();
+    if (!lien) return false; // sans le lien de la carte, impossible de reconnaître l'organisateur
+    if (!(await Securite.verifierFiche(fiche, lien))) return false;
+    await Registre.ecrireFiche(fiche);
+    demanderRattrapage(); // sans fiche, les bulletins étaient refusés : on les redemande
     return true;
   }
 
@@ -370,48 +572,141 @@
    * Hors connexion : le bulletin est rangé dans la table « envois » et partira au retour du réseau.
    * La coche ✓ ne s'affiche que lorsque { atteint: true } (un témoin a renvoyé ACCUSE).
    */
+  const accusesAttendus = new Map(); // empreinte → fonction qui résout l'attente de envoyerBulletin
+
   async function envoyerBulletin(bulletin) {
-    // TODO : const empreinte = await Empreinte.calculer(bulletin);  (Adriana)
-    // TODO : si nombreTemoins() === 0 → await Stockage.ajouterEnvoi(empreinte, bulletin);
-    //        return { atteint: false };
-    // TODO : diffuser(TYPES.BULLETIN, { bulletin }) puis attendre ACCUSE (avec délai max).
-    return { atteint: false };
+    if (role === "spectateur") throw new Error("Un spectateur ne peut pas envoyer de bulletin.");
+    const empreinte = Empreinte.calculer(bulletin);
+    // Notre propre registre le contient aussi, avec les mêmes règles que pour un bulletin reçu (départage compris).
+    if (await Registre.lireFiche(election)) await accepterBulletin(bulletin, null, { avecAccuse: false });
+    else await Registre.ajouterBulletin(election, bulletin);
+
+    if (nombreTemoins() === 0) {
+      await Registre.mettreEnAttente(election, bulletin); // partira au retour du réseau (BF38)
+      return { atteint: false };
+    }
+
+    const atteint = await emettreEtAttendre(bulletin, empreinte);
+    if (!atteint) await Registre.mettreEnAttente(election, bulletin);
+    return { atteint };
+  }
+
+  /** Diffuse un bulletin puis attend un ACCUSE (true) ou la fin du délai (false). */
+  function emettreEtAttendre(bulletin, empreinte) {
+    const attente = new Promise((resoudre) => {
+      const minuteur = setTimeout(() => {
+        accusesAttendus.delete(empreinte);
+        resoudre(false);
+      }, DELAI_ACCUSE);
+      accusesAttendus.set(empreinte, () => {
+        clearTimeout(minuteur);
+        accusesAttendus.delete(empreinte);
+        resoudre(true);
+      });
+    });
+    diffuser(TYPES.BULLETIN, { bulletin });
+    return attente;
+  }
+
+  /**
+   * Contrôle et range un bulletin reçu (BULLETIN ou RATTRAPAGE).
+   * Renvoie true seulement si le bulletin est nouveau et valide : lui seul est retransmis.
+   * Un bulletin déjà connu reçoit quand même l'ACCUSE, pour que l'expéditeur sache qu'il est arrivé.
+   */
+  async function accepterBulletin(bulletin, connexion, { avecAccuse = true } = {}) {
+    if (!bulletin || bulletin.election !== election) return false;
+    const fiche = await Registre.lireFiche(election);
+    if (!fiche) return false; // sans fiche, impossible de contrôler
+
+    const empreinte = Empreinte.calculer(bulletin);
+    const connue = (await Registre.listerEmpreintes(election)).includes(empreinte);
+    let nouveau = false;
+
+    if (!connue) {
+      const etat = await Registre.etatPourControle(election);
+      const resultat = await Securite.controler(bulletin, fiche, etat);
+      if (resultat.valide) {
+        nouveau = (await Registre.ajouterBulletin(election, bulletin)).ajoute;
+      } else if (resultat.raison === "deja-vote") {
+        nouveau = (await Registre.departager(election, bulletin)).garde; // BF23
+      } else {
+        return false; // refusé : ni accusé, ni retransmis
+      }
+      if (!nouveau) return false; // le bulletin déjà gardé l'emporte
+    }
+
+    if (avecAccuse && connexion) envoyerA(connexion.peer, TYPES.ACCUSE, { empreinte });
+    return nouveau;
   }
 
   async function recevoirBulletin(bulletin, connexion) {
-    // TODO : const resultat = await Securite.controlerBulletin(bulletin);  (5 contrôles, Arold)
-    // TODO : si invalide → return false (non retransmis)
-    // TODO : si déjà dans le registre → return false
-    // TODO : await Stockage.ecrireBulletin(...) ; puis envoyerA(connexion.peer, ACCUSE, { empreinte })
-    return true;
+    return accepterBulletin(bulletin, connexion);
   }
 
   async function recevoirAccuse(empreinte) {
-    // TODO : retirer le bulletin de la table « envois » et résoudre la promesse de envoyerBulletin.
-    return true;
+    const resoudre = accusesAttendus.get(empreinte);
+    if (resoudre) resoudre();
+    await Registre.retirerEnvoi(empreinte);
+    return false; // un accusé ne se retransmet jamais
   }
 
   /** Vide la table « envois » dès qu'un voisin est de nouveau relié (BF38). */
   async function viderEnvoisEnAttente() {
-    // TODO sprint 2 (18/12) : lire Stockage « envois », renvoyer chaque bulletin.
+    if (viderEnCours || !peer || !registreDispo() || nombreTemoins() === 0) return;
+    viderEnCours = true;
+    try {
+      for (const envoi of await Registre.lireEnvois(election)) {
+        if (nombreTemoins() === 0) break; // réseau reperdu : le reste attendra
+        // Une fois l'ACCUSE reçu, recevoirAccuse retire la ligne de « envois ».
+        await emettreEtAttendre(envoi.bulletin, envoi.empreinte);
+      }
+    } catch (erreur) {
+      console.error("Réseau : envois en attente non vidés", erreur);
+    } finally {
+      viderEnCours = false;
+    }
   }
 
   // ====================================================================================
   // 9. Rattrapage (BF25) · sprint 2 (17/12)
   // ====================================================================================
+  /** Envoie la liste de nos empreintes à un voisin : il répondra par les bulletins qui nous manquent. */
+  async function envoyerInventaire(idPair) {
+    if (!registreDispo()) return;
+    const fiche = await Registre.lireFiche(election);
+    if (!fiche) return; // sans fiche on refuserait les bulletins : recevoirFiche relancera le rattrapage
+    envoyerA(idPair, TYPES.INVENTAIRE, { empreintes: await Registre.listerEmpreintes(election) });
+  }
+
+  /** Demande le rattrapage à un ou deux voisins pris au hasard. */
   async function demanderRattrapage() {
-    // TODO : const empreintes = await Stockage.listerEmpreintes(election);
-    // TODO : envoyer INVENTAIRE { empreintes } à un ou deux voisins.
+    for (const idPair of melanger([...voisins.keys()]).slice(0, 2)) {
+      await envoyerInventaire(idPair);
+    }
   }
 
   async function repondreInventaire(empreintesRecues, connexion) {
-    // TODO : calculer les bulletins que l'autre n'a pas et répondre RATTRAPAGE { bulletins }.
-    return true;
+    if (!registreDispo() || !Array.isArray(empreintesRecues)) return false;
+    const manquants = await Registre.bulletinsManquants(election, empreintesRecues);
+    for (let i = 0; i < manquants.length; i += TAILLE_PAQUET) {
+      envoyerA(connexion.peer, TYPES.RATTRAPAGE, { bulletins: manquants.slice(i, i + TAILLE_PAQUET) });
+    }
+    return false; // question entre deux voisins : ni retransmise, ni signalée
   }
 
-  async function recevoirRattrapage(bulletins) {
-    // TODO : contrôler chaque bulletin comme un BULLETIN (recevoirBulletin), sans ACCUSE.
-    return true;
+  async function recevoirRattrapage(bulletins, connexion) {
+    if (!registreDispo() || !Array.isArray(bulletins)) return false;
+    for (const bulletin of bulletins) {
+      // Même contrôle qu'un BULLETIN, mais sans ACCUSE : ce n'est pas l'envoi d'un électeur.
+      const nouveau = await accepterBulletin(bulletin, connexion, { avecAccuse: false });
+      if (nouveau) {
+        // Les autres voisins le reçoivent aussi, pour que les registres convergent plus vite.
+        const enveloppe = emballer(TYPES.BULLETIN, { bulletin });
+        memoriserId(enveloppe.id);
+        transmettre(enveloppe, connexion.peer);
+      }
+    }
+    return false;
   }
 
   // ====================================================================================
@@ -420,8 +715,13 @@
   function demarrerParticipation() {
     clearInterval(minuteurParticipation);
     minuteurParticipation = setInterval(async () => {
-      // TODO : const votes = await Stockage.compterBulletins(election);
-      // diffuser(TYPES.PARTICIPATION, { votes, temoins: nombreTemoins() });
+      if (!peer || !registreDispo() || nombreTemoins() === 0) return;
+      try {
+        const votes = await Registre.compterBulletins(election);
+        diffuser(TYPES.PARTICIPATION, { votes, temoins: nombreTemoins() });
+      } catch (erreur) {
+        console.error("Réseau : participation non diffusée", erreur);
+      }
     }, PERIODE_PARTICIPATION);
   }
 
@@ -511,6 +811,31 @@
   // Ils gardent une copie du registre et retransmettent, mais n'envoient jamais de BULLETIN.
 
   // ====================================================================================
+  // 13 bis. Réaction aux événements du navigateur
+  // ====================================================================================
+  if (typeof window !== "undefined") {
+    // Retour du réseau (BF38) : se reconnecter tout de suite, rattraper, puis envoyer les votes en attente.
+    window.addEventListener("online", () => {
+      if (!peer) return;
+      tentativesReconnexion = 0;
+      if (peer.disconnected) {
+        try {
+          peer.reconnect();
+        } catch {
+          programmerReconnexion();
+        }
+      }
+      completerVoisins();
+      demanderRattrapage();
+      viderEnvoisEnAttente();
+    });
+    // Application multi-pages : on libère l'identifiant avant de changer de page.
+    window.addEventListener("pagehide", () => {
+      if (peer) quitter();
+    });
+  }
+
+  // ====================================================================================
   // 14. Fonctions publiques
   // ====================================================================================
   return Object.freeze({
@@ -521,6 +846,7 @@
     envoyerA,
     surMessage,
     surEtat,
+    definirLien,
     monIdentifiant: () => (peer ? peer.id : null),
     nombreTemoins,
     envoyerBulletin,
