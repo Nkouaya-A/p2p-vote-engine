@@ -6,19 +6,19 @@ Ce document fixe les formats que les modules s'échangent. Les six membres trava
 
 | N° | Contrat | Écrit par | Statut |
 |---|---|---|---|
-| 1 | Lien de la carte | Arold | Proposé |
+| 1 | Lien de la carte | Arnold | Proposé |
 | 2 | Identifiants PeerJS | Titi | Proposé |
 | 3 | Enveloppe des messages réseau | Titi | Proposé |
 | 4 | Types de messages réseau | Titi | Proposé |
 | 5 | Tables IndexedDB | Adriana | Proposé |
-| 6 | Fiche de l'élection | Arold | À écrire |
-| 7 | Bulletin scellé | Arold | À écrire |
-| 8 | Fonctions publiques des modules backend | Titi, Arold, Adriana | À écrire |
+| 6 | Fiche de l'élection | Arnold | Proposé |
+| 7 | Bulletin scellé | Arnold | Proposé |
+| 8 | Fonctions publiques des modules backend | Titi, Arnold, Adriana | À écrire |
 | 9 | Variables CSS et composants | Bryan, Erna | Proposé (Bryan) |
 
 ---
 
-## 1. Lien de la carte (Arold)
+## 1. Lien de la carte (Arnold)
 
 Le QR code de chaque carte contient un lien. Scanné avec l'appareil photo, il ouvre directement E-vote.
 
@@ -30,8 +30,8 @@ https://<compte>.github.io/<depot>/#v=1&e=<idElection>&o=<cachet>&c=<cle1>.<cle2
 |---|---|
 | `v` | Version du format (1) |
 | `e` | Identifiant de l'élection qui a créé les cartes : 10 caractères `a-z0-9` |
-| `o` | Cachet de l'organisateur : empreinte de sa clé publique de signature |
-| `c` | Les 3 tampons secrets de la carte (clés privées ECDSA, base64url), séparés par des points |
+| `o` | Cachet de l'organisateur : `Securite.empreinteCle` de sa clé publique de signature (SHA-256 tronqué à 16 octets, 22 caractères base64url) |
+| `c` | Les 3 tampons secrets de la carte (clés privées ECDSA au format PKCS#8, base64url, 184 caractères chacune), séparés par des points. Le tampon n° 1 sert dans l'élection qui a créé les cartes, les n° 2 et 3 dans les élections rattachées |
 | `s` | Code de secours (8 caractères, sans O, 0, I ni 1) |
 
 - Tout est placé **après le `#`** : cette partie n'est jamais envoyée à GitHub Pages.
@@ -78,9 +78,9 @@ Chaque appareil garde **5 à 8 voisins** ; au-delà, il refuse poliment les nouv
 |---|---|---|---|
 | `BONJOUR` | Tout nouvel arrivant | `{ role }` : organisateur, electeur ou spectateur | Répondre par `PAIRS` et `FICHE` |
 | `PAIRS` | Tout témoin | `{ pairs: [...] }` | Se relier à des voisins jusqu'à en avoir 5 à 8 |
-| `FICHE` | Organisateur, puis tout témoin | `{ fiche }` (contrat 6) | Vérifier la signature (Arold), puis la garder |
+| `FICHE` | Organisateur, puis tout témoin | `{ fiche }` (contrat 6) | Vérifier la signature (Arnold), puis la garder |
 | `RATTACHEMENTS` | Hôte de l'élection qui a créé les cartes | `{ elections: [{ id, tampon }] }` | Le téléphone de l'électeur rejoint aussi ces élections (page Mes élections) |
-| `BULLETIN` | Électeur, puis chaque témoin | `{ bulletin }` (contrat 7) | 5 contrôles (Arold). S'il est valide et nouveau : l'enregistrer et le retransmettre aux voisins, sauf l'expéditeur |
+| `BULLETIN` | Électeur, puis chaque témoin | `{ bulletin }` (contrat 7) | 5 contrôles (Arnold). S'il est valide et nouveau : l'enregistrer et le retransmettre aux voisins, sauf l'expéditeur |
 | `INVENTAIRE` | Nouvel arrivant ou appareil revenu | `{ empreintes: [...] }` | Répondre par `RATTRAPAGE` |
 | `RATTRAPAGE` | Tout témoin | `{ bulletins: [...] }` | Contrôler chaque bulletin comme un `BULLETIN` |
 | `ANNULATION` | Organisateur | `{ carte, signature }` | Vérifier la signature, enregistrer : la carte est refusée dans toutes les élections rattachées |
@@ -109,13 +109,84 @@ Base `evote`, version 1.
 - Le LocalStorage ne garde que les préférences : `evote:theme`, `evote:langue`.
 - Après l'export du procès-verbal, les tables `cartes` et `cles` de l'élection sont vidées.
 
-## 6. Fiche de l'élection (Arold)
+## 6. Fiche de l'élection (Arnold)
 
-À écrire : champs (titre, question, type de scrutin, choix, heure de fin, élections rattachées), encodage des clés publiques, champ de signature.
+```json
+{
+  "v": 1,
+  "id": "k3x9p2m7qa",
+  "titre": "Élection du BDE",
+  "question": "Qui doit présider le BDE ?",
+  "type": "unique",
+  "regle": {},
+  "choix": ["Alice", "Bob", "Chantal"],
+  "fin": 1733054400000,
+  "rang": 1,
+  "scellement": "<clé publique RSA-OAEP, base64url>",
+  "cachet": "<clé publique ECDSA de l'organisateur, base64url>",
+  "tampons": ["<clé publique ECDSA, base64url>", "..."],
+  "signature": "<base64url>"
+}
+```
 
-## 7. Bulletin scellé (Arold)
+| Champ | Contenu |
+|---|---|
+| `v` | Version du format (1) |
+| `id` | Identifiant de l'élection (10 caractères `a-z0-9`) |
+| `titre`, `question` | Textes affichés à l'électeur |
+| `type` | `unique`, `multiple` ou `pondere` |
+| `regle` | `{}` pour `unique` ; `{ "max": 2 }` pour `multiple` ; `{ "points": 10 }` pour `pondere` |
+| `choix` | Libellés des choix. **Le rang dans le tableau (0, 1, 2…) sert d'identifiant** |
+| `fin` | Heure de fin prévue (millisecondes). Information : la clôture réelle est l'ordre de clôture signé |
+| `rang` | Tampon utilisé par les cartes dans cette élection : 1, 2 ou 3 (voir contrat 1, paramètre `c`) |
+| `scellement` | Clé publique qui chiffre les bulletins (RSA-OAEP 2048 bits, format SPKI) |
+| `cachet` | Clé publique de signature de l'organisateur (ECDSA P-256, format brut de 65 octets) |
+| `tampons` | Modèles des tampons : la clé publique du tampon de rang `rang` de **chaque** carte (réserve comprise). Sans identifiant de carte, pour que deux élections rattachées ne puissent pas être reliées |
+| `rattachement` | Seulement pour une élection rattachée (rang 2 ou 3) : l'accord signé par l'organisateur qui a créé les cartes (voir contrat 8, Cartes) |
+| `signature` | Signature ECDSA du `cachet`, calculée sur la fiche **sans** ce champ, en forme canonique |
 
-À écrire : champs (élection, numéro de tampon, clé publique de la carte, choix scellé, signature), calcul de l'empreinte (avec Adriana).
+- **Encodage** : toutes les clés et signatures sont en base64url, sans `=`. Une signature ECDSA fait 64 octets (86 caractères).
+- **Forme canonique** : objet JSON dont les clés sont triées par ordre alphabétique à tous les niveaux, sans espaces (`Securite.canonique`). C'est ce texte qui est signé, quel que soit l'ordre des champs reçus.
+- **Vérification par le téléphone de l'électeur** (`Securite.verifierFiche`) : 1) `id` = paramètre `e` du lien ; 2) `empreinteCle(cachet)` = paramètre `o` du lien ; 3) la signature est valide avec `cachet`. Pour une fiche rattachée, 1) et 2) se font avec `rattachement.origine` et `rattachement.cachetOrigine`, puis on vérifie que l'accord est bien signé par cette clé et qu'il désigne cette élection, ce cachet et ce rang. Une fiche qui échoue est ignorée.
+- Une fiche ne change pas une fois le vote ouvert (l'ajout d'une carte, BF11, est un bonus : hors périmètre pour l'instant).
+
+## 7. Bulletin scellé (Arnold)
+
+```json
+{
+  "v": 1,
+  "election": "k3x9p2m7qa",
+  "tampon": "<clé publique ECDSA du tampon de la carte, base64url>",
+  "scelle": "<choix chiffré, base64url>",
+  "signature": "<base64url>"
+}
+```
+
+| Champ | Contenu |
+|---|---|
+| `v` | Version du format (1) |
+| `election` | Identifiant de l'élection |
+| `tampon` | Clé publique du tampon utilisé : doit figurer dans `tampons` de la fiche |
+| `scelle` | Le choix, chiffré avec `scellement` (RSA-OAEP). Toujours 256 octets (342 caractères), quel que soit le choix |
+| `signature` | Signature ECDSA avec le tampon, calculée sur le bulletin **sans** ce champ, en forme canonique |
+
+**Contenu scellé** : le texte JSON `{ "v": [..], "n": "<aléa>" }`.
+- `v` : un nombre par choix, dans l'ordre de `choix`. `unique` : un seul 1, les autres 0. `multiple` : des 0 et des 1, au plus `max` fois 1. `pondere` : des points, de somme inférieure ou égale à `points`. Tout à 0 = vote blanc.
+- `n` : 16 caractères aléatoires, pour que deux votes identiques ne donnent pas le même scellé.
+- Un bulletin dont le contenu ne respecte pas ces règles est compté **nul** au dépouillement (jamais rejeté avant la clôture, puisqu'il est illisible).
+
+**Les cinq contrôles** (`Securite.controler(bulletin, fiche, etat)`), dans cet ordre. `raison` dit lequel a échoué :
+1. **Appartenance** (`election`) : `v` = 1 et `election` = `id` de la fiche ;
+2. **Tampon valide** (`tampon`, ou `annulee` pour une carte annulée) : `tampon` figure dans `tampons` de la fiche, n'est pas dans `etat.tamponsAnnules`, et la signature est valide ;
+3. **Scellé conforme** (`scelle`) : `scelle` est du base64url qui décode en exactement 256 octets ;
+4. **Avant la clôture** (`clos`) : `etat.clos` est faux ;
+5. **Carte non encore utilisée** (`deja-vote`) : `tampon` n'est pas dans `etat.tamponsUtilises`.
+
+`etat` = `{ tamponsUtilises: [...], tamponsAnnules: [...], clos }`, rempli par celui qui appelle à partir de la table `bulletins`, de la table `annulations` (champ `tampons` de chaque annulation) et de l'ordre de clôture. La carte déjà utilisée est contrôlée en dernier : un bulletin `deja-vote` est donc valide pour tout le reste, et on applique le départage.
+
+**Empreinte du bulletin** (clé de la table `bulletins`, contenu de `INVENTAIRE`) : calculée par Adriana (`empreinte.js`) sur le texte canonique du bulletin complet, signature comprise. À valider avec elle.
+
+**Départage** (BF23) : si deux bulletins ont le même `tampon`, on garde celui dont l'empreinte est la plus petite (comparaison `<` de JavaScript), sur tous les appareils : `Securite.departager(empreinteEnregistree, empreinteRecue)` renvoie celle à garder.
 
 ## 8. Fonctions publiques des modules backend
 
@@ -128,6 +199,67 @@ Reseau.surMessage(type, fonction)        → void
 Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 ```
+### Sécurité (Arnold, `js/securite.js`, classe `Securite`, méthodes statiques)
+
+Disponibles :
+
+```
+Securite.genererScellement()                          → Promise<{ publique, privee }>
+Securite.genererSignature()                           → Promise<{ publique, privee }>
+Securite.sceller(clePublique, texte)                  → Promise<string>
+Securite.ouvrir(clePrivee, scelle)                    → Promise<string>
+Securite.signer(clePrivee, donnees)                   → Promise<string>
+Securite.verifier(clePublique, donnees, signature)    → Promise<boolean>
+Securite.exporterPublique(cle) / exporterPrivee(cle)  → Promise<string>
+Securite.importerScellement(texte)                    → Promise<CryptoKey>
+Securite.importerVerification(texte)                  → Promise<CryptoKey>
+Securite.importerPrivee(texte, usage, exportable)     → Promise<CryptoKey>
+Securite.empreinteCle(texte)                          → Promise<string>
+Securite.canonique(objet)                             → string
+Securite.aleatoire(alphabet, longueur)                → string
+Securite.creerElection()                              → Promise<{ id, scellement, signature }>
+Securite.signerFiche(champs, cleSignature)            → Promise<Fiche>
+Securite.verifierFiche(fiche, lien)                   → Promise<boolean>
+Securite.voteValide(votes, fiche)                     → boolean
+Securite.scellerBulletin(votes, fiche, tampon)        → Promise<Bulletin>
+Securite.controler(bulletin, fiche, etat)             → Promise<{ valide, raison }>
+Securite.departager(empreinteA, empreinteB)           → string
+Securite.signerCloture(idElection, cleSignature, ouverture) → Promise<Ordre>
+Securite.verifierCloture(ordre, fiche)                → Promise<boolean>
+Securite.ouvrirBulletins(bulletins, ordre, fiche)     → Promise<(number[] | null)[]>
+```
+
+- `lien` = `{ e, o }` renvoyé par `Cartes.lireLien`. `signerFiche` reçoit les champs du contrat 6 sans `signature` et renvoie la fiche signée.
+- `votes` = un nombre par choix (contrat 7). `scellerBulletin` refuse des votes qui ne respectent pas la fiche. `tampon` = `{ publique, privee }` donné par `Cartes.importerTampons`, celui d'indice `fiche.rang - 1`.
+- **Ordre de clôture** (BF28) : `{ v: 1, election, ouverture, signature }`. `ouverture` = clé privée de scellement en PKCS#8 base64url (`Securite.exporterPrivee`), signé avec la clé de l'organisateur. Attention : il faut donc garder la clé privée de scellement **exportable** (ou son texte, dans la carte organisateur) jusqu'à la clôture. `verifierCloture` contrôle la signature et que la clé ouvre bien les bulletins de cette fiche.
+- `ouvrirBulletins` renvoie, pour chaque bulletin, ses votes, ou `null` pour un bulletin nul. Le comptage se fait ensuite (Adriana).
+
+### Cartes (Arnold, `js/cartes.js`, classe `Cartes`, méthodes statiques, à charger après `securite.js`)
+
+Disponibles :
+
+```
+Cartes.creerCartes(nombre)                            → Promise<Carte[]>
+Cartes.tamponsPublics(cartes, rang)                   → string[]
+Cartes.construireLien(base, idElection, cachet, carte) → string
+Cartes.lireLien(adresse = location.hash)              → { e, o, c, s } | null
+Cartes.effacerAdresse()                               → void
+Cartes.importerTampons(c)                             → Promise<{ publique, privee }[]>
+Cartes.codeRattachement()                             → string
+Cartes.accorderRattachement(fiche, cartes, demande, cleSignature, rangsPris) → Promise<{ rattachement, rang, tampons } | null>
+Cartes.annuler(cartes, code, idElection, cleSignature) → Promise<Annulation | null>
+Cartes.verifierAnnulation(annulation, fiche)          → Promise<boolean>
+```
+
+- `Carte` = `{ code, tampons: [{ publique, privee } × 3] }` ; `code` = code de secours de 8 caractères (alphabet sans O, 0, I, 1), unique dans le lot.
+- La réserve se prépare en demandant plus de cartes : `nombre` = électeurs + cartes de secours.
+- `tamponsPublics(cartes, 1)` donne le champ `tampons` de la fiche de l'élection de rang 1 (2 et 3 pour les élections liées).
+- `cachet` dans `construireLien` = `Securite.empreinteCle` de la clé de signature de l'organisateur (champ `o`).
+- `lireLien` renvoie `null` si le lien est mal formé ; sinon `c` contient les 3 clés privées de tampon, à passer à `importerTampons`. Appeler `effacerAdresse()` juste après la lecture.
+- `importerTampons` renvoie les 3 tampons : `publique` (texte) et `privee` (CryptoKey non exportable, à ranger dans la table `cartes`).
+- **Rattachement** (BF35) : l'organisateur A affiche `codeRattachement()`. L'organisateur B crée son élection et envoie à A la demande `{ election, cachet }` (son identifiant et sa clé publique de signature). Si le code est bon, A appelle `accorderRattachement` avec sa fiche, ses cartes et les rangs déjà donnés ; il renvoie à B `{ rattachement, rang, tampons }`, que B met dans sa fiche (champs `rattachement`, `rang`, `tampons`). `null` si les rangs 2 et 3 sont déjà pris. Accord : `{ v: 1, origine, cachetOrigine, election, cachet, rang, signature }`.
+- **Annulation** (BF36) : `{ v: 1, election, carte, tampons, signature }`. `election` = élection qui a créé les cartes, `carte` = code de secours, `tampons` = les 3 clés publiques de la carte, signé par l'organisateur qui a créé les cartes. `annuler` accepte le code tapé en minuscules ou avec un tiret, et renvoie `null` si aucune carte n'a ce code. `verifierAnnulation` marche aussi dans une élection rattachée (elle utilise `rattachement.cachetOrigine`). Une fois vérifiée, on la range dans la table `annulations` (clé `carte`) et ses `tampons` vont dans `etat.tamponsAnnules`.
+
 ### Comptage, reçus et clé organisateur (Adriana)
 
 ```
@@ -151,6 +283,7 @@ CleOrganisateur.effacerApresProcesVerbal(idElection)      → Promise<boolean>
 - Résultat = `{ inscrits, votants, abstentions, participation, blancs, nuls, exprimes, pctBlancs, options: [{ index, nom, voix, pctVotants, pctExprimes }], tete, egalite, gagnant }` ; pourcentages à une décimale.
 - `etat` du reçu : `sans-recu`, `en-attente`, `compte`, `absent` (élection close sans le bulletin).
 - Le secret de la carte organisateur se crée avec `CleOrganisateur.creerSecret()`. Fichier `evote-<id>.cle` = `{ v: 1, type: "evote-cle", election, sel, iv, chiffre }` (AES-GCM, clé tirée du secret par HKDF).
+
 ## 9. Variables CSS et composants (Bryan, Erna)
 
 Tout est défini dans `css/charte.css` et montré en direct dans **`pages/charte.html`** (thème clair et sombre).

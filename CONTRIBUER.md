@@ -29,8 +29,8 @@ Chaque membre travaille **uniquement sur sa propre branche**. Ainsi, en cas de p
 
 | Membre | Sa branche | Son relecteur |
 |---|---|---|
-| Titi | `titi` | Arold |
-| Arold | `arold` | Adriana |
+| Titi | `titi` | Arnold |
+| Arnold | `arnold` | Adriana |
 | Adriana | `adriana` | Titi |
 | Bryan | `bryan` | Erna |
 | Erna | `erna` | Hélène |
@@ -74,7 +74,7 @@ Message de commit : `domaine : ce que ça fait (#numéro de la tâche)`, au pré
 | Membre | Domaine dans les messages |
 |---|---|
 | Titi | `reseau` |
-| Arold | `securite` |
+| Arnold | `securite` |
 | Adriana | `stockage` |
 | Bryan | `resultats` |
 | Erna | `electeur` |
