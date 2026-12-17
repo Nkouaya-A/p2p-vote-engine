@@ -1,0 +1,4 @@
+body { font-family: system-ui, sans-serif; margin: 24px; }
+li { margin: 4px 0; }
+.ok { color: #10B26C; }
+.ko { color: #C9503F; font-weight: bold; }
