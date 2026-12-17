@@ -18,72 +18,82 @@ git config --global pull.rebase false
 ## 2. Récupérer le projet (une seule fois)
 
 ```bash
-git clone https://github.com/<compte>/<depot>.git
-cd <depot>
+git clone https://github.com/Nkouaya-A/p2p-vote-engine.git
+cd p2p-vote-engine
 code .
 ```
 
-## 3. Le cycle de travail d'une tâche
+## 3. Chacun sa branche
 
-### a) Prendre la tâche
-Dans l'onglet **Projects**, ouvrir sa tâche et la déplacer dans **En cours**. Noter son numéro (par exemple #12).
+Chaque membre travaille **uniquement sur sa propre branche**. Ainsi, en cas de problème, on sait tout de suite d'où il vient.
 
-### b) Créer sa branche
-Toujours partir d'un `main` à jour :
+| Membre | Sa branche | Son relecteur |
+|---|---|---|
+| Titi | `titi` | Arold |
+| Arold | `arold` | Adriana |
+| Adriana | `adriana` | Titi |
+| Bryan | `bryan` | Erna |
+| Erna | `erna` | Hélène |
+| Hélène | `helene` | Bryan |
+
+**Les trois règles :**
+1. On ne travaille **jamais** sur `main`, ni sur la branche d'un autre membre.
+2. **Chaque matin**, on récupère le travail des autres dans sa branche (étape b).
+3. **Dès qu'une tâche est finie**, on l'envoie dans `main` par une Pull Request (étape d). On n'attend pas d'avoir fini tout le sprint.
+
+### a) La première fois : se placer sur sa branche
 
 ```bash
-git checkout main
-git pull
-git checkout -b reseau/12-diffusion-bulletins
+git fetch
+git checkout titi        # remplacer titi par son prénom
 ```
 
-Nom de la branche : `domaine/numéro-description`.
+### b) Chaque jour, avant de commencer : se mettre à jour
 
-| Membre | Préfixe | Exemple |
-|---|---|---|
-| Titi | `reseau/` | `reseau/8-connexion-voisins` |
-| Arold | `securite/` | `securite/15-cinq-controles` |
-| Adriana | `stockage/` | `stockage/5-tables-indexeddb` |
-| Bryan | `resultats/` | `resultats/30-depouillement-anime` |
-| Erna | `electeur/` | `electeur/14-ecran-verification` |
-| Hélène | `organisateur/` | `organisateur/1-assistant` |
+```bash
+git checkout titi
+git pull                 # récupère sa propre branche (si on a travaillé depuis un autre ordinateur)
+git fetch
+git merge origin/main    # ajoute le travail des autres, déjà validé
+```
+
+S'il y a un conflit, voir la partie 4.
 
 ### c) Travailler et enregistrer souvent
+
+Avant de commencer une tâche, la déplacer dans **En cours** dans l'onglet **Projects**, et noter son numéro (par exemple #12).
 
 ```bash
 git add .
 git commit -m "reseau : diffuse les bulletins aux voisins (#12)"
-git push -u origin reseau/12-diffusion-bulletins   # la première fois
-git push                                           # ensuite
+git push                 # la toute première fois : git push -u origin titi
 ```
 
-Message de commit : `domaine : ce que ça fait (#numéro)`, au présent, en français.
+Message de commit : `domaine : ce que ça fait (#numéro de la tâche)`, au présent, en français.
 
-### d) Rester à jour pendant la tâche
-Si la tâche dure plusieurs jours, récupérer le travail des autres au moins une fois par jour :
-
-```bash
-git checkout main && git pull
-git checkout reseau/12-diffusion-bulletins
-git merge main
-```
-
-### e) Proposer son travail (Pull Request)
-1. Sur GitHub : **Compare & pull request**.
-2. Remplir le modèle (il s'affiche tout seul). Écrire `Ferme #12` pour que la tâche se ferme automatiquement à la fusion.
-3. Choisir le relecteur dans son pôle :
-
-| Auteur | Relecteur |
+| Membre | Domaine dans les messages |
 |---|---|
-| Titi | Arold |
-| Arold | Adriana |
-| Adriana | Titi |
-| Bryan | Erna |
-| Erna | Hélène |
-| Hélène | Bryan |
+| Titi | `reseau` |
+| Arold | `securite` |
+| Adriana | `stockage` |
+| Bryan | `resultats` |
+| Erna | `electeur` |
+| Hélène | `organisateur` |
 
-4. Déplacer la tâche dans **À relire**.
-5. Le relecteur teste, commente ou approuve. Une fois approuvée : **Squash and merge**, puis supprimer la branche.
+### d) Une tâche est finie : l'envoyer dans main
+
+1. Faire d'abord l'étape b, pour être à jour, puis `git push`.
+2. Sur GitHub : **Pull requests → New pull request**, base : `main`, compare : `titi`.
+3. Remplir le modèle (il s'affiche tout seul). Écrire `Ferme #12` pour que la tâche se ferme automatiquement.
+4. Choisir son relecteur (tableau ci-dessus) et déplacer la tâche dans **À relire**.
+5. Le relecteur teste, commente ou approuve.
+6. Une fois approuvée : **Create a merge commit** (et non « Squash and merge »). **Ne pas supprimer la branche** : on continue à travailler dessus.
+
+### e) Retrouver l'origine d'un problème
+
+- Sur GitHub, ouvrir le fichier, puis **Blame** : chaque ligne indique qui l'a écrite et dans quelle Pull Request.
+- Dans le terminal : `git log --first-parent main --oneline` liste toutes les Pull Requests fusionnées, avec le nom de la branche d'origine.
+- Pour annuler une Pull Request fautive : sur GitHub, ouvrir la Pull Request, puis **Revert**.
 
 ## 4. Si Git affiche un conflit
 
@@ -106,7 +116,7 @@ Onglet **Issues → New issue → Bug**. Le modèle demande : ce que tu as fait,
 
 ## 7. Les règles d'or
 
-- Jamais de travail directement sur `main` ; jamais de `git push --force`.
+- Jamais de travail sur `main` ni sur la branche d'un autre ; jamais de `git push --force`.
 - Chacun modifie **ses** fichiers.
 - Aucune bibliothèque en dehors de la liste autorisée.
 - Aucun mot de passe, clé ou donnée personnelle dans le dépôt.

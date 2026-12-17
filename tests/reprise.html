@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Test · Reprise après rafraîchissement</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; }
+    li { margin: 4px 0; }
+    .ok { color: #10B26C; } .ko { color: #C9503F; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Reprise après rafraîchissement</h1>
+  <p>Chaque ligne simule un état rangé dans IndexedDB et vérifie l'écran choisi.</p>
+  <ul id="resultats"></ul>
+
+  <script src="../js/interface/navigation.js"></script>
+  <script src="../js/stockage.js"></script>
+  <script src="../js/reprise.js"></script>
+  <script>
+    const liste = document.getElementById("resultats");
+    function verifier(nom, obtenu, attendu) {
+      const li = document.createElement("li");
+      li.className = obtenu === attendu ? "ok" : "ko";
+      li.textContent = `${obtenu === attendu ? "✓" : "✗"} ${nom} → ${obtenu}` + (obtenu === attendu ? "" : ` (attendu : ${attendu})`);
+      liste.append(li);
+    }
+
+    const ID = "test-reprise";
+    const election = (role, etat) => Stockage.ecrire("elections", { id: ID, titre: "Test", role, etat, creeLe: Date.now() });
+
+    (async () => {
+      await Stockage.oublierElection(ID);
+
+      // Organisateur
+      await election("organisateur", "attente");
+      verifier("Organisateur, création pas finie", await Reprise.ecranPour(ID), "organisateur-assistant");
+      await Stockage.ecrire("fiches", { idElection: ID });
+      verifier("Organisateur, élection ouverte", await Reprise.ecranPour(ID), "organisateur-tableau-de-bord");
+      await election("organisateur", "depouille");
+      verifier("Organisateur, dépouillement fait", await Reprise.ecranPour(ID), "resultats");
+      await Stockage.oublierElection(ID);
+
+      // Électeur
+      await election("electeur", "ouvert");
+      verifier("Électeur sans carte", await Reprise.ecranPour(ID), "en-direct");
+      await Stockage.ecrire("cartes", { idElection: ID });
+      verifier("Électeur avec carte, pas encore voté", await Reprise.ecranPour(ID), "electeur-bulletin");
+      await Stockage.ecrire("envois", { empreinte: "x1", idElection: ID });
+      verifier("Vote préparé hors ligne", await Reprise.ecranPour(ID), "en-direct");
+      await Stockage.supprimer("envois", "x1");
+      await Stockage.ecrire("recus", { idElection: ID, empreinte: "x1", code: "AAAA-AAAA-AAAA-AAAA" });
+      verifier("Électeur qui a voté", await Reprise.ecranPour(ID), "en-direct");
+      await election("electeur", "clos");
+      verifier("Scrutin clos", await Reprise.ecranPour(ID), "en-direct");
+
+      // Élection active
+      await election("electeur", "ouvert");
+      await Reprise.marquerActive(ID);
+      verifier("Élection courante retrouvée", await Reprise.electionCourante(), ID);
+
+      // Deux élections en même temps (BDE et BDS)
+      await Stockage.ecrire("elections", { id: ID + "-2", titre: "Test 2", role: "electeur", etat: "ouvert", creeLe: Date.now() });
+      verifier("Deux élections : on passe par Mes élections", await Reprise.reprendre(), "electeur-mes-elections");
+
+      await Stockage.oublierElection(ID);
+      await Stockage.oublierElection(ID + "-2");
+    })().catch((e) => verifier("Erreur : " + e.message, "erreur", "aucune"));
+  </script>
+</body>
+</html>

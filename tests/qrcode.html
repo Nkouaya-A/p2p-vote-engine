@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test du générateur de QR codes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    textarea { width: 100%; height: 90px; font: inherit; }
+    #zone { width: 300px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Test du générateur de QR codes</h1>
+
+  <label for="texte">Texte à encoder</label>
+  <textarea id="texte">https://nkouaya-a.github.io/p2p-vote-engine/#v=1&e=k3x9p2m7qa&s=K7F29QXM</textarea>
+
+  <p>
+    <label for="niveau">Niveau de correction</label>
+    <select id="niveau">
+      <option>L</option>
+      <option selected>M</option>
+      <option>Q</option>
+      <option>H</option>
+    </select>
+  </p>
+
+  <div id="zone"></div>
+  <p id="infos"></p>
+
+  <script src="../js/qrcode.js"></script>
+  <script>
+    const champTexte = document.getElementById("texte");
+    const choixNiveau = document.getElementById("niveau");
+
+    function dessiner() {
+      try {
+        const qr = QRCode.generer(champTexte.value, { niveau: choixNiveau.value });
+        document.getElementById("zone").innerHTML = QRCode.versSVG(qr);
+        const octets = new TextEncoder().encode(champTexte.value).length;
+        document.getElementById("infos").textContent =
+          `Version ${qr.version} · ${qr.taille} × ${qr.taille} modules · masque ${qr.masque} · ${octets} octets`;
+      } catch (erreur) {
+        document.getElementById("infos").textContent = "Erreur : " + erreur.message;
+      }
+    }
+
+    champTexte.addEventListener("input", dessiner);
+    choixNiveau.addEventListener("change", dessiner);
+    dessiner();
+  </script>
+</body>
+</html>
