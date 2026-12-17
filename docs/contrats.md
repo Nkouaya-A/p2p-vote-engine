@@ -199,7 +199,6 @@ Reseau.surMessage(type, fonction)        → void
 Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 ```
-
 ### Sécurité (Arnold, `js/securite.js`, classe `Securite`, méthodes statiques)
 
 Disponibles :
@@ -260,6 +259,30 @@ Cartes.verifierAnnulation(annulation, fiche)          → Promise<boolean>
 - `importerTampons` renvoie les 3 tampons : `publique` (texte) et `privee` (CryptoKey non exportable, à ranger dans la table `cartes`).
 - **Rattachement** (BF35) : l'organisateur A affiche `codeRattachement()`. L'organisateur B crée son élection et envoie à A la demande `{ election, cachet }` (son identifiant et sa clé publique de signature). Si le code est bon, A appelle `accorderRattachement` avec sa fiche, ses cartes et les rangs déjà donnés ; il renvoie à B `{ rattachement, rang, tampons }`, que B met dans sa fiche (champs `rattachement`, `rang`, `tampons`). `null` si les rangs 2 et 3 sont déjà pris. Accord : `{ v: 1, origine, cachetOrigine, election, cachet, rang, signature }`.
 - **Annulation** (BF36) : `{ v: 1, election, carte, tampons, signature }`. `election` = élection qui a créé les cartes, `carte` = code de secours, `tampons` = les 3 clés publiques de la carte, signé par l'organisateur qui a créé les cartes. `annuler` accepte le code tapé en minuscules ou avec un tiret, et renvoie `null` si aucune carte n'a ce code. `verifierAnnulation` marche aussi dans une élection rattachée (elle utilise `rattachement.cachetOrigine`). Une fois vérifiée, on la range dans la table `annulations` (clé `carte`) et ses `tampons` vont dans `etat.tamponsAnnules`.
+
+### Comptage, reçus et clé organisateur (Adriana)
+
+```
+Comptage.depouiller(fiche, listeDeVotes, inscrits)        → Résultat
+new Comptage(fiche, inscrits) · .ajouter(votes) → "valide" | "blanc" | "nul" · .resultat() → Résultat
+VerificationRecu.etat(idElection, close)                  → Promise<{ etat, recu }>
+new VerificationRecu(idElection, { surChangement, estClose, intervalle }) · .demarrer() · .arreter()
+VerificationRecu.codeDansRegistre(code, empreintes)       → boolean
+CleOrganisateur.creerSecret()                             → string (32 caractères)
+CleOrganisateur.lienCarte(idElection, secret)             → "#v=1&org=<id>&k=<secret>"
+CleOrganisateur.lireLien(adresse = location.hash)         → { id, secret } | null
+CleOrganisateur.exporter(idElection, cles, secret, cachet) → Promise<{ nom, texte }>
+CleOrganisateur.telecharger(fichier)                      → void
+CleOrganisateur.importer(texte, lien, fiche)              → Promise<{ signature, scellement }>
+CleOrganisateur.ranger(idElection, cles)                  → Promise<void>
+CleOrganisateur.estOrganisateur(fiche)                    → Promise<boolean>
+CleOrganisateur.effacerApresProcesVerbal(idElection)      → Promise<boolean>
+```
+
+- `listeDeVotes` = ce que renvoie `Securite.ouvrirBulletins` (null = bulletin nul).
+- Résultat = `{ inscrits, votants, abstentions, participation, blancs, nuls, exprimes, pctBlancs, options: [{ index, nom, voix, pctVotants, pctExprimes }], tete, egalite, gagnant }` ; pourcentages à une décimale.
+- `etat` du reçu : `sans-recu`, `en-attente`, `compte`, `absent` (élection close sans le bulletin).
+- Le secret de la carte organisateur se crée avec `CleOrganisateur.creerSecret()`. Fichier `evote-<id>.cle` = `{ v: 1, type: "evote-cle", election, sel, iv, chiffre }` (AES-GCM, clé tirée du secret par HKDF).
 
 ## 9. Variables CSS et composants (Bryan, Erna)
 
