@@ -25,11 +25,18 @@
  *   Reseau.nombreTemoins()                   → number           voisins reliés en ce moment (BF27)
  *   Reseau.envoyerBulletin(bulletin)         → Promise<{ atteint: boolean }>  BF21 + BF38 (envoi différé)
  *   Reseau.demanderRattrapage()              → Promise<void>    BF25
- *   Reseau.cloturer(ordre)                   → Promise<void>    BF28 (organisateur)
- *   Reseau.annulerCarte(carte, signature)    → void             BF36 (organisateur)
- *   Reseau.annoncerRattachements(elections)  → void             BF35 (organisateur)
- *   Reseau.ouvrirAppairage()                 → Promise<string>  BF09 : code temporaire à mettre dans le QR
+ *   Reseau.cloturer(ordre)                   → Promise<void>    BF28 (organisateur) : ordre = Securite.signerCloture(…) ;
+ *                                                               marque l'élection « clos », garde l'ordre (ligne « elections », champ ordreCloture)
+ *   Reseau.annulerCarte(annulation)          → Promise<void>    BF36 (organisateur) : annulation = ce que renvoie Cartes.annuler
+ *   Reseau.annoncerRattachements(elections)  → void             BF35 (organisateur) : [{ id, tampon }]
+ *   Reseau.rattachementsConnus()             → [{ id, tampon }] BF35 : élections rattachées annoncées par l'hôte (la page « Mes élections » les rejoint)
+ *   Reseau.ouvrirAppairage(fournirCles)      → Promise<string>  BF09 : code temporaire (6 caractères) à montrer ; fournirCles() → données à transférer
  *   Reseau.rejoindreAppairage(code)          → Promise<void>    BF09 : côté nouvel appareil
+ *   Reseau.surAppairage(fonction)            → void             fonction({ etape: "symbole" | "cles" | "fin" | "erreur", … })
+ *   Reseau.confirmerAppairage(accepte)       → Promise<void>    après comparaison du symbole sur les deux écrans
+ *   Reseau.fermerAppairage()                 → void
+ *
+ * Messages d'alerte (BF26) : surMessage("ALERTE", fonction) ; seul l'organisateur l'affiche.
  *
  * Toute fonction qui attend le réseau est async (règle de js/README.md).
  */
@@ -46,6 +53,10 @@
   const DELAI_APPEL = 8000; // ms avant de renoncer à joindre un pair
   const TAILLE_PAQUET = 50; // bulletins par message RATTRAPAGE
   const TAILLE_MEMOIRE_IDS = 5000; // nombre d'id de messages déjà vus que l'on garde
+  const DELAI_VERIFICATION = 5000; // ms entre deux envois de l'empreinte du registre après la clôture
+  const ESSAIS_VERIFICATION = 6; // nombre d'envois de l'empreinte après la clôture
+  const ECARTS_MAX = 3; // empreintes différentes de suite avant d'écarter un voisin (BF26)
+  const DELAI_APPAIRAGE = 120000; // ms de validité du code d'appairage
 
   const TYPES = Object.freeze({
     BONJOUR: "BONJOUR",
@@ -74,10 +85,13 @@
     TYPES.ANNULATION,
     TYPES.PARTICIPATION,
     TYPES.CLOTURE,
-    TYPES.EMPREINTE_REGISTRE,
     TYPES.ALERTE,
     TYPES.TEST,
   ]);
+  // EMPREINTE_REGISTRE reste entre deux voisins : on compare son registre à celui de CE voisin, pas à celui d'un inconnu.
+
+  // Types que seul l'organisateur peut émettre, et que le spectateur ne peut jamais émettre (BF33).
+  const TYPES_ORGANISATEUR = new Set([TYPES.CLOTURE, TYPES.ANNULATION, TYPES.RATTACHEMENTS]);
 
   // ====================================================================================
   // 2. État interne
@@ -98,6 +112,10 @@
   const appelsEnCours = new Map(); // idPair → fonction qui fait échouer l'appel en cours
   const sortantes = new WeakSet(); // connexions que cet appareil a ouvertes
   let fileTraitement = Promise.resolve(); // les messages reçus sont traités un par un, dans l'ordre
+  let minuteurVerification = null; // envois répétés de l'empreinte du registre après la clôture
+  const ecarts = new Map(); // idPair → nombre d'empreintes différentes de suite
+  const ecartes = new Set(); // voisins coupés pour incohérence : on ne les reprend pas
+  const rattachementsRecus = new Map(); // id d'une élection rattachée → tampon (BF35)
 
   const registreDispo = () => typeof Registre !== "undefined" && !!election;
 
@@ -225,6 +243,9 @@
     role = nouveauRole;
     idsVus.clear();
     pairsConnus.clear();
+    ecarts.clear();
+    ecartes.clear();
+    rattachementsRecus.clear();
     relirePairs();
 
     const id = role === "organisateur" ? idHote(idElection) : idAleatoire(idElection);
@@ -290,6 +311,7 @@
   function appeler(idPair) {
     return new Promise((resoudre, rejeter) => {
       if (!peer || idPair === peer.id || voisins.has(idPair)) return resoudre();
+      if (ecartes.has(idPair)) return rejeter(new Error(`Pair ${idPair} écarté`));
       const connexion = peer.connect(idPair, { reliable: true });
       sortantes.add(connexion);
       let minuteur = null;
@@ -323,7 +345,7 @@
   /** Branche les événements d'une connexion (entrante ou sortante). */
   function brancher(connexion) {
     connexion.on("open", () => {
-      if (!peer) return connexion.close();
+      if (!peer || ecartes.has(connexion.peer)) return connexion.close();
       const existante = voisins.get(connexion.peer);
       if (existante && existante !== connexion && existante.open) {
         // Deux connexions entre les mêmes appareils : les deux côtés gardent celle du plus petit appelant.
@@ -408,9 +430,12 @@
 
   function quitter() {
     clearInterval(minuteurParticipation);
+    clearInterval(minuteurVerification);
     clearTimeout(minuteurReconnexion);
     minuteurReconnexion = null;
     appelsEnCours.clear();
+    ecarts.clear();
+    fermerAppairage();
     const ancien = peer;
     peer = null; // d'abord : les « close » qui suivent ne doivent plus rien relancer
     voisins.forEach((c) => c.close());
@@ -505,7 +530,7 @@
         return recevoirAnnulation(c);
 
       case TYPES.RATTACHEMENTS:
-        return recevoirRattachements(c.elections);
+        return recevoirRattachements(c.elections, enveloppe.de);
 
       case TYPES.PARTICIPATION:
         return true; // affiché par le tableau de bord et la projection via surMessage
@@ -545,11 +570,24 @@
     return carte && carte.lien ? carte.lien : null;
   }
 
-  /** Envoie la fiche gardée sur cet appareil à un voisin (rien si on ne l'a pas encore). */
+  /**
+   * Envoie à un voisin ce que cet appareil sait déjà : la fiche, puis (dans cet ordre, car le voisin
+   * traite les messages un par un) les annulations, la clôture et les rattachements.
+   */
   async function envoyerFiche(idPair) {
     if (!registreDispo()) return;
     const fiche = await Registre.lireFiche(election);
-    if (fiche) envoyerA(idPair, TYPES.FICHE, { fiche });
+    if (!fiche) return;
+    envoyerA(idPair, TYPES.FICHE, { fiche });
+    for (const annulation of await Stockage.lireTout("annulations")) {
+      const { signature, ...carte } = annulation;
+      envoyerA(idPair, TYPES.ANNULATION, { carte, signature });
+    }
+    const ligne = await Stockage.lire("elections", election);
+    if (ligne && ligne.ordreCloture) envoyerA(idPair, TYPES.CLOTURE, { ordre: ligne.ordreCloture });
+    if (role === "organisateur" && rattachementsRecus.size) {
+      envoyerA(idPair, TYPES.RATTACHEMENTS, { elections: rattachementsConnus() });
+    }
   }
 
   async function recevoirFiche(fiche) {
@@ -613,7 +651,7 @@
    * Renvoie true seulement si le bulletin est nouveau et valide : lui seul est retransmis.
    * Un bulletin déjà connu reçoit quand même l'ACCUSE, pour que l'expéditeur sache qu'il est arrivé.
    */
-  async function accepterBulletin(bulletin, connexion, { avecAccuse = true } = {}) {
+  async function accepterBulletin(bulletin, connexion, { avecAccuse = true, apresCloture = false } = {}) {
     if (!bulletin || bulletin.election !== election) return false;
     const fiche = await Registre.lireFiche(election);
     if (!fiche) return false; // sans fiche, impossible de contrôler
@@ -624,6 +662,8 @@
 
     if (!connue) {
       const etat = await Registre.etatPourControle(election);
+      // Rattrapage de la comparaison des registres : un retardataire reçoit des bulletins déposés avant la clôture.
+      if (apresCloture) etat.clos = false;
       const resultat = await Securite.controler(bulletin, fiche, etat);
       if (resultat.valide) {
         nouveau = (await Registre.ajouterBulletin(election, bulletin)).ajoute;
@@ -698,7 +738,7 @@
     if (!registreDispo() || !Array.isArray(bulletins)) return false;
     for (const bulletin of bulletins) {
       // Même contrôle qu'un BULLETIN, mais sans ACCUSE : ce n'est pas l'envoi d'un électeur.
-      const nouveau = await accepterBulletin(bulletin, connexion, { avecAccuse: false });
+      const nouveau = await accepterBulletin(bulletin, connexion, { avecAccuse: false, apresCloture: true });
       if (nouveau) {
         // Les autres voisins le reçoivent aussi, pour que les registres convergent plus vite.
         const enveloppe = emballer(TYPES.BULLETIN, { bulletin });
@@ -742,73 +782,366 @@
   // ====================================================================================
   // 11. Clôture (BF28) et comparaison des registres (BF26) · sprint 3 (22/12 et 26/12)
   // ====================================================================================
+
+  /** L'élection est-elle déjà close (ou dépouillée) sur cet appareil ? */
+  async function estClos() {
+    const ligne = await Stockage.lire("elections", election);
+    return !!ligne && (ligne.etat === "clos" || ligne.etat === "depouille");
+  }
+
+  /**
+   * Marque l'élection « clos » et garde l'ordre signé : il contient la clé d'ouverture,
+   * dont le dépouillement a besoin (Securite.ouvrirBulletins). Un spectateur n'a pas encore de ligne : on la crée.
+   */
+  async function marquerClos(ordre, fiche) {
+    const ligne = (await Stockage.lire("elections", election)) || {
+      id: election,
+      titre: fiche.titre,
+      role,
+      creeLe: Date.now(),
+    };
+    await Stockage.ecrire("elections", { ...ligne, etat: ligne.etat === "depouille" ? "depouille" : "clos", ordreCloture: ordre });
+  }
+
+  /** Organisateur : l'ordre signé et la clé d'ouverture viennent de Securite.signerCloture. */
   async function cloturer(ordre) {
-    // Organisateur seulement : ordre signé + clé d'ouverture préparés par Securite (Arold).
+    if (role !== "organisateur") throw new Error("Seul l'organisateur peut clôturer l'élection.");
+    if (!registreDispo()) throw new Error("Réseau : pas d'élection ouverte.");
+    const fiche = await Registre.lireFiche(election);
+    if (!fiche || !(await Securite.verifierCloture(ordre, fiche))) throw new Error("Ordre de clôture invalide.");
+    await marquerClos(ordre, fiche); // refuse tout BULLETIN suivant, y compris sur cet appareil
     diffuser(TYPES.CLOTURE, { ordre });
-    await envoyerEmpreinteRegistre();
+    demarrerVerification();
   }
 
   async function recevoirCloture(ordre) {
-    // TODO : const ok = await Securite.verifierOrdreCloture(ordre); si non → return false
-    // TODO : marquer l'élection « clos » (Stockage) : tout BULLETIN suivant est refusé
-    // TODO : await envoyerEmpreinteRegistre();
+    if (!registreDispo() || !ordre) return false;
+    const fiche = await Registre.lireFiche(election);
+    if (!fiche) return false;
+    if (!(await Securite.verifierCloture(ordre, fiche))) return false; // ordre non signé par l'organisateur
+    if (await estClos()) return false; // déjà clos : rien de nouveau à retransmettre
+    await marquerClos(ordre, fiche);
+    demarrerVerification();
     return true;
   }
 
+  /** Après la clôture : on envoie plusieurs fois l'empreinte du registre, le temps que les retardataires se complètent. */
+  function demarrerVerification() {
+    clearInterval(minuteurVerification);
+    let envois = 1;
+    envoyerEmpreinteRegistre();
+    minuteurVerification = setInterval(() => {
+      if (!peer || envois++ >= ESSAIS_VERIFICATION) return clearInterval(minuteurVerification);
+      envoyerEmpreinteRegistre();
+    }, DELAI_VERIFICATION);
+  }
+
+  /** Envoie l'empreinte de notre registre à chaque voisin (pas de propagation : on compare avec lui seul). */
   async function envoyerEmpreinteRegistre() {
-    // TODO : const { empreinte, nombre } = await Empreinte.registre(election);  (Adriana)
-    // diffuser(TYPES.EMPREINTE_REGISTRE, { empreinte, nombre });
+    if (!peer || !registreDispo()) return;
+    try {
+      const { empreinte, nombre } = await Registre.empreinte(election);
+      voisins.forEach((_, idPair) => envoyerA(idPair, TYPES.EMPREINTE_REGISTRE, { empreinte, nombre }));
+    } catch (erreur) {
+      console.error("Réseau : empreinte du registre non envoyée", erreur);
+    }
   }
 
-  async function comparerRegistre({ empreinte, nombre }, connexion) {
-    // TODO : si écart et l'autre en a plus → envoyer INVENTAIRE pour compléter.
-    // TODO : si incohérence persistante → couper ce voisin et diffuser ALERTE { pair, raison }
-    //        (seul l'organisateur l'affiche, BF26).
-    return true;
+  async function comparerRegistre(contenu, connexion) {
+    if (!registreDispo() || !contenu || typeof contenu.empreinte !== "string" || !Number.isInteger(contenu.nombre)) return false;
+    if (!(await estClos())) return false; // pas encore clos ici : il renverra son empreinte
+    const idPair = connexion.peer;
+    const moi = await Registre.empreinte(election);
+    if (moi.empreinte === contenu.empreinte) {
+      ecarts.delete(idPair);
+      return false; // mêmes bulletins : rien à faire
+    }
+    const nombreDEcarts = (ecarts.get(idPair) || 0) + 1;
+    ecarts.set(idPair, nombreDEcarts);
+    if (nombreDEcarts >= ECARTS_MAX) {
+      ecarts.delete(idPair);
+      ecarter(idPair, `registre différent après la clôture (${contenu.nombre} bulletins chez lui, ${moi.nombre} chez nous)`);
+      return false;
+    }
+    await envoyerInventaire(idPair); // il nous renvoie les bulletins qui nous manquent
+    return false; // question entre deux voisins : ni retransmise, ni signalée
+  }
+
+  /** Coupe un voisin incohérent et prévient tout le monde (seul l'organisateur affiche l'ALERTE, BF26). */
+  function ecarter(idPair, raison) {
+    ecartes.add(idPair);
+    pairsConnus.delete(idPair);
+    retenirPairs();
+    diffuser(TYPES.ALERTE, { pair: idPair, raison });
+    const connexion = voisins.get(idPair);
+    if (connexion) connexion.close();
   }
 
   // ====================================================================================
   // 12. Rattachements (BF35) et annulations de cartes (BF36) · sprint 3 (27/12)
   // ====================================================================================
+  function rattachementsConnus() {
+    return [...rattachementsRecus].map(([id, tampon]) => ({ id, tampon }));
+  }
+
+  /** Organisateur de l'élection qui a créé les cartes : elections = [{ id, tampon }] (contrat 4). */
   function annoncerRattachements(elections) {
+    if (role !== "organisateur") throw new Error("Seul l'organisateur peut annoncer des rattachements.");
+    (elections || []).forEach((e) => e && e.id && rattachementsRecus.set(e.id, e.tampon));
     diffuser(TYPES.RATTACHEMENTS, { elections });
   }
 
-  async function recevoirRattachements(elections) {
-    // TODO : l'électeur rejoint aussi ces élections (page Mes élections, Erna).
+  /**
+   * Seul l'hôte de l'élection peut annoncer des rattachements (on vérifie l'expéditeur d'origine).
+   * Ce module relie un appareil à UNE élection : c'est la page « Mes élections » qui appelle
+   * rejoindre() pour les autres, avec rattachementsConnus() ou surMessage("RATTACHEMENTS", …).
+   */
+  async function recevoirRattachements(elections, de) {
+    if (de !== idHote(election) || !Array.isArray(elections)) return false;
+    const valides = elections.filter(
+      (e) => e && typeof e.id === "string" && /^[a-z0-9]{10}$/.test(e.id) && typeof e.tampon === "string"
+    );
+    if (valides.length === 0) return false;
+    valides.forEach((e) => e.id !== election && rattachementsRecus.set(e.id, e.tampon));
     return true;
   }
 
-  function annulerCarte(carte, signature) {
-    diffuser(TYPES.ANNULATION, { carte, signature });
+  /**
+   * Organisateur : annulerCarte(annulation) avec ce que renvoie Cartes.annuler,
+   * ou annulerCarte(corps, signature). Le message garde la forme { carte, signature } du contrat 4.
+   */
+  async function annulerCarte(annulation, signature) {
+    if (role !== "organisateur") throw new Error("Seul l'organisateur peut annuler une carte.");
+    const complete = signature === undefined ? annulation : { ...annulation, signature };
+    const { signature: sig, ...corps } = complete;
+    if (registreDispo()) await Registre.ecrireAnnulation(complete); // l'organisateur la garde aussi
+    diffuser(TYPES.ANNULATION, { carte: corps, signature: sig });
   }
 
-  async function recevoirAnnulation({ carte, signature }) {
-    // TODO : const ok = await Cartes.verifierAnnulation(carte, signature);  (Arold)
-    // TODO : si ok → Stockage.ecrireAnnulation(...) ; sinon return false
+  async function recevoirAnnulation({ carte, signature } = {}) {
+    if (!registreDispo() || !carte || typeof signature !== "string" || typeof Cartes === "undefined") return false;
+    const annulation = { ...carte, signature };
+    const fiche = await Registre.lireFiche(election);
+    if (!fiche) return false;
+    if (!(await Cartes.verifierAnnulation(annulation, fiche))) return false; // pas signée par l'organisateur
+    if (await Stockage.lire("annulations", annulation.carte)) return false; // déjà connue : pas retransmise
+    await Registre.ecrireAnnulation(annulation);
     return true;
   }
 
   // ====================================================================================
   // 13. Appairage de l'organisateur (BF09) et spectateurs (BF33) · sprint 3 (28/12)
   // ====================================================================================
-  async function ouvrirAppairage() {
-    // TODO : créer un code temporaire, attendre l'appareil qui le présente,
-    //        afficher le même symbole sur les deux écrans, puis transférer les clés (Arold).
-    return "";
+  // Un second appareil prend le pilotage de l'élection. Il passe par un canal à part (un Peer
+  // temporaire evote-pair-<code>), pas par le maillage de l'élection :
+  //   nouveau → ancien  « demande »  { nonce }
+  //   ancien  → nouveau « symbole »  { nonce }     les deux écrans affichent le MÊME symbole
+  //   les deux utilisateurs comparent les écrans puis appellent confirmerAppairage()
+  //   ancien  → nouveau « cles »     { donnees }   seulement quand les deux ont confirmé
+  //   nouveau → ancien  « fin »
+  // Les clés non exportables ne voyagent pas : « donnees » est ce que fournit l'appelant (fournirCles).
+  const SYMBOLES = ["🌵", "🍀", "🚀", "🎲", "🔑", "🌙", "🐙", "🎸", "🍉", "🦊", "🔔", "🧭", "🍄", "🐢", "🎈", "🪁"];
+  const ALPHABET_CODE = "abcdefghjkmnpqrstuvwxyz23456789";
+  let appairage = null; // séance en cours (un seul appairage à la fois)
+  const ecouteursAppairage = [];
+
+  function surAppairage(fonction) {
+    ecouteursAppairage.push(fonction);
   }
 
+  function signalerAppairage(evenement) {
+    ecouteursAppairage.forEach((f) => f(evenement));
+  }
+
+  function aleatoireDe(alphabet, longueur) {
+    const octets = crypto.getRandomValues(new Uint8Array(longueur));
+    return Array.from(octets, (o) => alphabet[o % alphabet.length]).join("");
+  }
+
+  /** Deux symboles tirés des deux nonces : un intermédiaire ne peut pas les choisir à notre place. */
+  function symboleDepuis(nonceAncien, nonceNouveau) {
+    const h = Empreinte.calculer(`${nonceAncien}|${nonceNouveau}`);
+    return SYMBOLES[parseInt(h.slice(0, 8), 16) % SYMBOLES.length] + SYMBOLES[parseInt(h.slice(8, 16), 16) % SYMBOLES.length];
+  }
+
+  function fermerAppairage() {
+    const seance = appairage;
+    appairage = null;
+    if (!seance) return;
+    clearTimeout(seance.minuteur);
+    try {
+      if (seance.connexion) seance.connexion.close();
+      seance.peer.destroy();
+    } catch {
+      /* déjà fermé */
+    }
+  }
+
+  function envoyerAppairage(seance, etape, donnees = {}) {
+    if (seance.connexion && seance.connexion.open) {
+      seance.connexion.send({ v: VERSION, type: TYPES.APPAIRAGE, contenu: { etape, donnees } });
+    }
+  }
+
+  function terminerAppairage(seance, evenement) {
+    if (appairage !== seance) return;
+    signalerAppairage(evenement);
+    fermerAppairage();
+  }
+
+  /** Branche la connexion de l'appairage (côté ancien comme côté nouveau). */
+  function brancherAppairage(seance, connexion) {
+    seance.connexion = connexion;
+    connexion.on("data", (message) => traiterAppairage(seance, message));
+    connexion.on("close", () => terminerAppairage(seance, { etape: "erreur", raison: "connexion fermée" }));
+    connexion.on("error", () => terminerAppairage(seance, { etape: "erreur", raison: "connexion perdue" }));
+  }
+
+  async function traiterAppairage(seance, message) {
+    if (appairage !== seance || !message || message.v !== VERSION || message.type !== TYPES.APPAIRAGE) return;
+    await recevoirAppairage(message.contenu, seance);
+  }
+
+  /**
+   * Étapes proposées : "demande", "symbole", "confirme", "cles", "fin" (+ "refus").
+   * Un message reçu par le maillage de l'élection est ignoré : l'appairage n'y circule jamais.
+   */
+  async function recevoirAppairage(contenu, seance = null) {
+    if (!seance || appairage !== seance || !contenu) return false;
+    const { etape, donnees = {} } = contenu;
+    const ancien = seance.role === "ancien";
+    switch (etape) {
+      case "demande": // ancien : le nouvel appareil se présente
+        if (!ancien || seance.nonceDistante || typeof donnees.nonce !== "string") return false;
+        seance.nonceDistante = donnees.nonce;
+        seance.symbole = symboleDepuis(seance.nonce, seance.nonceDistante);
+        envoyerAppairage(seance, "symbole", { nonce: seance.nonce });
+        signalerAppairage({ etape: "symbole", symbole: seance.symbole });
+        return false;
+      case "symbole": // nouveau : l'ancien répond avec son nonce
+        if (ancien || seance.nonceDistante || typeof donnees.nonce !== "string") return false;
+        seance.nonceDistante = donnees.nonce;
+        seance.symbole = symboleDepuis(seance.nonceDistante, seance.nonce);
+        signalerAppairage({ etape: "symbole", symbole: seance.symbole });
+        return false;
+      case "confirme":
+        if (!seance.symbole) return false;
+        seance.confirmeDistant = true;
+        if (ancien) await envoyerCles(seance);
+        return false;
+      case "refus":
+        terminerAppairage(seance, { etape: "erreur", raison: "refusé sur l'autre appareil" });
+        return false;
+      case "cles": // nouveau : seulement si CET utilisateur a déjà comparé et confirmé
+        if (ancien || !seance.confirmeLocal) return false;
+        signalerAppairage({ etape: "cles", donnees: donnees.cles });
+        envoyerAppairage(seance, "fin");
+        setTimeout(() => appairage === seance && fermerAppairage(), 500); // le temps que « fin » parte
+        return false;
+      case "fin":
+        if (ancien) terminerAppairage(seance, { etape: "fin" });
+        return false;
+      default:
+        return false;
+    }
+  }
+
+  /** Ancien appareil : donne les clés quand les deux utilisateurs ont confirmé le symbole. */
+  async function envoyerCles(seance) {
+    if (!seance.confirmeLocal || !seance.confirmeDistant || seance.clesEnvoyees) return;
+    seance.clesEnvoyees = true;
+    try {
+      const cles = typeof seance.fournirCles === "function" ? await seance.fournirCles() : null;
+      envoyerAppairage(seance, "cles", { cles });
+    } catch (erreur) {
+      terminerAppairage(seance, { etape: "erreur", raison: erreur.message });
+    }
+  }
+
+  /** Les deux utilisateurs ont comparé les symboles : accepte = true s'ils sont identiques, false sinon. */
+  async function confirmerAppairage(accepte = true) {
+    const seance = appairage;
+    if (!seance || !seance.symbole) throw new Error("Aucun appairage en attente de confirmation.");
+    if (!accepte) {
+      envoyerAppairage(seance, "refus");
+      terminerAppairage(seance, { etape: "erreur", raison: "symboles différents" });
+      return;
+    }
+    seance.confirmeLocal = true;
+    envoyerAppairage(seance, "confirme");
+    if (seance.role === "ancien") await envoyerCles(seance); // part seulement si l'autre a déjà confirmé
+  }
+
+  /**
+   * Ancien appareil : ouvre le canal et renvoie le code à montrer (QR ou texte).
+   * fournirCles() : fonction async qui renvoie les données à transférer (rien d'autre ne sort de l'appareil).
+   */
+  async function ouvrirAppairage(fournirCles) {
+    fermerAppairage();
+    const code = aleatoireDe(ALPHABET_CODE, 6);
+    const p = await creerPeer(`${PREFIXE}pair-${code}`);
+    const seance = {
+      role: "ancien",
+      peer: p,
+      connexion: null,
+      nonce: aleatoireDe(ALPHABET_CODE, 16),
+      nonceDistante: null,
+      symbole: null,
+      confirmeLocal: false,
+      confirmeDistant: false,
+      clesEnvoyees: false,
+      fournirCles,
+      minuteur: setTimeout(() => terminerAppairage(seance, { etape: "erreur", raison: "code expiré" }), DELAI_APPAIRAGE),
+    };
+    appairage = seance;
+    p.on("connection", (connexion) => {
+      if (seance.connexion) return connexion.close(); // un seul appareil par code
+      brancherAppairage(seance, connexion);
+    });
+    p.on("error", (erreur) => terminerAppairage(seance, { etape: "erreur", raison: erreur.type || erreur.message }));
+    return code.toUpperCase();
+  }
+
+  /** Nouvel appareil : se relie à l'ancien avec le code lu. Le symbole arrive ensuite par surAppairage. */
   async function rejoindreAppairage(code) {
-    // TODO : se connecter avec le code, échanger APPAIRAGE { etape, donnees }.
-  }
-
-  async function recevoirAppairage({ etape, donnees }) {
-    // TODO : étapes proposées : "demande", "symbole", "confirme", "cles", "fin".
-    return true;
+    fermerAppairage();
+    const propre = String(code || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (propre.length !== 6) throw new Error("Code d'appairage invalide.");
+    const p = await creerPeer(undefined);
+    const seance = {
+      role: "nouveau",
+      peer: p,
+      connexion: null,
+      nonce: aleatoireDe(ALPHABET_CODE, 16),
+      nonceDistante: null,
+      symbole: null,
+      confirmeLocal: false,
+      confirmeDistant: false,
+      minuteur: setTimeout(() => terminerAppairage(seance, { etape: "erreur", raison: "code expiré" }), DELAI_APPAIRAGE),
+    };
+    appairage = seance;
+    await new Promise((resoudre, rejeter) => {
+      const echec = (erreur) => {
+        terminerAppairage(seance, { etape: "erreur", raison: "code inconnu ou appareil injoignable" });
+        rejeter(erreur instanceof Error ? erreur : new Error("Appairage impossible."));
+      };
+      p.on("error", echec); // « peer-unavailable » : le code ne correspond à aucun appareil
+      const connexion = p.connect(`${PREFIXE}pair-${propre}`, { reliable: true });
+      const delai = setTimeout(() => echec(new Error("Appareil injoignable.")), DELAI_APPEL);
+      connexion.on("open", () => {
+        clearTimeout(delai);
+        p.off("error", echec);
+        p.on("error", (erreur) => terminerAppairage(seance, { etape: "erreur", raison: erreur.type || erreur.message }));
+        brancherAppairage(seance, connexion);
+        envoyerAppairage(seance, "demande", { nonce: seance.nonce });
+        resoudre();
+      });
+    });
   }
 
   // Spectateurs (BF33) : rejoindre(idElection, "spectateur").
-  // Ils gardent une copie du registre et retransmettent, mais n'envoient jamais de BULLETIN.
+  // Ils gardent une copie du registre et retransmettent, mais n'envoient jamais de BULLETIN
+  // (envoyerBulletin et diffuser les refusent).
 
   // ====================================================================================
   // 13 bis. Réaction aux événements du navigateur
@@ -842,11 +1175,21 @@
     TYPES,
     rejoindre,
     quitter,
-    diffuser: (type, contenu) => diffuser(type, contenu),
+    diffuser: (type, contenu) => {
+      // Garde-fous (BF33) : un spectateur n'émet jamais de bulletin ; clôture, annulation et
+      // rattachement viennent de l'organisateur seulement.
+      if (role === "spectateur" && type === TYPES.BULLETIN) throw new Error("Un spectateur ne peut pas envoyer de bulletin.");
+      if (TYPES_ORGANISATEUR.has(type) && role !== "organisateur") throw new Error(`Seul l'organisateur peut envoyer ${type}.`);
+      return diffuser(type, contenu);
+    },
     envoyerA,
     surMessage,
     surEtat,
     definirLien,
+    rattachementsConnus,
+    surAppairage,
+    confirmerAppairage,
+    fermerAppairage,
     monIdentifiant: () => (peer ? peer.id : null),
     nombreTemoins,
     envoyerBulletin,
