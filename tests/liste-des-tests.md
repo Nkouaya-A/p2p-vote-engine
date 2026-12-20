@@ -24,3 +24,25 @@ Tests automatiques : `stockage.html`, `empreinte.html`, `qrcode.html`, `reprise.
 | BF24 | Rafraîchir la page à chaque étape (carte scannée, vote envoyé, scrutin clos) | On revient sur le même écran, rien n'est perdu | |
 | BF24 | Exporter le procès-verbal | Les clés et les tampons sont effacés ; les résultats restent consultables | |
 | BF29 | Dépouiller une élection d'essai (votes connus à l'avance) | Totaux, pourcentages, blancs, nuls, abstentions et gagnant exacts | |
+---
+
+## Titi · Réseau de témoins
+
+Test automatique, hors navigateur : `node tests/reseau-node/scenario.js`. Essai réel : `tests.html`.
+
+« ✓ PC » : vérifié le 20/12 sur un seul ordinateur, avec le vrai PeerJS. Le résultat sur téléphones reste à remplir.
+
+| Besoin | Action | Résultat attendu | Résultat obtenu |
+|---|---|---|---|
+| BF20 | L'organisateur héberge, 5 téléphones ouvrent leur lien | Chacun est relié à des témoins | |
+| BF25 | Ouvrir le lien d'un électeur | La fiche arrive et est vérifiée | ✓ PC |
+| BF21 | Un électeur vote | Le bulletin arrive partout, même empreinte de registre | ✓ PC |
+| BF38 | Couper le réseau, voter, rejoindre à nouveau | Le vote attend puis part tout seul | ✓ PC (bouton « Couper ») |
+| BF38 | Même essai en mode avion sur un téléphone | Le vote part au retour du réseau | |
+| BF28 | L'organisateur clôture | Tous les appareils affichent « close » | ✓ PC |
+| BF25 | Ouvrir un lien après la clôture | L'arrivant reçoit fiche, bulletins et clôture | ✓ PC |
+| BF26 | Comparer les empreintes après la clôture | Elles sont identiques partout | ✓ PC |
+| BF10, BF27 | Regarder le nombre de témoins et de bulletins | Les chiffres suivent les arrivées et les votes | |
+| BF35, BF36 | Rattacher une élection, annuler une carte | Les électeurs le reçoivent ; la carte annulée est refusée | |
+| BF09 | Appairer un second appareil de l'organisateur | Même symbole sur les deux écrans, puis transfert | |
+| BF33 | Rejoindre en spectateur | Il voit le registre et ne peut pas voter | |
