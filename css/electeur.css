@@ -62,7 +62,7 @@
   display: grid;
   place-items: center;
   background: var(--ev-brique);
-  color: var(--ev-brique_halo);
+  color: var(--ev-sur-couleur);
 }
 
 .pastille-neutre {
@@ -78,8 +78,8 @@
   border: 2px solid var(--ev-bordure);
   display: grid;
   place-items: center;
-  font-size: 0, 8rem;
-  color: mandarine;
+  font-size: 0.8rem;
+  color: transparent;
 }
 
 .etape {
@@ -98,7 +98,7 @@
 .surtitre {
   font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.04em col;
+  letter-spacing: 0.04em;
 }
 .detail {
   color: var(--ev-texte-doux);
@@ -260,3 +260,163 @@ a.btn-continuer {
 a.btn-continuer:hover {
   color: var(--ev-sur-couleur);
 }
+
+/* ---------- Champ du code de secours ---------- */
+.champ-code {
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+  font-family: var(--ev-police-titre);
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.champ-code:focus {
+  outline: 3px solid var(--ev-ocean);
+  outline-offset: 2px;
+  border-color: var(--ev-ocean);
+}
+.astuces {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--ev-ocean-clair);
+  color: var(--ev-texte);
+  font-size: 0.9rem;
+}
+.lien-aide {
+  color: var(--ev-ocean);
+  font-weight: 600;
+}
+
+/* ---------- Boutons ---------- */
+.btn-secondaire {
+  min-height: 52px;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  background: transparent;
+  color: var(--ev-texte);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.btn-secondaire:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-ocean);
+}
+
+/* ---------- Bouton à maintenir (composants.js) ---------- */
+.ev-maintenir {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ev-maintenir::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progression, 0) * 100%);
+  background: var(--ev-emeraude);
+}
+.ev-maintenir > * {
+  position: relative;
+}
+.ev-maintenir.est-maintenu {
+  transform: scale(0.98);
+}
+
+/* ---------- Fenêtre de confirmation (composants.js) ---------- */
+.ev-fenetre {
+  width: min(92vw, 400px);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+}
+.ev-fenetre::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Bandeau réseau (composants.js) ---------- */
+.ev-bandeau-reseau {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--ev-surface);
+  border: 1px solid var(--ev-bordure);
+  font-size: 0.85rem;
+}
+.ev-bandeau-reseau.est-succes { background: var(--ev-emeraude-clair); }
+.ev-bandeau-reseau.est-attention { background: var(--ev-soleil-halo); }
+.ev-bandeau-reseau.est-erreur { background: var(--ev-brique-clair); }
+.ev-point-reseau {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ev-texte-doux);
+}
+.est-succes > .ev-point-reseau { background: var(--ev-emeraude); }
+.est-attention > .ev-point-reseau { background: var(--ev-soleil); }
+.est-erreur > .ev-point-reseau { background: var(--ev-brique); }
+
+/* ---------- Bulletin : points à répartir, récapitulatif, reçu ---------- */
+.choix-points .pas {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 50%;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.choix-points .points {
+  min-width: 1.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+.choix-points.est-choisi {
+  border-color: var(--ev-ocean);
+  background: var(--ev-ocean-clair);
+}
+.resume-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 2px solid var(--ev-ocean);
+  border-radius: 1rem;
+  background: var(--ev-ocean-clair);
+}
+.recu {
+  padding: 1.25rem 1rem;
+  border: 2px dashed var(--ev-bordure);
+  border-radius: 1rem;
+  background: var(--ev-surface);
+}
+.recu-code {
+  margin: 0.25rem 0 0.75rem;
+  font-family: var(--ev-police-titre);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+.verif-halo.est-succes { background: var(--ev-emeraude-clair); }
+.verif-halo.est-attention { background: var(--ev-soleil-halo); }
+.verif-halo.est-erreur { background: var(--ev-brique-clair); }
+.verif-halo.est-succes .verif-bouclier { background: var(--ev-emeraude); }
+.verif-halo.est-attention .verif-bouclier { background: var(--ev-soleil); color: #0e1e3a; }
+.verif-halo.est-erreur .verif-bouclier { background: var(--ev-brique); }

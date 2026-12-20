@@ -6,11 +6,11 @@ Les écrans en HTML et Bootstrap, reproduits **à l'identique** des maquettes Fi
 |---|---|---|---|
 | `electeur-verification.html` | Électeur · 0 Vérification de la carte | Erna | 07/12 |
 | `electeur-bulletin.html` | Électeur · 1 Bulletin | Erna | 09/12 |
-| `electeur-code-secours.html` | Ouverture sans carte · Code de secours | Erna | 11/12 |
+| `electeur-code.html` | Ouverture sans carte · Code de secours | Erna | 11/12 |
 | `accueil.html` | Ouverture sans carte · Accueil | Erna | 11/12 |
 | `electeur-confirmation.html` | Électeur · 2 Confirmation | Erna | 17/12 |
 | `electeur-sceau.html` | Électeur · 3 Sceau | Erna | 17/12 |
-| `electeur-cas-particuliers.html` | Cas particuliers (7 écrans) | Erna | 20/12 |
+| `electeur-cas.html` | Cas particuliers (8 écrans, choisis par `?cas=`) | Erna | 20/12 |
 | `electeur-mes-elections.html` | Électeur · 0b Mes élections | Erna | 26/12 |
 | `organisateur-assistant.html` | Organisateur · Assistant 1 à 4 | Hélène | 08/12 |
 | `organisateur-cartes.html` | Organisateur · 6 Cartes de vote | Hélène | 11/12 |

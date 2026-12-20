@@ -10,3 +10,6 @@ Thumbs.db
 # Divers
 *.log
 node_modules/
+
+# Outil de développement (Vite)
+.vite/

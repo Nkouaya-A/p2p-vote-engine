@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E-vote · Votre vote est scellé</title>
+
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script src="../js/interface/navigation.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/charte.css" />
+    <link rel="stylesheet" href="../css/electeur.css" />
+  </head>
+  <body>
+    <main class="container py-3 ecran d-flex flex-column min-vh-100">
+      <header class="ev-entete">
+        <a class="ev-marque" href="../index.html">E-vote</a>
+        <button class="ev-bouton-aide" type="button" aria-label="Aide">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
+            <circle cx="12" cy="17" r=".6" fill="currentColor" />
+          </svg>
+        </button>
+      </header>
+      <div class="ev-bandeau-reseau mb-3" id="reseau"></div>
+      <div class="d-flex gap-2 mb-4" aria-hidden="true">
+        <span class="etape active"></span>
+        <span class="etape active"></span>
+        <span class="etape active"></span>
+      </div>
+      <section class="verif-centre text-center">
+        <div class="verif-halo"><div class="verif-bouclier"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>
+        <h1 class="h3 mb-2" id="titre-sceau">Votre vote est scellé</h1>
+        <p class="detail" id="etat-envoi" aria-live="polite">Envoi aux témoins…</p>
+      </section>
+      <section class="recu text-center mb-3" aria-labelledby="titre-recu">
+        <p class="detail mb-1" id="titre-recu">Votre code de reçu</p>
+        <p class="recu-code" id="code-recu">—</p>
+        <p class="detail small mb-0">Gardez-le : après la clôture, il permet de vérifier que votre bulletin figure bien dans le registre. Il ne révèle pas votre choix.</p>
+      </section>
+      <div class="mt-auto pt-3 d-flex flex-column gap-2">
+        <a class="btn-continuer w-100" id="suivre" href="en-direct.html">Suivre le scrutin</a>
+        <a class="btn-secondaire w-100" href="electeur-mes-elections.html">Mes élections</a>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="../js/stockage.js"></script>
+    <script src="../js/securite.js"></script>
+    <script src="../js/cartes.js"></script>
+    <script src="../js/empreinte.js"></script>
+    <script src="../js/registre.js"></script>
+    <script src="../js/reseau.js"></script>
+    <script src="../js/reprise.js"></script>
+    <script src="../js/interface/composants.js"></script>
+    <script src="../js/interface/electeur.js"></script>
+    <script src="../js/interface/electeur-sceau.js"></script>
+  </body>
+</html>
