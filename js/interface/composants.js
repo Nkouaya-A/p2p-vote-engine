@@ -12,6 +12,9 @@
  *        Renvoie { reinitialiser() } pour pouvoir le réutiliser.
  *   Composants.confirmer({ titre, texte, oui, non }) → Promise<boolean>
  *        Fenêtre de confirmation (balise <dialog>) : true si on valide, false sinon.
+ *        non: null supprime le bouton « Annuler » (simple information).
+ *   Composants.informer({ titre, texte, lignes, ok }) → Promise<void>
+ *        Fenêtre d'information : un titre, un texte et une liste facultative de lignes.
  *   Composants.bandeauReseau(element, { idElection })
  *        Remplit « element » : témoins connectés, hors connexion, votes en attente d'envoi.
  *        Se met à jour tout seul. Renvoie { arreter() }.
@@ -80,7 +83,7 @@ class Composants {
   }
 
   // ---------- Fenêtre de confirmation ----------
-  static confirmer({ titre, texte = "", oui = "Confirmer", non = "Annuler" }) {
+  static confirmer({ titre, texte = "", oui = "Confirmer", non = "Annuler", lignes = [] }) {
     return new Promise((resoudre) => {
       const fenetre = document.createElement("dialog");
       fenetre.className = "ev-fenetre";
@@ -105,9 +108,19 @@ class Composants {
       boutonNon.type = "button";
       boutonNon.className = "btn-secondaire w-100";
       boutonNon.textContent = non;
-      boutons.append(boutonOui, boutonNon);
+      boutons.append(boutonOui);
+      if (non !== null) boutons.append(boutonNon);
 
-      fenetre.append(h, p, boutons);
+      if (lignes.length) {
+        const liste = document.createElement("ol");
+        liste.className = "detail mb-4 ps-3";
+        for (const ligne of lignes) {
+          const li = document.createElement("li");
+          li.textContent = ligne;
+          liste.append(li);
+        }
+        fenetre.append(h, p, liste, boutons);
+      } else fenetre.append(h, p, boutons);
       document.body.append(fenetre);
 
       let reponse = false;
@@ -121,8 +134,12 @@ class Composants {
         resoudre(reponse);
       });
       fenetre.showModal();
-      boutonNon.focus();
+      (non !== null ? boutonNon : boutonOui).focus();
     });
+  }
+
+  static async informer({ titre, texte = "", lignes = [], ok = "Compris" }) {
+    await Composants.confirmer({ titre, texte, lignes, oui: ok, non: null });
   }
 
   // ---------- Bandeau réseau ----------
@@ -137,6 +154,7 @@ class Composants {
     element.replaceChildren(point, texte);
 
     let arrete = false;
+    const debut = Date.now();
     const afficher = async () => {
       if (arrete) return;
       const enLigne = navigator.onLine !== false;
@@ -156,7 +174,7 @@ class Composants {
         message = "Hors connexion";
       } else if (temoins === 0) {
         etat = "est-attention";
-        message = "Aucun témoin joint pour le moment";
+        message = Date.now() - debut < 6000 ? "Connexion aux témoins…" : "Aucun témoin joint pour le moment";
       }
       if (attente > 0) message += ` · ${attente} vote${attente > 1 ? "s" : ""} en attente d'envoi`;
       element.classList.remove("est-succes", "est-attention", "est-erreur");

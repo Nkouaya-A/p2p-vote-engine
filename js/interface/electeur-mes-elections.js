@@ -35,13 +35,14 @@
     liste.append(li);
   }
 
-  // Élections rattachées annoncées par l'organisateur de l'élection courante.
+  // Élections rattachées annoncées par l'organisateur de l'élection courante (message RATTACHEMENTS).
   const suivies = new Set(elections.map((e) => e.id));
   const origine = elections.find((e) => e.etat !== "depouille");
-  if (origine && typeof Reseau !== "undefined") {
+  const afficherRattachees = async () => {
     const carte = await Electeur.carte(origine.id);
     const proposees = Reseau.rattachementsConnus().filter((r) => !suivies.has(r.id));
     document.getElementById("titre-rattachees").hidden = proposees.length === 0;
+    rattachees.replaceChildren();
     for (const r of proposees) {
       const li = el("li");
       const a = carteElection(`Élection ${r.id}`, "Ajouter", "est-attention", "#");
@@ -54,5 +55,10 @@
       li.append(a);
       rattachees.append(li);
     }
+  };
+  if (origine && typeof Reseau !== "undefined") {
+    Reseau.surMessage("RATTACHEMENTS", afficherRattachees);
+    afficherRattachees();
+    Electeur.rejoindre(origine.id).then(afficherRattachees); // l'hôte renvoie les rattachements à l'arrivée
   }
 })();

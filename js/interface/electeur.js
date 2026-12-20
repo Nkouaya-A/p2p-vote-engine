@@ -28,6 +28,24 @@
  *                                            → le choix en cours de saisie, gardé le temps de l'onglet
  */
 class Electeur {
+  // ---------- Aide ----------
+  /** Le bouton « ? » de l'en-tête ouvre une aide courte (étapes du vote). */
+  static brancherAide() {
+    document.querySelectorAll(".ev-bouton-aide").forEach((bouton) =>
+      bouton.addEventListener("click", () =>
+        Composants.informer({
+          titre: "Comment voter ?",
+          texte: "Un vote se fait en trois étapes, sans compte ni mot de passe.",
+          lignes: [
+            "Scannez le QR code de votre carte avec l'appareil photo du téléphone.",
+            "Choisissez, vérifiez, puis maintenez le bouton pour voter.",
+            "Gardez votre code de reçu : il prouve que votre bulletin est dans le registre, sans révéler votre choix.",
+          ],
+        })
+      )
+    );
+  }
+
   // ---------- Adresses ----------
   static idDeLaPage() {
     return new URLSearchParams(location.search).get("e");
@@ -164,3 +182,5 @@ class Electeur {
     sessionStorage.removeItem(`evote:choix:${id}`);
   }
 }
+
+Electeur.brancherAide(); // les scripts sont en bas de page : le bouton « ? » existe déjà
