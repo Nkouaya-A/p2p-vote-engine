@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Code de secours</title>
+
+    <link rel="stylesheet" href="../assets/favicon.svg" type="image/svg+xml" />
+    <script src="../js/interface/navigation.js"></script>
+    <!-- 2. Polices de la charte -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap"
+    />
+    <!-- 3. Bootstrap 5.3, puis la charte E-vote (toujours après Bootstrap) -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    />
+    <link rel="stylesheet" href="../css/electeur.css" />
+    <link rel="stylesheet" href="../css/charte.css" />
+  </head>
+  <body>
+    <main class="container py-3 ecran d-flex flex-column min-vh-100">
+      <header class="ev-entete">
+        <a class="ev-marque" href="../index.html">E-vote</a>
+        <button class="ev-bouton-aide" type="button" aria-label="Aide">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
+            <circle cx="12" cy="17" r=".6" fill="currentColor" />
+          </svg>
+        </button>
+      </header>
+
+      <section class="verif-centre text-center">
+        <div class="verif-halo">
+          <div class="verif-bouclier">
+            <svg
+              viewBox="0 0 24 24"
+              width="30"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" height="7" width="7" rx="1" />
+              <rect x="14" y="3" height="7" width="7" rx="1" />
+              <rect x="3" y="14" height="7" width="7" rx="1" />
+              <path d="M14 14h3v3h-3zM20 14v.01M20 20v.01M17 20h.01" />
+            </svg>
+          </div>
+        </div>
+        <h1 class="h3">Saisissez votre code de secours</h1>
+        <p class="detail">Il est inscrit sous le QR code de votre carte de vote.</p>
+      </section>
+
+      <form id="formulaire-code" class="d-flex flex-column flex-grow-1" novalidate>
+        <label for="code" class="fw-semibold d-block mb-2">Code de secours</label>
+        <input
+          id="code"
+          name="code"
+          type="text"
+          class="champ-code"
+          placeholder="K7F2-9QXM"
+          maxlength="9"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-describedby="aide-code"
+        />
+        <p id="aide-code" class="detail small mt-2">8 caractéres, le tiret est ajouté pour vous.</p>
+
+        <p class="astuces">
+          Astuce : les codes n'utilisent ni O ni 0, ni I ni 1. Aucune confusion possible.
+        </p>
+
+        <div class="mt-auto pt-3">
+          <button type="submit" id="valider" class="btn-continuer w-100" disabled>
+            Valider le code
+          </button>
+          <p class="text-center mt-3 mb-0">
+            <a class="lien-aide" href="#">Comment scanner ma carte ?</a>
+          </p>
+        </div>
+      </form>
+    </main>
+
+    <script src="../js/interface/electeur-code.js"></script>
+  </body>
+</html>
