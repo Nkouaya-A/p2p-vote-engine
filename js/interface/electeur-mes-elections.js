@@ -39,7 +39,6 @@
   const suivies = new Set(elections.map((e) => e.id));
   const origine = elections.find((e) => e.etat !== "depouille");
   const afficherRattachees = async () => {
-    const carte = await Electeur.carte(origine.id);
     const proposees = Reseau.rattachementsConnus().filter((r) => !suivies.has(r.id));
     document.getElementById("titre-rattachees").hidden = proposees.length === 0;
     rattachees.replaceChildren();
@@ -49,7 +48,7 @@
       a.addEventListener("click", async (evenement) => {
         evenement.preventDefault();
         // La même carte (mêmes 3 tampons) sert dans l'élection rattachée : on la range sous son identifiant.
-        await Stockage.ecrire("cartes", { ...carte, idElection: r.id, luLe: Date.now() });
+        await Electeur.rattacher(origine.id, r.id);
         Electeur.aller("electeur-verification", r.id);
       });
       li.append(a);

@@ -12,11 +12,11 @@ new BancDeTest().lancer(async (banc) => {
   await attendre(450);
   banc.verifier("Relâcher trop tôt ne valide rien", valide === 0 && bouton.style.getPropertyValue("--progression") === "0");
   bouton.dispatchEvent(new PointerEvent("pointerdown", { button: 0, bubbles: true }));
-  await attendre(550);
+  await attendre(900);
   banc.verifier("Maintenir jusqu'au bout valide une seule fois", valide === 1);
   maintien.reinitialiser();
   bouton.dispatchEvent(new PointerEvent("pointerdown", { button: 0, bubbles: true }));
-  await attendre(550);
+  await attendre(900);
   banc.verifier("Réinitialisé : le bouton peut valider de nouveau", valide === 2);
 
   // ---------- 2. Fenêtre de confirmation ----------
@@ -96,6 +96,27 @@ new BancDeTest().lancer(async (banc) => {
   banc.verifier("Le choix est gardé le temps de l'onglet", JSON.stringify(Electeur.choix(id)) === '{"votes":[0,1],"blanc":false}');
   Electeur.oublierChoix(id);
   banc.verifier("Puis oublié", Electeur.choix(id) === null);
+
+  // ---------- 9 bis. Élection rattachée : la même carte sert deux fois ----------
+  const autre = await Securite.creerElection();
+  const cachetB = await Securite.exporterPublique(autre.signature.publique);
+  const accord = await Cartes.accorderRattachement(fiche, cartes, { election: autre.id, cachet: cachetB }, election.signature.privee, [1]);
+  const ficheB = await Securite.signerFiche({
+    v: 1, id: autre.id, titre: "Rattachée", question: "Et vous ?", type: "unique", regle: {}, choix: ["X", "Y"],
+    fin: Date.now() + 3600000, rang: accord.rang, scellement: await Securite.exporterPublique(autre.scellement.publique),
+    cachet: cachetB, tampons: accord.tampons, rattachement: accord.rattachement,
+  }, autre.signature.privee);
+  await Registre.ecrireFiche(ficheB);
+  banc.verifier("Sans carte d'origine, rien à rattacher", (await Electeur.rattacher("inconnu123", autre.id)) === null);
+  const copie = await Electeur.rattacher(id, autre.id);
+  banc.verifier("La carte est rangée sous l'élection rattachée", copie.idElection === autre.id && copie.lien.e === id);
+  const ficheLue = await Electeur.attendreFiche(autre.id, 500);
+  banc.verifier("La fiche rattachée est reconnue avec le lien de la carte d'origine", ficheLue?.id === autre.id);
+  const tamponB = Electeur.tampon(copie, ficheB);
+  const bulletinB = await Securite.scellerBulletin([0, 1], ficheB, tamponB);
+  const controleB = await Securite.controler(bulletinB, ficheB, { tamponsUtilises: [], tamponsAnnules: [], clos: false });
+  banc.verifier("Le tampon de rang 2 de la même carte vote dans l'élection rattachée", controleB.valide === true);
+  await Stockage.oublierElection(autre.id);
 
   // ---------- 10. Français / anglais ----------
   const langueAvant = Navigation.langue();

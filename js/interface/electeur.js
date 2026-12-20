@@ -18,6 +18,7 @@
  *   Electeur.accueillirCarte()               → lit le lien de la carte, range la carte, efface l'adresse
  *   Electeur.carte(id)                       → la carte rangée pour cette élection, ou undefined
  *   Electeur.rejoindre(id)                   → Promise<boolean> : relié au réseau de témoins ? (jamais d'erreur)
+ *   Electeur.rattacher(idOrigine, idRattachee) → Promise<carte|null>   la même carte sert dans l'élection rattachée (BF35)
  *   Electeur.attendreFiche(id, delai)        → Promise<fiche | null>, vérifiée avec le lien de la carte
  *   Electeur.noterElection(fiche)            → crée ou met à jour la ligne « elections » de cet appareil
  *   Electeur.etatCarte(id, fiche)            → "ok" | "carte-annulee" | "deja-vote" | "termine" | "pas-ouvert"
@@ -101,6 +102,18 @@ class Electeur {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Une élection rattachée utilise la même carte : mêmes 3 tampons, même lien (celui de l'élection
+   * d'origine, car la fiche rattachée est vérifiée contre lui). On la range sous le nouvel identifiant.
+   */
+  static async rattacher(idOrigine, idRattachee) {
+    const carte = await Electeur.carte(idOrigine);
+    if (!carte) return null;
+    const copie = { ...carte, idElection: idRattachee, luLe: Date.now() };
+    await Stockage.ecrire("cartes", copie);
+    return copie;
   }
 
   /** Attend la fiche de l'élection (déjà rangée, ou reçue d'un témoin), puis la vérifie avec le lien de la carte. */
