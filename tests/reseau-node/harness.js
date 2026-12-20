@@ -87,9 +87,15 @@ class Stockage {
   static async supprimer(t, k) { Stockage.#t(t).delete(k); }
 }`;
 
+function fauxSessionStorage() {
+  const valeurs = new Map();
+  return { getItem: (k) => valeurs.get(k) ?? null, setItem: (k, v) => valeurs.set(k, String(v)) };
+}
+
 function creerAppareil(nom) {
   const bac = {
     console, setTimeout, clearTimeout, setInterval, clearInterval, structuredClone,
+    sessionStorage: fauxSessionStorage(),
     crypto: globalThis.crypto, TextEncoder, TextDecoder, btoa, atob, URLSearchParams, Peer: FauxPeer,
   };
   const ctx = vm.createContext(bac);

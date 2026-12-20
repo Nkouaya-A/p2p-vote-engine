@@ -44,6 +44,7 @@ https://<compte>.github.io/<depot>/#v=1&e=<idElection>&o=<cachet>&c=<cle1>.<cle2
 |---|---|
 | Organisateur (hôte de l'élection) | `evote-<idElection>` |
 | Électeur ou spectateur | `evote-<idElection>-<6 caractères aléatoires>` |
+| Appairage de l'organisateur (temporaire) | `evote-pair-<6 caractères>` : le code montré à l'écran, en minuscules, valable 2 minutes |
 
 Si l'hôte est hors ligne, un nouvel arrivant entre par n'importe quel témoin déjà connu (liste reçue par `PAIRS`).
 Chaque appareil garde **5 à 8 voisins** ; au-delà, il refuse poliment les nouvelles connexions et renvoie vers d'autres pairs.
@@ -76,18 +77,26 @@ Chaque appareil garde **5 à 8 voisins** ; au-delà, il refuse poliment les nouv
 
 | Type | Envoyé par | Contenu | Réaction attendue |
 |---|---|---|---|
-| `BONJOUR` | Tout nouvel arrivant | `{ role }` : organisateur, electeur ou spectateur | Répondre par `PAIRS` et `FICHE` |
+| `BONJOUR` | Tout nouvel arrivant | `{ role }` : organisateur, electeur ou spectateur | Répondre par `PAIRS` et `FICHE`, puis par les `ANNULATION`, la `CLOTURE` et les `RATTACHEMENTS` (hôte) déjà connus |
 | `PAIRS` | Tout témoin | `{ pairs: [...] }` | Se relier à des voisins jusqu'à en avoir 5 à 8 |
 | `FICHE` | Organisateur, puis tout témoin | `{ fiche }` (contrat 6) | Vérifier la signature (Arnold), puis la garder |
 | `RATTACHEMENTS` | Hôte de l'élection qui a créé les cartes | `{ elections: [{ id, tampon }] }` | Le téléphone de l'électeur rejoint aussi ces élections (page Mes élections) |
 | `BULLETIN` | Électeur, puis chaque témoin | `{ bulletin }` (contrat 7) | 5 contrôles (Arnold). S'il est valide et nouveau : l'enregistrer et le retransmettre aux voisins, sauf l'expéditeur |
 | `INVENTAIRE` | Nouvel arrivant ou appareil revenu | `{ empreintes: [...] }` | Répondre par `RATTRAPAGE` |
 | `RATTRAPAGE` | Tout témoin | `{ bulletins: [...] }` | Contrôler chaque bulletin comme un `BULLETIN` |
+| `ACCUSE` | Témoin qui reçoit un `BULLETIN` valide ou déjà connu | `{ empreinte }` | L'expéditeur retire le bulletin de `envois` ; sans accusé sous 5 secondes, il l'y range |
 | `ANNULATION` | Organisateur | `{ carte, signature }` | Vérifier la signature, enregistrer : la carte est refusée dans toutes les élections rattachées |
 | `PARTICIPATION` | Tout témoin, toutes les 5 secondes | `{ votes, temoins }` | Mettre à jour le tableau de bord et la projection |
 | `CLOTURE` | Organisateur | `{ ordre }` : ordre signé et clé d'ouverture | Vérifier, refuser les bulletins suivants, envoyer `EMPREINTE_REGISTRE` |
-| `EMPREINTE_REGISTRE` | Tout témoin, après la clôture | `{ empreinte, nombre }` | Comparer ; en cas d'écart, envoyer `INVENTAIRE` |
-| `APPAIRAGE` | Appareils de l'organisateur | `{ etape, donnees }` | Transfert du pilotage |
+| `EMPREINTE_REGISTRE` | Tout témoin, après la clôture (6 fois, toutes les 5 secondes) | `{ empreinte, nombre }` | Comparer avec ce voisin seulement ; en cas d'écart, envoyer `INVENTAIRE` ; au 3e écart de suite, l'écarter et envoyer `ALERTE` |
+| `ALERTE` | Témoin qui écarte un voisin | `{ pair, raison }` | La retransmettre ; seul l'organisateur l'affiche |
+| `APPAIRAGE` | Appareils de l'organisateur, sur un canal à part (jamais par le maillage) | `{ etape, donnees }` : `demande`, `symbole`, `confirme`, `cles`, `fin`, `refus` | Les clés ne partent qu'après confirmation du même symbole sur les deux écrans |
+
+`TEST` (`contenu` libre) ne sert qu'aux pages d'essai.
+
+Seuls `FICHE`, `RATTACHEMENTS`, `BULLETIN`, `ANNULATION`, `PARTICIPATION`, `CLOTURE`, `ALERTE` et `TEST` se propagent de proche en proche ; les autres restent entre deux voisins.
+
+**À valider (Arnold)** : après la clôture, un bulletin reçu par `RATTRAPAGE` est encore accepté, pour qu'un retardataire se complète. Rien ne prouve qu'il a été déposé avant la clôture.
 
 Règles communes : un message déjà vu est ignoré ; on ne retransmet que les messages valides ; aucun message ne contient un choix en clair avant la clôture.
 
@@ -199,6 +208,38 @@ Reseau.surMessage(type, fonction)        → void
 Securite.scellerBulletin(choix, fiche)   → Promise<Bulletin>
 Stockage.lireBulletins(idElection)       → Promise<Bulletin[]>
 ```
+
+### Réseau (Titi, `js/reseau.js`, objet `Reseau`)
+
+Ordre de chargement : PeerJS, puis `stockage.js`, `securite.js`, `cartes.js`, `empreinte.js`, `registre.js`, `reseau.js`.
+
+```
+Reseau.rejoindre(idElection, role)       → Promise<string> (identifiant PeerJS) ; role : "organisateur" | "electeur" | "spectateur"
+Reseau.quitter()                         → void
+Reseau.monIdentifiant()                  → string | null
+Reseau.nombreTemoins()                   → number
+Reseau.definirLien({ e, o })             → void (avant rejoindre : sert à vérifier la fiche reçue)
+Reseau.envoyerBulletin(bulletin)         → Promise<{ atteint: boolean }>
+Reseau.demanderRattrapage()              → Promise<void>
+Reseau.cloturer(ordre)                   → Promise<void> (organisateur ; ordre = Securite.signerCloture)
+Reseau.annulerCarte(annulation)          → Promise<void> (organisateur ; annulation = Cartes.annuler)
+Reseau.annoncerRattachements(elections)  → void (organisateur ; [{ id, tampon }])
+Reseau.rattachementsConnus()             → [{ id, tampon }]
+Reseau.ouvrirAppairage(fournirCles)      → Promise<string> (code à montrer) ; fournirCles() → Promise<données>
+Reseau.rejoindreAppairage(code)          → Promise<void>
+Reseau.confirmerAppairage(accepte)       → Promise<void>
+Reseau.fermerAppairage()                 → void
+Reseau.surAppairage(fonction)            → void ; { etape: "symbole", symbole } | { etape: "cles", donnees } | { etape: "fin" } | { etape: "erreur", raison }
+Reseau.surEtat(fonction)                 → void ; { enLigne, temoins }
+Reseau.surMessage(type, fonction)        → void ; fonction(contenu, enveloppe)
+Reseau.diffuser(type, contenu)           → string (id du message)
+Reseau.envoyerA(idPair, type, contenu)   → boolean
+```
+
+- Chaque page de l'application doit rappeler `rejoindre` après son chargement : changer de page coupe les connexions.
+- `envoyerBulletin` : afficher la coche « envoyé » seulement si `atteint` vaut `true` ; sinon le bulletin est en attente et partira seul.
+- Après la clôture, l'ordre signé est dans la ligne `elections`, champ `ordreCloture` (pour `Securite.ouvrirBulletins`). Les rattachements sont gardés dans le champ `rattachements` de la même ligne.
+- Un appareil n'est relié qu'à une élection à la fois : la page « Mes élections » appelle `rejoindre` pour chacune.
 
 ### Stockage et algorithmes (Adriana)
 

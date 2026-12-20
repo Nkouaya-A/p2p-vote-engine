@@ -166,6 +166,13 @@ const compter = (app, id) => app.Registre.compterBulletins(id);
   await Q2.Reseau.confirmerAppairage(false); // les symboles ne correspondent pas
   verifier("S10 : un refus arrête tout, sans clés", await jusqua("refus", async () => eq1.some((e) => e.etape === "erreur")) && !eq2.some((e) => e.etape === "cles"));
 
+  // changement de page : l'organisateur garde ses rattachements
+  const avant = org.Reseau.rattachementsConnus().length;
+  org.Reseau.quitter();
+  await attendre(100);
+  await org.Reseau.rejoindre(id, "organisateur");
+  verifier("S11 : les rattachements survivent à un changement de page", avant === 1 && org.Reseau.rattachementsConnus().length === 1);
+
   const { ok: n, ko } = bilan();
   console.log(`\n${n} réussis, ${ko} échoués`);
   process.exit(ko ? 1 : 0);

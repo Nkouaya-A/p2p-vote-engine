@@ -8,8 +8,11 @@
  *
  * À charger en bas de page, APRÈS PeerJS et les autres modules backend :
  *   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
- *   <script src="../js/securite.js"></script>      (Arold)
  *   <script src="../js/stockage.js"></script>      (Adriana)
+ *   <script src="../js/securite.js"></script>      (Arold)
+ *   <script src="../js/cartes.js"></script>        (Arold)
+ *   <script src="../js/empreinte.js"></script>     (Adriana)
+ *   <script src="../js/registre.js"></script>      (Adriana)
  *   <script src="../js/reseau.js"></script>
  *
  * Fonctions publiques :
@@ -237,6 +240,30 @@
     }
   }
 
+  // Rattachements connus : gardés eux aussi d'une page à l'autre (l'application a plusieurs pages).
+  // sessionStorage pour l'onglet ; en plus, la ligne « elections » (champ rattachements) quand elle existe.
+  async function retenirRattachements() {
+    const liste = rattachementsConnus();
+    try {
+      sessionStorage.setItem(`evote:rattachements:${election}`, JSON.stringify(liste));
+    } catch {
+      /* stockage indisponible : on s'en passe */
+    }
+    const ligne = await Stockage.lire("elections", election);
+    if (ligne) await Stockage.ecrire("elections", { ...ligne, rattachements: liste });
+  }
+
+  async function relireRattachements() {
+    let liste = [];
+    try {
+      liste = JSON.parse(sessionStorage.getItem(`evote:rattachements:${election}`) || "[]");
+    } catch {
+      /* stockage indisponible ou contenu illisible : on s'en passe */
+    }
+    const ligne = await Stockage.lire("elections", election);
+    [...liste, ...((ligne && ligne.rattachements) || [])].forEach((e) => e && e.id && rattachementsRecus.set(e.id, e.tampon));
+  }
+
   async function rejoindre(idElection, nouveauRole) {
     if (peer) quitter();
     election = idElection;
@@ -247,6 +274,7 @@
     ecartes.clear();
     rattachementsRecus.clear();
     relirePairs();
+    await relireRattachements();
 
     const id = role === "organisateur" ? idHote(idElection) : idAleatoire(idElection);
     peer = await creerPeerAvecEssais(id, role === "organisateur" ? 5 : 1);
@@ -889,6 +917,7 @@
     if (role !== "organisateur") throw new Error("Seul l'organisateur peut annoncer des rattachements.");
     (elections || []).forEach((e) => e && e.id && rattachementsRecus.set(e.id, e.tampon));
     diffuser(TYPES.RATTACHEMENTS, { elections });
+    retenirRattachements().catch((erreur) => console.error("Réseau : rattachements non gardés", erreur));
   }
 
   /**
@@ -903,6 +932,7 @@
     );
     if (valides.length === 0) return false;
     valides.forEach((e) => e.id !== election && rattachementsRecus.set(e.id, e.tampon));
+    await retenirRattachements();
     return true;
   }
 
