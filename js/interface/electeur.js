@@ -34,7 +34,7 @@ class Electeur {
     document.querySelectorAll(".ev-bouton-aide").forEach((bouton) =>
       bouton.addEventListener("click", () =>
         Composants.informer({
-          titre: "Comment voter ?",
+          titre: "Comment voter ?", // traduit par Composants
           texte: "Un vote se fait en trois étapes, sans compte ni mot de passe.",
           lignes: [
             "Scannez le QR code de votre carte avec l'appareil photo du téléphone.",

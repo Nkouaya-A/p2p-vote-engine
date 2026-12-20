@@ -20,10 +20,11 @@
   const c = CAS[cas] || CAS["carte-invalide"];
   document.getElementById("icone").textContent = c.icone;
   document.getElementById("halo").classList.add(c.ton);
-  document.getElementById("titre-cas").textContent = c.titre;
-  document.getElementById("texte-cas").textContent = c.texte;
+  document.getElementById("titre-cas").textContent = Textes.t(c.titre);
+  document.getElementById("texte-cas").textContent = Textes.t(c.texte);
+  document.title = Textes.t("E-vote · Information");
   const lien = (element, choix) => {
-    element.textContent = choix.texte;
+    element.textContent = Textes.t(choix.texte);
     element.href = Electeur.adresse(choix.page, choix.avecId ? id : null);
   };
   lien(document.getElementById("action"), c.action);

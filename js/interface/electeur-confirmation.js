@@ -29,8 +29,8 @@
     }
     resume.append(li);
   };
-  if (choix.blanc) ligne("Vote blanc");
-  else choix.votes.forEach((v, i) => v > 0 && ligne(fiche.choix[i], fiche.type === "pondere" ? `${v} point${v > 1 ? "s" : ""}` : ""));
+  if (choix.blanc) ligne(Textes.t("Vote blanc"));
+  else choix.votes.forEach((v, i) => v > 0 && ligne(fiche.choix[i], fiche.type === "pondere" ? Textes.pluriel(v, "{n} point", "{n} points") : ""));
 
   const bouton = document.getElementById("voter");
   const erreur = document.getElementById("erreur");
@@ -39,7 +39,7 @@
     duree: 1500,
     surValide: async () => {
       bouton.disabled = true;
-      libelle.textContent = "Scellement du bulletin…";
+      libelle.textContent = Textes.t("Scellement du bulletin…");
       try {
         await Promise.race([jointe, new Promise((r) => setTimeout(r, 5000))]); // sans réseau : le vote sera mis en attente
         await Electeur.voter(id, choix.votes);
@@ -48,9 +48,9 @@
       } catch (e) {
         if (e.cas) return Electeur.cas(e.cas, id);
         console.error("Envoi du vote :", e);
-        erreur.textContent = "Le vote n'a pas pu être scellé. Réessayez.";
+        erreur.textContent = Textes.t("Le vote n'a pas pu être scellé. Réessayez.");
         erreur.hidden = false;
-        libelle.textContent = "Maintenez pour voter";
+        libelle.textContent = Textes.t("Maintenez pour voter");
         bouton.disabled = false;
         maintien.reinitialiser();
       }

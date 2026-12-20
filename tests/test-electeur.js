@@ -97,5 +97,15 @@ new BancDeTest().lancer(async (banc) => {
   Electeur.oublierChoix(id);
   banc.verifier("Puis oublié", Electeur.choix(id) === null);
 
+  // ---------- 10. Français / anglais ----------
+  const langueAvant = Navigation.langue();
+  Navigation.changerLangue("en");
+  banc.verifier("En anglais, un texte connu est traduit", Textes.t("Maintenez pour voter") === "Hold to vote");
+  banc.verifier("Les valeurs {n} sont remplacées", Textes.pluriel(2, "{n} point", "{n} points") === "2 points");
+  banc.verifier("Un texte inconnu reste en français (jamais de clé brute)", Textes.t("Texte inconnu") === "Texte inconnu");
+  Navigation.changerLangue("fr");
+  banc.verifier("En français, le texte reste tel quel", Textes.t("Maintenez pour voter") === "Maintenez pour voter");
+  Navigation.changerLangue(langueAvant);
+
   await Stockage.oublierElection(id);
 });

@@ -19,9 +19,9 @@
   document.getElementById("titre-election").textContent = fiche.titre;
   document.getElementById("question").textContent = fiche.question;
   const consigne = {
-    unique: "Choisissez une seule option.",
-    multiple: `Choisissez jusqu'à ${fiche.regle.max} options.`,
-    pondere: `Répartissez ${fiche.regle.points} points entre les options.`,
+    unique: Textes.t("Choisissez une seule option."),
+    multiple: Textes.t("Choisissez jusqu'à {max} options.", { max: fiche.regle.max }),
+    pondere: Textes.t("Répartissez {points} points entre les options.", { points: fiche.regle.points }),
   }[fiche.type];
   document.getElementById("consigne").textContent = consigne;
 
@@ -55,8 +55,8 @@
       const moins = el("button", "pas", "−");
       const plus = el("button", "pas", "+");
       moins.type = plus.type = "button";
-      moins.setAttribute("aria-label", `Retirer un point à ${nom}`);
-      plus.setAttribute("aria-label", `Ajouter un point à ${nom}`);
+      moins.setAttribute("aria-label", Textes.t("Retirer un point à {nom}", { nom }));
+      plus.setAttribute("aria-label", Textes.t("Ajouter un point à {nom}", { nom }));
       const valeur = el("output", "points", "0");
       moins.addEventListener("click", () => { blanc = false; votes[i] = Math.max(0, votes[i] - 1); rafraichir(); });
       plus.addEventListener("click", () => { blanc = false; if (somme() < fiche.regle.points) votes[i]++; rafraichir(); });
@@ -97,7 +97,7 @@
     rafraichir();
   });
   const textesBlanc = el("span", "flex-grow-1");
-  textesBlanc.append(el("strong", "d-block", "Vote blanc"), el("small", "", "Je ne souhaite soutenir aucune option"));
+  textesBlanc.append(el("strong", "d-block", Textes.t("Vote blanc")), el("small", "", Textes.t("Je ne souhaite soutenir aucune option")));
   ligneBlanc.append(entreeBlanc, el("span", "pastille pastille-neutre", "–"), textesBlanc, el("span", "coche", "✓"));
   zone.append(ligneBlanc);
 
@@ -106,7 +106,7 @@
     entreeBlanc.checked = blanc;
     if (fiche.type === "pondere") {
       total.hidden = false;
-      total.textContent = `${somme()} point${somme() > 1 ? "s" : ""} sur ${fiche.regle.points}`;
+      total.textContent = Textes.pluriel(somme(), "{n} point sur {total}", "{n} points sur {total}", { total: fiche.regle.points });
     }
     bouton.disabled = !(Securite.voteValide(votes, fiche) && (blanc || somme() > 0));
   }

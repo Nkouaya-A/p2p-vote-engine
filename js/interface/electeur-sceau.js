@@ -17,11 +17,11 @@
   const titre = document.getElementById("titre-sceau");
   const verifier = async () => {
     if (await Electeur.envoiEnAttente(id)) {
-      titre.textContent = "Votre vote est enregistré sur ce téléphone";
-      etat.textContent = "En attente d'envoi : il partira dès que vous retrouverez la connexion.";
+      titre.textContent = Textes.t("Votre vote est enregistré sur ce téléphone");
+      etat.textContent = Textes.t("En attente d'envoi : il partira dès que vous retrouverez la connexion.");
     } else {
-      titre.textContent = "Votre vote est scellé";
-      etat.textContent = "✓ Envoyé : un témoin a bien reçu votre bulletin.";
+      titre.textContent = Textes.t("Votre vote est scellé");
+      etat.textContent = Textes.t("✓ Envoyé : un témoin a bien reçu votre bulletin.");
     }
   };
   verifier();

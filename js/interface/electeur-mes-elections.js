@@ -28,7 +28,7 @@
   for (const e of elections) {
     const aVote = !!(await Stockage.lire("recus", e.id));
     const clos = e.etat === "clos" || e.etat === "depouille";
-    const [pastille, ton] = aVote ? ["✓ Voté", "est-succes"] : clos ? ["Terminé", "est-attention"] : ["À voter", "est-a-voter"];
+    const [pastille, ton] = aVote ? [Textes.t("✓ Voté"), "est-succes"] : clos ? [Textes.t("Terminé"), "est-attention"] : [Textes.t("À voter"), "est-a-voter"];
     const page = aVote || clos ? "en-direct" : "electeur-bulletin";
     const li = el("li");
     li.append(carteElection(e.titre, pastille, ton, Electeur.adresse(page, e.id)));
@@ -45,7 +45,7 @@
     rattachees.replaceChildren();
     for (const r of proposees) {
       const li = el("li");
-      const a = carteElection(`Élection ${r.id}`, "Ajouter", "est-attention", "#");
+      const a = carteElection(Textes.t("Élection {id}", { id: r.id }), Textes.t("Ajouter"), "est-attention", "#");
       a.addEventListener("click", async (evenement) => {
         evenement.preventDefault();
         // La même carte (mêmes 3 tampons) sert dans l'élection rattachée : on la range sous son identifiant.

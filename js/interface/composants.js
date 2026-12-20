@@ -20,6 +20,15 @@
  *        Se met à jour tout seul. Renvoie { arreter() }.
  */
 class Composants {
+  // Les textes passent par Textes (electeur-textes.js) quand il est chargé : français ou anglais.
+  static #t(texte, valeurs) {
+    return typeof Textes !== "undefined" ? Textes.t(texte, valeurs) : texte.replace(/\{(\w+)\}/g, (_, nom) => valeurs?.[nom] ?? "");
+  }
+
+  static #pluriel(n, un, plusieurs) {
+    return Composants.#t(n > 1 ? plusieurs : un, { n });
+  }
+
   // ---------- Bouton à maintenir ----------
   static boutonAMaintenir(bouton, { duree = 1500, surValide = () => {} } = {}) {
     let debut = null;
@@ -92,22 +101,22 @@ class Composants {
       const h = document.createElement("h2");
       h.id = "ev-fenetre-titre";
       h.className = "h5 mb-2";
-      h.textContent = titre;
+      h.textContent = Composants.#t(titre);
 
       const p = document.createElement("p");
       p.className = "detail mb-4";
-      p.textContent = texte;
+      p.textContent = Composants.#t(texte);
 
       const boutons = document.createElement("div");
       boutons.className = "d-flex flex-column gap-2";
       const boutonOui = document.createElement("button");
       boutonOui.type = "button";
       boutonOui.className = "btn-continuer w-100";
-      boutonOui.textContent = oui;
+      boutonOui.textContent = Composants.#t(oui);
       const boutonNon = document.createElement("button");
       boutonNon.type = "button";
       boutonNon.className = "btn-secondaire w-100";
-      boutonNon.textContent = non;
+      boutonNon.textContent = Composants.#t(non ?? "");
       boutons.append(boutonOui);
       if (non !== null) boutons.append(boutonNon);
 
@@ -116,7 +125,7 @@ class Composants {
         liste.className = "detail mb-4 ps-3";
         for (const ligne of lignes) {
           const li = document.createElement("li");
-          li.textContent = ligne;
+          li.textContent = Composants.#t(ligne);
           liste.append(li);
         }
         fenetre.append(h, p, liste, boutons);
@@ -168,15 +177,15 @@ class Composants {
         }
       }
       let etat = "est-succes";
-      let message = `Connecté · ${temoins} témoin${temoins > 1 ? "s" : ""}`;
+      let message = Composants.#pluriel(temoins, "Connecté · {n} témoin", "Connecté · {n} témoins");
       if (!enLigne) {
         etat = "est-erreur";
-        message = "Hors connexion";
+        message = Composants.#t("Hors connexion");
       } else if (temoins === 0) {
         etat = "est-attention";
-        message = Date.now() - debut < 6000 ? "Connexion aux témoins…" : "Aucun témoin joint pour le moment";
+        message = Composants.#t(Date.now() - debut < 6000 ? "Connexion aux témoins…" : "Aucun témoin joint pour le moment");
       }
-      if (attente > 0) message += ` · ${attente} vote${attente > 1 ? "s" : ""} en attente d'envoi`;
+      if (attente > 0) message += Composants.#pluriel(attente, " · {n} vote en attente d'envoi", " · {n} votes en attente d'envoi");
       element.classList.remove("est-succes", "est-attention", "est-erreur");
       element.classList.add(etat);
       texte.textContent = message;

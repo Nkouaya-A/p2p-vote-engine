@@ -24,13 +24,13 @@
     <main class="container py-3 ecran d-flex flex-column min-vh-100">
       <header class="ev-entete">
         <a class="ev-marque" href="../index.html">E-vote</a>
-        <button class="ev-bouton-aide" type="button" aria-label="Aide">
+        <span class="d-flex align-items-center gap-2"><button class="ev-bouton-langue" id="langue" type="button"></button><button class="ev-bouton-aide" type="button" aria-label="Aide">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6" />
             <circle cx="12" cy="17" r=".6" fill="currentColor" />
           </svg>
-        </button>
+        </button></span>
       </header>
       <div class="ev-bandeau-reseau mb-3" id="reseau"></div>
       <h1 class="h3 mb-1">Mes élections</h1>
@@ -52,6 +52,7 @@
     <script src="../js/registre.js"></script>
     <script src="../js/reseau.js"></script>
     <script src="../js/reprise.js"></script>
+    <script src="../js/interface/electeur-textes.js"></script>
     <script src="../js/interface/composants.js"></script>
     <script src="../js/interface/electeur.js"></script>
     <script src="../js/interface/electeur-mes-elections.js"></script>

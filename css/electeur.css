@@ -420,3 +420,21 @@ a.btn-continuer:hover {
 .verif-halo.est-succes .verif-bouclier { background: var(--ev-emeraude); }
 .verif-halo.est-attention .verif-bouclier { background: var(--ev-soleil); color: #0e1e3a; }
 .verif-halo.est-erreur .verif-bouclier { background: var(--ev-brique); }
+
+/* ---------- Bouton de langue (FR / EN) ---------- */
+.ev-bouton-langue {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 999px;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.ev-bouton-langue:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-ocean);
+}

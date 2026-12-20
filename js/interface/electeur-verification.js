@@ -12,7 +12,7 @@
     if (detail) etapes[i].querySelector("small").textContent = detail;
   };
   const adresseSite = document.getElementById("site-officiel");
-  adresseSite.textContent = `Site officiel : ${location.host}`;
+  adresseSite.textContent = Textes.t("Site officiel : {site}", { site: location.host });
 
   let id = null;
   try {
@@ -45,7 +45,7 @@
     marquer(2, "en-cours");
     const relie = await Promise.race([jointe, new Promise((r) => setTimeout(() => r(false), 4000))]);
     const temoins = Reseau.nombreTemoins();
-    marquer(2, "ok", relie && temoins > 0 ? `${temoins} témoin${temoins > 1 ? "s" : ""} connecté${temoins > 1 ? "s" : ""}.` : "Hors connexion : votre vote partira dès le retour du réseau.");
+    marquer(2, "ok", relie && temoins > 0 ? Textes.pluriel(temoins, "{n} témoin connecté.", "{n} témoins connectés.") : Textes.t("Hors connexion : votre vote partira dès le retour du réseau."));
 
     await Electeur.noterElection(fiche);
     await Reprise.marquerActive(id);
