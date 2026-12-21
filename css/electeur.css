@@ -438,3 +438,21 @@ a.btn-continuer:hover {
   border-color: var(--ev-ocean);
   color: var(--ev-ocean);
 }
+
+/* ---------- Bouton de thème (clair / sombre) ---------- */
+.ev-bouton-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 50%;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+}
+.ev-bouton-theme:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-ocean);
+}

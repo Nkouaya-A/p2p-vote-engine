@@ -12,7 +12,7 @@
  *   Textes.t(texte, valeurs)         → le texte dans la langue choisie ; {nom} est remplacé par valeurs.nom
  *   Textes.pluriel(n, un, plusieurs, valeurs) → choisit le singulier (n ≤ 1) ou le pluriel ; {n} est ajouté aux valeurs
  *   Textes.appliquer(racine)         → traduit les textes, titres, placeholder et aria-label d'une page
- *   Textes.brancherLangue()          → rend actif le bouton #langue
+ *   Textes.brancherBoutons()         → rend actifs le bouton #langue (FR / EN) et le bouton #theme (clair / sombre)
  */
 class Textes {
   static #EN = {
@@ -29,6 +29,9 @@ class Textes {
     // ---------- Commun ----------
     "Aide": "Help",
     "Langue": "Language",
+    "Autres actions": "Other actions",
+    "Mode clair": "Light mode",
+    "Mode sombre": "Dark mode",
     "Retour à l'accueil": "Back to home",
     "Comment voter ?": "How do I vote?",
     "Un vote se fait en trois étapes, sans compte ni mot de passe.": "Voting takes three steps, with no account or password.",
@@ -163,11 +166,12 @@ class Textes {
 
   static appliquer(racine = document) {
     if (Textes.langue() !== "en") return;
-    const traduire = (texte) => Textes.#EN[texte.trim()];
+    // Un texte écrit sur plusieurs lignes dans le HTML se retrouve avec des retours à la ligne : on les ramène à des espaces.
+    const traduire = (texte) => Textes.#EN[texte.replace(/\s+/g, " ").trim()];
     const noeuds = document.createTreeWalker(racine.body || racine, NodeFilter.SHOW_TEXT);
     for (let n = noeuds.nextNode(); n; n = noeuds.nextNode()) {
       const en = traduire(n.nodeValue);
-      if (en) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), en);
+      if (en) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), () => en);
     }
     for (const attribut of ["aria-label", "placeholder", "title"]) {
       racine.querySelectorAll(`[${attribut}]`).forEach((el) => {
@@ -181,7 +185,8 @@ class Textes {
     }
   }
 
-  static brancherLangue() {
+  static brancherBoutons() {
+    Textes.#brancherTheme();
     const bouton = document.getElementById("langue");
     if (!bouton) return;
     const autre = Textes.langue() === "en" ? "fr" : "en";
@@ -193,7 +198,29 @@ class Textes {
       location.reload();
     });
   }
+
+  /** Bouton lune / soleil : montre le thème qu'on obtiendra en cliquant. */
+  static #brancherTheme() {
+    const bouton = document.getElementById("theme");
+    if (!bouton) return;
+    const soleil = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    const lune = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    const afficher = () => {
+      const sombre = Navigation.theme() === "dark";
+      bouton.innerHTML = sombre ? soleil : lune;
+      bouton.setAttribute("aria-label", Textes.t(sombre ? "Mode clair" : "Mode sombre"));
+    };
+    afficher();
+    bouton.addEventListener("click", () => {
+      Navigation.changerTheme(Navigation.theme() === "dark" ? "light" : "dark");
+      afficher();
+    });
+  }
 }
 
+// « ?langue=en » dans l'adresse : on change la langue et on la retient (comme Traduction, de Bryan).
+const langueDemandee = new URLSearchParams(location.search).get("langue");
+if (langueDemandee === "fr" || langueDemandee === "en") Navigation.changerLangue(langueDemandee);
+
 Textes.appliquer();
-Textes.brancherLangue();
+Textes.brancherBoutons();
