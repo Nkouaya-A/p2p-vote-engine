@@ -15,7 +15,7 @@
  * Classe Recu, méthodes statiques (à charger après stockage.js) :
  *   Recu.creer(idElection, bulletin)      → Promise<recu> : calcule et range le reçu dans IndexedDB
  *   Recu.lire(idElection)                 → Promise<recu | undefined>
- *   Recu.estCompte(idElection)            → Promise<boolean> : le bulletin du reçu est-il dans le registre ?
+ *   Recu.estCompte(idElection)            → Promise<boolean> : le bulletin du reçu est-il dans le registre et parti d'ici ?
  *
  * Un reçu : { idElection, empreinte, code, creeLe }
  */
@@ -158,6 +158,8 @@ class Recu {
   static async estCompte(idElection) {
     const recu = await Recu.lire(idElection);
     if (!recu) return false;
+    // Notre registre contient le bulletin avant tout envoi : tant qu'il attend un accusé, il n'est pas compté.
+    if (await Stockage.lire("envois", recu.empreinte)) return false;
     const ligne = await Stockage.lire("bulletins", recu.empreinte);
     return Boolean(ligne && ligne.idElection === idElection);
   }

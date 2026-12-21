@@ -6,7 +6,7 @@
  *
  * États possibles :
  *   "sans-recu"   : ce téléphone n'a pas voté dans cette élection ;
- *   "en-attente"  : le reçu existe, le bulletin n'est pas encore dans le registre ;
+ *   "en-attente"  : le reçu existe, le bulletin n'est pas encore dans le registre, ou attend son accusé ;
  *   "compte"      : le bulletin du reçu est dans le registre ;
  *   "absent"      : l'élection est close et le bulletin n'est pas dans le registre (à signaler).
  *
@@ -61,7 +61,8 @@ class VerificationRecu {
       this.#surChangement(etat, recu);
     }
     // Une fois compté, plus rien ne peut changer : on arrête de vérifier.
-    if (etat === "compte" || etat === "absent") this.arreter();
+    // « absent » peut encore changer : les registres se complètent après la clôture.
+    if (etat === "compte") this.arreter();
     return etat;
   }
 

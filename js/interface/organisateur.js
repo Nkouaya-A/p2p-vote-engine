@@ -16,11 +16,8 @@
  *
  * Données rangées (contrat 5) :
  *   elections : { id, titre, role: "organisateur", etat, creeLe, vueLe, brouillon? }
- *   fiches    : { idElection, titre, question, type, choix, voteBlanc, fin, electeurs, reserve }
- *   cles      : { idElection, cartesImprimables: [{ code, lien, reserve }], carteOrganisateur, provisoire }
- *
- * À BRANCHER (sprint 3) : tant que le module d'Arold (Cartes.fabriquer) n'est pas fusionné,
- * les tampons des cartes sont des valeurs provisoires (provisoire: true).
+ *   fiches    : { idElection, fiche, recueLe } : fiche signée du contrat 6 (plus listes, voteBlanc, electeurs, reserve)
+ *   cles      : { idElection, signature, scellement, cartesImprimables: [{ code, lien, reserve }], carteOrganisateur }
  */
 
 class Gabarit {
@@ -262,63 +259,73 @@ class Brouillon {
 }
 
 class FabriqueElection {
+  static CHOIX_MAXIMUM = 2;  // vote « plusieurs choix »
+  static POINTS = 10;        // vote pondéré
+
   constructor(brouillon) {
     this.brouillon = brouillon;
   }
 
-  /** Crée la fiche, les cartes de vote et la carte organisateur, puis renvoie l'identifiant. */
+  /** Crée les clés, les cartes de vote, la fiche signée (contrat 6) et la carte organisateur. */
   async creer() {
     const b = this.brouillon;
-    const fiche = {
-      idElection: b.id,
+    const election = await Securite.creerElection();
+    const cachet = await Securite.exporterPublique(election.signature.publique);
+    const cartes = await Cartes.creerCartes(b.nombreElecteurs + b.reserve);
+
+    const candidats = b.candidatsRemplis;
+    const type = b.type === "plusieurs" ? "multiple" : b.type;
+    const regle = {
+      unique: {},
+      multiple: { max: Math.min(FabriqueElection.CHOIX_MAXIMUM, candidats.length) },
+      pondere: { points: FabriqueElection.POINTS },
+    }[type];
+    const fiche = await Securite.signerFiche({
+      v: 1,
+      id: b.id,
       titre: b.titre.trim(),
       question: b.question.trim(),
-      type: b.type,
-      choix: b.candidatsRemplis.map((c) => ({ nom: c.nom.trim(), liste: c.liste.trim() })),
+      type,
+      regle,
+      choix: candidats.map((c) => c.nom.trim()),
+      listes: candidats.map((c) => c.liste.trim()),
       voteBlanc: b.voteBlanc,
       fin: b.fin,
+      rang: 1,
+      scellement: await Securite.exporterPublique(election.scellement.publique),
+      cachet,
+      tampons: Cartes.tamponsPublics(cartes, 1),
       electeurs: b.nombreElecteurs,
       reserve: b.reserve,
-    };
+    }, election.signature.privee);
 
-    const { cartes, provisoire } = await this.fabriquerCartes(fiche.electeurs + fiche.reserve);
-    cartes.forEach((c, i) => (c.reserve = i >= fiche.electeurs));
-    const normales = Hasard.melanger(cartes.filter((c) => !c.reserve));
-    const reserve = cartes.filter((c) => c.reserve);
+    // L'ordre d'impression est mélangé ; la réserve reste à la fin.
+    const empreinteCachet = await Securite.empreinteCle(cachet);
+    const imprimables = cartes.map((carte, i) => ({
+      code: carte.code.slice(0, 4) + "-" + carte.code.slice(4),
+      lien: Cartes.construireLien(Navigateur.racineSite(), b.id, empreinteCachet, carte),
+      reserve: i >= b.nombreElecteurs,
+    }));
+    const normales = Hasard.melanger(imprimables.filter((c) => !c.reserve));
 
-    await Stockage.ecrire("fiches", fiche);
+    await Registre.ecrireFiche(fiche);
+    await CleOrganisateur.ranger(b.id, { signature: election.signature.privee, scellement: election.scellement.privee });
     await Stockage.ecrire("cles", {
-      idElection: b.id,
-      cartesImprimables: [...normales, ...reserve],
+      ...(await Stockage.lire("cles", b.id)),
+      cartesImprimables: [...normales, ...imprimables.filter((c) => c.reserve)],
       carteOrganisateur: this.fabriquerCarteOrganisateur(),
-      provisoire,
     });
     await Stockage.ecrire("elections", { id: b.id, titre: fiche.titre, role: "organisateur", etat: "attente", creeLe: Date.now(), vueLe: Date.now() });
     return b.id;
   }
 
-  async fabriquerCartes(total) {
-    // Le vrai module d'Arold prendra le relais ici (clés ECDSA, cachet de l'organisateur).
-    if (typeof Cartes !== "undefined" && Cartes.fabriquer) return Cartes.fabriquer(this.brouillon.id, total);
-
-    const racine = Navigateur.racineSite();
-    const cachet = Hasard.base64url(12);
-    const cartes = [];
-    for (let i = 0; i < total; i++) {
-      const tampons = [Hasard.base64url(32), Hasard.base64url(32), Hasard.base64url(32)];
-      const code = Hasard.codeCarte();
-      const lien = `${racine}#v=1&e=${this.brouillon.id}&o=${cachet}&c=${tampons.join(".")}&s=${code.replace("-", "")}`;
-      cartes.push({ code, lien });
-    }
-    return { cartes, provisoire: true };
-  }
-
   fabriquerCarteOrganisateur() {
-    const secret = Hasard.base64url(32);
-    const empreinte = typeof Empreinte !== "undefined"
-      ? Empreinte.versCode(Empreinte.calculer(secret)).slice(0, 14)
-      : Hasard.codeCarte();
-    return { lien: `${Navigateur.racineSite()}#v=1&org=${this.brouillon.id}&k=${secret}`, empreinte, creeeLe: Date.now() };
+    const secret = CleOrganisateur.creerSecret();
+    return {
+      lien: Navigateur.racineSite() + CleOrganisateur.lienCarte(this.brouillon.id, secret),
+      empreinte: Empreinte.versCode(Empreinte.calculer(secret)).slice(0, 14),
+      creeeLe: Date.now(),
+    };
   }
 }
 
@@ -335,9 +342,9 @@ class DossierElection {
     const id = await Navigateur.idElection();
     if (!id) return null;
     const [election, fiche, cles] = await Promise.all([
-      Stockage.lire("elections", id), Stockage.lire("fiches", id), Stockage.lire("cles", id),
+      Stockage.lire("elections", id), Registre.lireFiche(id), Stockage.lire("cles", id),
     ]);
-    return fiche ? new DossierElection(id, election, fiche, cles) : null;
+    return fiche && fiche.v === 1 ? new DossierElection(id, election, fiche, cles) : null;
   }
 
   get cartes() {

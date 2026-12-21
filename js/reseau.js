@@ -643,18 +643,15 @@
   async function envoyerBulletin(bulletin) {
     if (role === "spectateur") throw new Error("Un spectateur ne peut pas envoyer de bulletin.");
     const empreinte = Empreinte.calculer(bulletin);
+    // Rangé « en attente » avant tout : il n'en sort qu'à l'ACCUSE (recevoirAccuse), même si la page se ferme.
+    await Registre.mettreEnAttente(election, bulletin); // partira au retour du réseau (BF38)
     // Notre propre registre le contient aussi, avec les mêmes règles que pour un bulletin reçu (départage compris).
     if (await Registre.lireFiche(election)) await accepterBulletin(bulletin, null, { avecAccuse: false });
     else await Registre.ajouterBulletin(election, bulletin);
 
-    if (nombreTemoins() === 0) {
-      await Registre.mettreEnAttente(election, bulletin); // partira au retour du réseau (BF38)
-      return { atteint: false };
-    }
+    if (nombreTemoins() === 0) return { atteint: false };
 
-    const atteint = await emettreEtAttendre(bulletin, empreinte);
-    if (!atteint) await Registre.mettreEnAttente(election, bulletin);
-    return { atteint };
+    return { atteint: await emettreEtAttendre(bulletin, empreinte) };
   }
 
   /** Diffuse un bulletin puis attend un ACCUSE (true) ou la fin du délai (false). */
