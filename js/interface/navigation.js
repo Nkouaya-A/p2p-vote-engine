@@ -109,13 +109,16 @@ const Navigation = (() => {
     return parametres.has("v") && parametres.has("e");
   }
 
-  async function pageExiste(page) {
-    try {
-      const reponse = await fetch(url(page), { method: "HEAD", cache: "no-store" });
-      return reponse.ok;
-    } catch {
-      return false;
-    }
+  // XMLHttpRequest (chapitre 4 du cours) : une requête HEAD sur la page, sans passer par le cache.
+  function pageExiste(page) {
+    return new Promise((resolu) => {
+      const requete = new XMLHttpRequest();
+      requete.addEventListener("load", () => resolu(requete.status >= 200 && requete.status < 300));
+      requete.addEventListener("error", () => resolu(false));
+      requete.addEventListener("abort", () => resolu(false));
+      requete.open("HEAD", url(page) + "?v=" + Date.now());
+      requete.send();
+    });
   }
 
   /**
