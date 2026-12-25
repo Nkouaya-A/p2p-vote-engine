@@ -291,3 +291,20 @@
 /* ---------- Pastille et bouton du tableau de bord ---------- */
 .ev-tableau .ev-pastille.est-succes::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .ev-anneau.est-decoratif { --progression: 0.25; }
+/* ---------- Alignement sur les maquettes : assistant ---------- */
+.ev-note { display: flex; gap: 0.6rem; align-items: flex-start; margin: 1rem 0 0; padding: 0.8rem 1rem; border-radius: 0.9rem; background: var(--ev-ocean-clair); color: var(--ev-ocean); font-size: 0.8rem; }
+.ev-note svg { flex: none; margin-top: 1px; }
+.ev-note span { color: var(--ev-texte); }
+.ev-progression-apercu { display: flex; gap: 6px; margin: 0.4rem 0 0.7rem; }
+.ev-progression-apercu span { flex: 1; height: 3px; border-radius: 2px; background: var(--ev-progression-vide, #e6dfd2); }
+.ev-progression-apercu span.est-actif { background: var(--ev-ocean); }
+.ev-carte-candidat.est-attente { opacity: 0.55; }
+.ev-barre-superieure .ev-bouton-aide { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-left: 0.5rem; border: 0; border-radius: 50%; background: none; color: var(--ev-texte-doux); }
+@media (min-width: 576px) {
+  .ev-etapes { gap: 8px; flex-wrap: nowrap; }
+  .ev-etape { gap: 8px; font-size: 14px; white-space: nowrap; }
+  .ev-etape-trait { width: 22px; flex: none; }
+}
+@media (min-width: 576px) and (max-width: 991.98px) { .ev-etapes { flex-wrap: wrap; } }
+.ev-barre-superieure .ev-contexte { white-space: nowrap; }
+@media (max-width: 399.98px) { .ev-barre-superieure .ev-contexte { display: none; } }
