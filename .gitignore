@@ -13,3 +13,6 @@ node_modules/
 
 # Outil de développement (Vite)
 .vite/
+
+# Pas de package.json : le fichier de verrouillage npm est inutile
+package-lock.json
