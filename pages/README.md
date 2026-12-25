@@ -18,6 +18,7 @@ Les écrans en HTML et Bootstrap, reproduits **à l'identique** des maquettes Fi
 | `organisateur-tableau-de-bord.html` | Organisateur · 7 Tableau de bord | Hélène | 18/12 |
 | `organisateur-gerer-cartes.html` | Organisateur · 7b Gérer les cartes | Hélène | 26/12 |
 | `organisateur-appairage.html` | Organisateur · 8 Piloter depuis un autre appareil | Hélène | 27/12 |
+| `organisateur-reprendre.html` | Organisateur · Reprendre la main (carte organisateur + fichier de clé) | Hélène | 27/12 |
 | `en-direct.html` | Électeur · 4 à 7 En direct | Bryan | 11/12 |
 | `resultats.html` | Organisateur · 10 et 11 Dépouillement, Résultats | Bryan | 27/12 |
 | `projection.html` | Projection (clair et sombre) | Bryan | 20/12 |

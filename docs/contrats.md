@@ -6,6 +6,19 @@ Ce document fixe les formats que les modules s'échangent. Les six membres trava
 
 | N° | Contrat | Écrit par | Statut |
 |---|---|---|---|
+| 1 | Lien de la carte | Arnold | En service |
+| 2 | Identifiants PeerJS | Titi | En service |
+| 3 | Enveloppe des messages réseau | Titi | En service |
+| 4 | Types de messages réseau | Titi | En service |
+| 5 | Tables IndexedDB | Adriana | En service (champs ajoutés le 25/12, voir la section 5) |
+| 6 | Fiche de l'élection | Arnold | En service |
+| 7 | Bulletin scellé | Arnold | En service |
+| 8 | Fonctions publiques des modules backend | Titi, Arnold, Adriana | En service |
+| 9 | Variables CSS et composants | Bryan, Erna | En service |
+
+Statuts mis à jour le 25/12 : tous les contrats sont utilisés par le code de `main`.
+
+---|---|---|---|
 | 1 | Lien de la carte | Arnold | Proposé |
 | 2 | Identifiants PeerJS | Titi | Proposé |
 | 3 | Enveloppe des messages réseau | Titi | Proposé |
@@ -106,13 +119,13 @@ Base `evote`, version 1.
 
 | Table | Clé | Contenu | Index |
 |---|---|---|---|
-| `elections` | `id` | `{ id, titre, role, etat, creeLe }` ; `etat` : attente, ouvert, clos, depouille | `role` |
+| `elections` | `id` | `{ id, titre, role, etat, creeLe, vueLe }` ; `etat` : attente, ouvert, clos, depouille ; `role` : organisateur, electeur, spectateur. Champs ajoutés en cours de route : `ouvertLe`, `closLe` (tableau de bord) ; `ordreCloture`, `rattachements` (réseau) ; `votesOuverts`, `resultat`, `depouilleLe` (dépouillement, `Depouillement.ouvrir`) | `role` |
 | `fiches` | `idElection` | `{ idElection, fiche, recueLe }` : la fiche vérifiée (contrat 6) dans une enveloppe, sans champ ajouté (sa signature reste valide) | — |
 | `bulletins` | `empreinte` | `{ empreinte, idElection, bulletin, recuLe }` | `idElection` |
 | `envois` | `empreinte` | `{ empreinte, idElection, bulletin, creeLe }` : bulletins préparés hors connexion, en attente d'envoi | `idElection` |
 | `cartes` | `idElection` | Carte lue par cet appareil : tampons (CryptoKey **non exportables**), code de secours | — |
 | `recus` | `idElection` | `{ idElection, empreinte, code, creeLe }` : reçu de l'électeur | — |
-| `cles` | `idElection` | `{ idElection, signature, scellement, carteOrganisateur, cartesImprimables }` : `signature` non exportable ; `scellement` exportable jusqu'à la clôture (ordre de clôture) | — |
+| `cles` | `idElection` | `{ idElection, signature, scellement, carteOrganisateur, cartesImprimables, fichierCle }` : `signature` non exportable ; `scellement` exportable jusqu'à la clôture (ordre de clôture) ; `fichierCle` = `{ nom, texte }`, le fichier `evote-<id>.cle` chiffré, fait à la création (la clé de signature n'est plus exportable ensuite) | — |
 | `annulations` | `carte` | Cartes annulées, avec la signature de l'organisateur | — |
 
 - Le LocalStorage ne garde que les préférences : `evote:theme`, `evote:langue`.
@@ -257,6 +270,7 @@ Stockage.lireTout(table)                           → Promise<objet[]>
 Stockage.lireParIndex(table, index, valeur)        → Promise<objet[]>
 Stockage.compter(table, index?, valeur?)           → Promise<number>
 Stockage.supprimer(table, cle)                     → Promise<void>
+Stockage.remplacer(table, anciennesCles, objet)    → Promise<void>   (une seule transaction ; départage)
 Stockage.effacerClesSensibles(idElection)          → Promise<void> (vide « cartes » et « cles »)
 Stockage.oublierElection(idElection)               → Promise<void>
 ```
@@ -298,7 +312,7 @@ Reprise.garder(pageActuelle)                       → Promise<page | null> (red
 ```
 Registre.ecrireFiche(fiche) · Registre.lireFiche(idElection)
 Registre.ajouterBulletin(idElection, bulletin)      → Promise<{ ajoute, empreinte }>
-Registre.departager(idElection, bulletin)           → Promise<{ garde, empreinte }> (BF23)
+Registre.departager(idElection, bulletin)           → Promise<{ garde, empreinte }> (BF23) ; les appels passent un par un
 Registre.lireBulletins(idElection)                  → Promise<Bulletin[]>
 Registre.listerEmpreintes(idElection)               → Promise<string[]> (INVENTAIRE)
 Registre.bulletinsManquants(idElection, empreintes) → Promise<Bulletin[]> (RATTRAPAGE)
@@ -322,9 +336,10 @@ VerificationRecu.codeDansRegistre(code, empreintes)       → boolean
 CleOrganisateur.creerSecret()                             → string (32 caractères)
 CleOrganisateur.lienCarte(idElection, secret)             → "#v=1&org=<id>&k=<secret>"
 CleOrganisateur.lireLien(adresse = location.hash)         → { id, secret } | null
-CleOrganisateur.exporter(idElection, cles, secret, cachet) → Promise<{ nom, texte }>
+CleOrganisateur.exporter(idElection, cles, secret, cachet, fiche?) → Promise<{ nom, texte }>
 CleOrganisateur.telecharger(fichier)                      → void
-CleOrganisateur.importer(texte, lien, fiche)              → Promise<{ signature, scellement }>
+CleOrganisateur.importer(texte, lien, fiche?)             → Promise<{ signature, scellement, cachet, fiche }>
+CleOrganisateur.scellementCorrespond(clePrivee, fiche)    → Promise<boolean>
 CleOrganisateur.ranger(idElection, cles)                  → Promise<void>
 CleOrganisateur.estOrganisateur(fiche)                    → Promise<boolean>
 CleOrganisateur.effacerApresProcesVerbal(idElection)      → Promise<boolean>
@@ -333,7 +348,17 @@ CleOrganisateur.effacerApresProcesVerbal(idElection)      → Promise<boolean>
 - `listeDeVotes` = ce que renvoie `Securite.ouvrirBulletins` (null = bulletin nul).
 - Résultat = `{ inscrits, votants, abstentions, participation, blancs, nuls, exprimes, pctBlancs, options: [{ index, nom, voix, pctVotants, pctExprimes }], tete, egalite, gagnant }` ; pourcentages à une décimale.
 - `etat` du reçu : `sans-recu`, `en-attente`, `compte`, `absent` (élection close sans le bulletin).
-- Le secret de la carte organisateur se crée avec `CleOrganisateur.creerSecret()`. Fichier `evote-<id>.cle` = `{ v: 1, type: "evote-cle", election, sel, iv, chiffre }` (AES-GCM, clé tirée du secret par HKDF).
+- Le secret de la carte organisateur se crée avec `CleOrganisateur.creerSecret()`. Fichier `evote-<id>.cle` = `{ v: 1, type: "evote-cle", election, sel, iv, chiffre }` (AES-GCM, clé tirée du secret par HKDF). Contenu chiffré : `{ signature, scellement, cachet, fiche }` ; la fiche y est rangée à la création, pour reprendre la main même sans témoin en ligne.
+- `importer` vérifie, quand la fiche est donnée, le cachet **et** la clé de scellement (même module RSA que `fiche.scellement`).
+
+```
+Depouillement.ouvrir(idElection, ordre)     → Promise<résultat>  ouvre les bulletins avec la clé de l'ordre de clôture, compte, range
+Depouillement.siNecessaire(idElection)      → Promise<boolean>   appelée par les écrans à chaque lecture : dépouille dès que
+                                                                 « ordreCloture » est là, recompte si un bulletin arrive en retard
+LiaisonReseau.rejoindre(idElection, mode)   → Promise<role|null> relie En direct, Résultats et Projection aux témoins
+PriseEnMain.donneesATransmettre(idElection) → Promise<{ fiche, fichierCle, lienCarte }>  (appairage, ancien appareil)
+PriseEnMain.installer(donnees)              → Promise<idElection>  (appairage ou import du fichier, nouvel appareil)
+```
 
 ### Sécurité (Arnold, `js/securite.js`, classe `Securite`, méthodes statiques)
 

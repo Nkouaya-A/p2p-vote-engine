@@ -9,9 +9,13 @@
  *   source.arreter()
  *
  *   new DemoElection(etape)               → chiffres des maquettes ; etape : avant, ouvert, depouillement, resultats, film
- *   new ElectionLocale(id, { rejouer })   → relit IndexedDB toutes les 2 secondes
+ *   new ElectionLocale(id, { rejouer, reseau }) → relit IndexedDB toutes les 2 secondes ;
+ *                                           reseau : "auto" (défaut), "spectateur" ou false (voir LiaisonReseau)
  *   new Depouillement(fiche, votes, inscrits).jouer(surEtape, { duree }) → ouvre les bulletins un par un
- *   Depouillement.ouvrir(idElection, ordre) → à la clôture : ouvre, compte et range le résultat (pour le réseau)
+ *   Depouillement.ouvrir(idElection, ordre) → ouvre, compte et range le résultat
+ *   Depouillement.siNecessaire(idElection)  → dépouille dès que l'ordre de clôture est là (BF29),
+ *                                             et recompte si le rattrapage apporte un bulletin en retard
+ *   LiaisonReseau.rejoindre(idElection, mode) → relie la page aux témoins, pour recevoir la clôture et les bulletins
  *   ProcesVerbal.construire(situation)    → le procès-verbal en objet (export JSON)
  *   ProcesVerbal.telecharger(situation)   → télécharge proces-verbal-<id>.json
  *
@@ -94,7 +98,7 @@ class Depouillement {
     this.#arrete = true;
   }
 
-  /** À la clôture (réseau, Titi) : ouvre les bulletins du registre, compte, et range le résultat. */
+  /** Ouvre les bulletins du registre avec la clé de l'ordre de clôture, compte, et range le résultat. */
   static async ouvrir(idElection, ordre) {
     const election = await Stockage.lire("elections", idElection);
     const ligne = await Stockage.lire("fiches", idElection);
@@ -104,11 +108,74 @@ class Depouillement {
     const inscrits = fiche.electeurs ?? fiche.tampons?.length ?? votes.length;
     const resultat = Comptage.depouiller(Situation.normaliserFiche(fiche), votes, inscrits);
     await Stockage.ecrire("elections", {
-      ...election, etat: "depouille", votesOuverts: votes, resultat,
-      closLe: election.closLe ?? Date.now(), depouilleLe: Date.now(),
+      ...(await Stockage.lire("elections", idElection)), // relu : le réseau a pu écrire entre-temps
+      etat: "depouille", votesOuverts: votes, resultat,
+      closLe: election.closLe ?? Date.now(),
+      depouilleLe: election.depouilleLe ?? Date.now(), // un recomptage ne rejoue pas l'animation
     });
     return resultat;
   }
+
+  static #enCours = new Set(); // une seule ouverture à la fois par élection (la page relit toutes les 2 s)
+
+  /**
+   * Appelée par ElectionLocale à chaque lecture. Dépouille si l'élection est close et que l'ordre
+   * de clôture (avec la clé d'ouverture) est arrivé ; recompte si le registre a grandi depuis,
+   * car la comparaison des registres complète encore les retardataires après la clôture (BF26).
+   * Renvoie true si un dépouillement a eu lieu.
+   */
+  static async siNecessaire(idElection) {
+    if (typeof Securite === "undefined" || Depouillement.#enCours.has(idElection)) return false;
+    const election = await Stockage.lire("elections", idElection);
+    if (!election || !election.ordreCloture) return false;
+    if (election.etat === "depouille") {
+      const nombre = await Stockage.compter("bulletins", "idElection", idElection);
+      if (nombre === (election.votesOuverts || []).length) return false;
+    } else if (election.etat !== "clos") {
+      return false;
+    }
+    Depouillement.#enCours.add(idElection);
+    try {
+      await Depouillement.ouvrir(idElection, election.ordreCloture);
+      return true;
+    } catch (erreur) {
+      console.error("Dépouillement impossible :", erreur);
+      return false;
+    } finally {
+      Depouillement.#enCours.delete(idElection);
+    }
+  }
+}
+
+/**
+ * Relie un écran au réseau des témoins (module Reseau de Titi), pour qu'il reçoive l'ordre de clôture
+ * et les derniers bulletins même si l'électeur reste sur cette page. Sans reseau.js : ne fait rien.
+ *   mode "auto"       : électeur → « electeur », organisateur → « organisateur » (hôte),
+ *                       sinon « spectateur » ; en cas d'échec on réessaie en spectateur
+ *   mode "spectateur" : toujours spectateur (projection : le tableau de bord reste l'hôte)
+ */
+class LiaisonReseau {
+  static async rejoindre(idElection, mode = "auto") {
+    if (typeof Reseau === "undefined" || typeof Peer === "undefined" || !idElection || !mode) return null;
+    const election = await Stockage.lire("elections", idElection);
+    const role = election && (election.role === "electeur" || election.role === "organisateur") ? election.role : "spectateur";
+    const essais = mode === "spectateur" || role === "spectateur" ? ["spectateur"] : [role, "spectateur"];
+    const carte = await Stockage.lire("cartes", idElection);
+    for (const essai of essais) {
+      try {
+        if (carte && carte.lien) Reseau.definirLien(carte.lien);
+        await Reseau.rejoindre(idElection, essai);
+        return essai;
+      } catch (erreur) {
+        console.warn(`Réseau : impossible de rejoindre en ${essai}`, erreur);
+      }
+    }
+    // Personne en ligne pour l'instant (hôte absent) : on réessaie un peu plus tard, tant que la page est ouverte.
+    await new Promise((suite) => setTimeout(suite, LiaisonReseau.NOUVEL_ESSAI));
+    return LiaisonReseau.rejoindre(idElection, mode);
+  }
+
+  static NOUVEL_ESSAI = 10000; // ms
 }
 
 class DemoElection {
@@ -206,15 +273,21 @@ class ElectionLocale {
   #minuteur = null;
   #depouillement = null; // rejeu en cours
   #rejoue = false;
+  #reseau;
 
-  /** rejouer : false pour le procès-verbal, qui n'a pas besoin de l'animation. */
-  constructor(idElection, { rejouer = true } = {}) {
+  /**
+   * rejouer : false pour le procès-verbal, qui n'a pas besoin de l'animation.
+   * reseau : "auto", "spectateur" ou false (voir LiaisonReseau).
+   */
+  constructor(idElection, { rejouer = true, reseau = "auto" } = {}) {
     this.#id = idElection;
     this.#rejoue = !rejouer;
+    this.#reseau = reseau;
   }
 
   demarrer(fonction) {
     this.#fonction = fonction;
+    LiaisonReseau.rejoindre(this.#id, this.#reseau);
     this.#lire();
     this.#minuteur = setInterval(() => this.#lire(), 2000);
   }
@@ -226,6 +299,7 @@ class ElectionLocale {
 
   async #lire() {
     if (this.#depouillement) return; // le rejeu du dépouillement envoie lui-même les situations
+    await Depouillement.siNecessaire(this.#id);
     const situation = await this.#situation();
     if (!situation) return this.#fonction(null);
 

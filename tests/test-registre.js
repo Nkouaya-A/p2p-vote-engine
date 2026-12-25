@@ -64,6 +64,12 @@ new BancDeTest().lancer(async (banc) => {
   const ordre2 = (await Registre.listerEmpreintes(id)).includes(plusPetite);
   banc.verifier("Départage identique dans les deux ordres", ordre1 && ordre2 && (await Registre.compterBulletins(id)) === 3);
 
+  // Relecture, point 3 : deux départages lancés en même temps ne gardent qu'un bulletin.
+  for (const e of [Empreinte.calculer(x), Empreinte.calculer(y)]) await Stockage.supprimer("bulletins", e);
+  await Promise.all([Registre.departager(id, x), Registre.departager(id, y)]);
+  const gardes = (await Registre.lireBulletins(id)).filter((b) => b.tampon === x.tampon).map((b) => Empreinte.calculer(b));
+  banc.verifier("Départages simultanés : un seul bulletin gardé", gardes.length === 1 && gardes[0] === plusPetite, `${gardes.length} gardé(s)`);
+
   // 6. Envois différés (hors connexion)
   const attente = await Registre.mettreEnAttente(id, b1);
   banc.verifier("Bulletin mis en attente", (await Registre.lireEnvois(id)).length === 1);

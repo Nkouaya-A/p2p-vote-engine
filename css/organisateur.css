@@ -322,3 +322,13 @@
 .ev-code-rattachement { white-space: nowrap; }
 .ev-gestion-cartes #bloc-partage > .d-flex { flex-wrap: wrap; }
 @media (max-width: 575.98px) { .ev-code-rattachement { font-size: 1.35rem; } }
+
+/* ---------- Piloter depuis un autre appareil (BF09) et reprendre la main (BF08) ---------- */
+.ev-etape-appairage { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 620px; }
+.ev-qr-appairage { width: 220px; height: 220px; padding: 12px; border-radius: 1rem; background: #fff; }
+.ev-code-appairage { font-family: var(--ev-police-titre); font-size: 2.4rem; font-weight: 700; letter-spacing: 0.25em; color: var(--ev-ocean); }
+.ev-symbole-appairage { font-size: 4.5rem; line-height: 1; margin: 0; }
+.ev-formulaire-appairage { width: 100%; max-width: 360px; text-align: start; }
+.ev-saisie-code { font-family: var(--ev-police-titre); font-size: 1.6rem; letter-spacing: 0.3em; text-align: center; text-transform: uppercase; }
+.ev-reprise-fichier { width: 100%; max-width: 460px; text-align: start; }
+@media (max-width: 575.98px) { .ev-code-appairage { font-size: 1.9rem; } .ev-qr-appairage { width: 180px; height: 180px; } }

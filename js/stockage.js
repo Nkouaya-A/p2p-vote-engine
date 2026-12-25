@@ -10,6 +10,7 @@
  *   Stockage.lireParIndex(table, index, valeur)        → les fiches qui ont cette valeur
  *   Stockage.compter(table, index?, valeur?)           → nombre de fiches
  *   Stockage.supprimer(table, cle)                     → supprime une fiche
+ *   Stockage.remplacer(table, anciennesCles, objet)    → supprime ces fiches et écrit objet, en UNE transaction
  *   Stockage.effacerClesSensibles(idElection)          → vide « cartes » et « cles » pour une élection
  *   Stockage.oublierElection(idElection)               → efface toutes les données d'une élection
  *
@@ -134,6 +135,14 @@ class Stockage {
   // ---------- Supprimer ----------
   static supprimer(table, cle) {
     return Stockage.#executer(table, "readwrite", (t) => t.delete(cle));
+  }
+
+  // Départage (BF23) : l'ancien bulletin disparaît et le nouveau arrive ensemble, ou rien ne change.
+  static remplacer(table, anciennesCles, objet) {
+    return Stockage.#executer(table, "readwrite", (t) => {
+      for (const cle of anciennesCles) t.delete(cle);
+      t.put(objet);
+    });
   }
 
   // Plusieurs tables dans UNE transaction : tout est effacé, ou rien.

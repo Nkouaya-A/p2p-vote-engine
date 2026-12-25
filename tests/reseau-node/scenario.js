@@ -125,6 +125,13 @@ const compter = (app, id) => app.Registre.compterBulletins(id);
   const empreintes = await Promise.all([org, A, B, C, D].map((a) => a.Registre.empreinte(id)));
   verifier("S8 : tous les registres ont la même empreinte", new Set(empreintes.map((e) => e.empreinte)).size === 1, empreintes.map((e) => e.nombre).join(","));
 
+  // ---------- S8 bis : dépouillement sur chaque appareil, à partir de l'ordre de clôture (BF29) ----------
+  for (const a of [A, D, spec]) await a.Depouillement.siNecessaire(id);
+  const resultats = await Promise.all([A, D, spec].map((a) => a.Stockage.lire("elections", id)));
+  verifier("S8 bis : électeur, retardataire et spectateur dépouillent seuls après la clôture",
+    resultats.every((l) => l.etat === "depouille" && l.resultat && l.resultat.votants === 4));
+  verifier("S8 bis : le même résultat partout", new Set(resultats.map((l) => JSON.stringify(l.resultat))).size === 1);
+
   // ---------- S9 : un appareil incohérent est écarté ----------
   const E = await electeur("E");
   await jusqua("E", async () => (await clos(E)) && (await compter(E, id)) === 4, 12000);

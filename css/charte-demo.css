@@ -1,0 +1,13 @@
+/* E-vote · Page de démonstration de la charte (pages/charte.html) : styles propres à cette page */
+.demo-nuancier { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.demo-teinte { border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon-s); overflow: hidden; background: var(--ev-surface); }
+.demo-teinte > div { height: 64px; }
+.demo-teinte > p { margin: 0; padding: 8px 10px; font-size: 12px; }
+.demo-telephone { max-width: 390px; border: 1px solid var(--ev-bordure); border-radius: 32px; overflow: hidden; background: var(--ev-fond); }
+.demo-telephone .ev-ecran { min-height: 760px; }
+section + section { margin-top: 56px; }
+.demo-teinte-couleur { height: 64px; background: var(--teinte); }
+.demo-bouton-theme { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+.demo-introduction { max-width: 720px; }
+.demo-avatar-mandarine { background: var(--ev-mandarine); }
+.demo-avatar-emeraude { background: var(--ev-emeraude); }

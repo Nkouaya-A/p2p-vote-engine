@@ -251,11 +251,9 @@ class Textes {
   static #brancherTheme() {
     const bouton = document.getElementById("theme");
     if (!bouton) return;
-    const soleil = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-    const lune = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
     const afficher = () => {
       const sombre = Navigation.theme() === "dark";
-      bouton.innerHTML = sombre ? soleil : lune;
+      bouton.replaceChildren(IconeSVG.creer(sombre ? IconeSVG.SOLEIL : IconeSVG.LUNE));
       bouton.setAttribute("aria-label", Textes.t(sombre ? "Mode clair" : "Mode sombre"));
     };
     afficher();
@@ -263,6 +261,31 @@ class Textes {
       Navigation.changerTheme(Navigation.theme() === "dark" ? "light" : "dark");
       afficher();
     });
+  }
+}
+
+/**
+ * Petites icônes dessinées en éléments SVG (createElementNS), sans écrire de HTML dans le JavaScript.
+ * Une icône = { taille, epaisseur, formes: [[balise, { attribut: valeur }], …] }.
+ */
+class IconeSVG {
+  static #NS = "http://www.w3.org/2000/svg";
+  static SOLEIL = { taille: 18, epaisseur: 2, formes: [["circle", { cx: 12, cy: 12, r: 4 }], ["path", { d: "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" }]] };
+  static LUNE = { taille: 18, epaisseur: 2, formes: [["path", { d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" }]] };
+  static HORLOGE = { taille: 30, epaisseur: 2, formes: [["circle", { cx: 12, cy: 12, r: 8 }], ["path", { d: "M12 8v4l2.5 2" }]] };
+  static DRAPEAU = { taille: 30, epaisseur: 2, formes: [["path", { d: "M6 21V4h11l-2 4 2 4H6" }]] };
+
+  static creer({ taille, epaisseur, formes }) {
+    const svg = document.createElementNS(IconeSVG.#NS, "svg");
+    const attributs = { viewBox: "0 0 24 24", width: taille, height: taille, fill: "none", stroke: "currentColor",
+      "stroke-width": epaisseur, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
+    Object.entries(attributs).forEach(([nom, valeur]) => svg.setAttribute(nom, valeur));
+    for (const [balise, valeurs] of formes) {
+      const forme = document.createElementNS(IconeSVG.#NS, balise);
+      Object.entries(valeurs).forEach(([nom, valeur]) => forme.setAttribute(nom, valeur));
+      svg.append(forme);
+    }
+    return svg;
   }
 }
 

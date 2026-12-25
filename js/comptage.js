@@ -39,6 +39,13 @@ class Comptage {
     if (!["unique", "multiple", "pondere"].includes(fiche.type)) {
       throw new Error(`Comptage : type de scrutin inconnu « ${fiche.type} »`);
     }
+    // Sans sa règle, chaque bulletin serait compté nul sans rien dire (relecture, point 4).
+    if (fiche.type === "multiple" && !(Number.isInteger(fiche.regle?.max) && fiche.regle.max > 0)) {
+      throw new Error("Comptage : regle.max manquante pour un vote à plusieurs choix");
+    }
+    if (fiche.type === "pondere" && !(Number.isInteger(fiche.regle?.points) && fiche.regle.points > 0)) {
+      throw new Error("Comptage : regle.points manquante pour un vote pondéré");
+    }
     if (!Number.isInteger(inscrits) || inscrits < 0) throw new Error("Comptage : nombre d'inscrits invalide");
     this.#fiche = fiche;
     this.#inscrits = inscrits;

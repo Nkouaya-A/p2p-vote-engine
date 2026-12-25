@@ -45,3 +45,18 @@ Bon travail, clair et bien commenté. Ses pages de test passent toutes (118 vér
 
 - Aucun essai sur téléphone.
 - Le QR code d'une carte est dense : lien d'environ 650 caractères, version 20 (97 × 97 modules). Il reste à l'imprimer et à le scanner.
+
+## Suite (25/12, branche `adriana`)
+
+Les points 3 à 6 sont corrigés, avec un test pour chacun :
+
+3. `Registre.departager` : les appels passent un par un (file d'attente), et le remplacement se fait en une seule transaction (`Stockage.remplacer`). Deux départages lancés en même temps ne gardent qu'un bulletin (`registre.html`).
+4. `Comptage` : un vote à plusieurs choix sans `regle.max`, ou pondéré sans `regle.points`, est refusé dès le constructeur (`comptage.html`).
+5. `CleOrganisateur.estOrganisateur` : `return await Securite.verifier(…)`.
+6. `CleOrganisateur.importer` : la clé de scellement est comparée à `fiche.scellement` (même module RSA), en plus du cachet (`cle-organisateur.html`).
+
+Décisions :
+
+- **Appairage (BF09)** : le fichier `.cle` est fait **à la création** (`FabriqueElection.creer`), tant que la clé de signature est encore exportable, et rangé dans `cles.fichierCle`. L'appairage transmet ce fichier chiffré, la fiche et le lien de la carte organisateur, seulement après confirmation du symbole des deux côtés. La fiche est aussi rangée dans le fichier : la reprise par import marche même si aucun témoin n'est en ligne.
+- **`Reprise.garder`** : non appelé par la page `resultats` ; `index.html` utilise `Reprise.reprendre()` (via `Navigation.routeInitiale`) quand on ouvre le site sans venir d'une de ses pages.
+- **Contrat 5** : les champs ajoutés (`ordreCloture`, `rattachements`, `votesOuverts`, `resultat`, `depouilleLe`, `fichierCle`) sont écrits dans `docs/contrats.md`.

@@ -71,6 +71,23 @@ new BancDeTest().lancer(async (banc) => {
     r.options.map((o) => `${o.nom} ${o.voix}`).join(", "));
   banc.verifier("Gagnante : Amina", r.gagnant === "Amina");
 
+  // ---------- 4 bis. Dépouillement automatique dès que l'ordre de clôture est rangé (BF29) ----------
+  await Stockage.ecrire("fiches", { idElection: id, fiche, recueLe: Date.now() });
+  await Stockage.ecrire("elections", { id, titre: fiche.titre, role: "electeur", etat: "clos", creeLe: Date.now(), ordreCloture: ordre });
+  banc.verifier("Dépouillement lancé par la page dès la clôture", await Depouillement.siNecessaire(id));
+  const apres = await Stockage.lire("elections", id);
+  banc.verifier("Résultat rangé : dépouillé, Amina en tête, 11 bulletins ouverts",
+    apres.etat === "depouille" && apres.resultat.gagnant === "Amina" && apres.votesOuverts.length === 11, apres.etat);
+  banc.verifier("Pas de second dépouillement si rien n'a changé", (await Depouillement.siNecessaire(id)) === false);
+  // Un bulletin déposé avant la clôture arrive en retard (comparaison des registres) : on recompte, sans rejouer.
+  const retard = await Securite.scellerBulletin([0, 1, 0], fiche, tamponDe(11));
+  await Stockage.ajouterSiNouveau("bulletins", { empreinte: Empreinte.calculer(retard), idElection: id, bulletin: retard, recuLe: Date.now() });
+  banc.verifier("Recompte après un bulletin en retard", await Depouillement.siNecessaire(id));
+  const recompte = await Stockage.lire("elections", id);
+  banc.verifier("12 votants, Paul 4 voix, heure du dépouillement inchangée",
+    recompte.resultat.votants === 12 && recompte.resultat.options.find((o) => o.nom === "Paul").voix === 4 && recompte.depouilleLe === apres.depouilleLe);
+  await Stockage.supprimer("bulletins", Empreinte.calculer(retard));
+
   // ---------- 5. Contrôle public et effacement ----------
   const empreintes = lignes.map((l) => l.empreinte);
   banc.verifier("Le code du reçu est dans la liste publiée", VerificationRecu.codeDansRegistre(recu.code, empreintes));

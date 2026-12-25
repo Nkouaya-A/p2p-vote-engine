@@ -9,15 +9,19 @@
  *   CleOrganisateur.creerSecret()                          → secret de 32 caractères (base64url)
  *   CleOrganisateur.lienCarte(idElection, secret)          → "#v=1&org=<id>&k=<secret>"
  *   CleOrganisateur.lireLien(adresse = location.hash)      → { id, secret } | null
- *   CleOrganisateur.exporter(id, cles, secret, cachet)     → Promise<{ nom, texte }>  (le fichier)
+ *   CleOrganisateur.exporter(id, cles, secret, cachet, fiche) → Promise<{ nom, texte }>  (le fichier) ;
+ *                                                            fiche facultative : rangée dans le fichier, elle permet
+ *                                                            de reprendre la main même si aucun témoin n'est en ligne
  *   CleOrganisateur.telecharger(fichier)                   → fait télécharger le fichier
- *   CleOrganisateur.importer(texte, lien, fiche)           → Promise<{ signature, scellement }>
+ *   CleOrganisateur.importer(texte, lien, fiche)           → Promise<{ signature, scellement, cachet, fiche }>
+ *                                                            fiche facultative (reprise sur un appareil neuf :
+ *                                                            la fiche arrive ensuite par le réseau, on compare alors le cachet)
  *   CleOrganisateur.ranger(idElection, cles)               → Promise<void> : dans la table « cles »
  *   CleOrganisateur.estOrganisateur(fiche)                 → Promise<boolean>
  *   CleOrganisateur.effacerApresProcesVerbal(idElection)   → Promise<boolean> (BF24)
  *
  * cles = { signature, scellement } : les clés PRIVÉES (CryptoKey) données par Securite.creerElection.
- * Contenu chiffré du fichier : { signature: <PKCS#8>, scellement: <PKCS#8>, cachet }.
+ * Contenu chiffré du fichier : { signature: <PKCS#8>, scellement: <PKCS#8>, cachet, fiche? }.
  * Fichier : { v: 1, type: "evote-cle", election, sel, iv, chiffre } (base64url).
  */
 class CleOrganisateur {
@@ -54,11 +58,12 @@ class CleOrganisateur {
     );
   }
 
-  static async exporter(idElection, cles, secret, cachet) {
+  static async exporter(idElection, cles, secret, cachet, fiche = null) {
     const contenu = {
       signature: await Securite.exporterPrivee(cles.signature),
       scellement: await Securite.exporterPrivee(cles.scellement),
       cachet,
+      ...(fiche ? { fiche } : {}),
     };
     const sel = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -118,10 +123,27 @@ class CleOrganisateur {
     if (fiche && contenu.cachet !== fiche.cachet) throw new Error("Ces clés ne sont pas celles de l'organisateur de cette élection.");
 
     // Signature : plus jamais exportable. Scellement : exportable jusqu'à la clôture (contrat 8, ordre de clôture).
-    return {
+    const cles = {
       signature: await Securite.importerPrivee(contenu.signature, "signature", false),
       scellement: await Securite.importerPrivee(contenu.scellement, "scellement", true),
+      cachet: contenu.cachet,
+      fiche: contenu.fiche ?? null, // la fiche rangée à la création (vérifiée ensuite par PriseEnMain)
     };
+    if (fiche && !(await CleOrganisateur.scellementCorrespond(cles.scellement, fiche))) {
+      throw new Error("Ces clés ne sont pas celles de l'organisateur de cette élection.");
+    }
+    return cles;
+  }
+
+  // La clé privée de scellement doit ouvrir ce que la clé publique de la fiche scelle : même module RSA (n).
+  static async scellementCorrespond(clePrivee, fiche) {
+    try {
+      const privee = await crypto.subtle.exportKey("jwk", clePrivee);
+      const publique = await crypto.subtle.exportKey("jwk", await Securite.importerScellement(fiche.scellement));
+      return privee.n === publique.n && privee.e === publique.e;
+    } catch {
+      return false;
+    }
   }
 
   // Garde ce qui est déjà dans « cles » (carte organisateur, cartes imprimables) et ajoute les clés.
@@ -140,7 +162,8 @@ class CleOrganisateur {
       if (!ligne?.signature) return false;
       const defi = Securite.aleatoire("abcdefghijklmnopqrstuvwxyz0123456789", 32);
       const signature = await Securite.signer(ligne.signature, defi);
-      return Securite.verifier(await Securite.importerVerification(fiche.cachet), defi, signature);
+      // « return await » : une erreur de verifier() est ainsi rattrapée par le catch (relecture, point 5).
+      return await Securite.verifier(await Securite.importerVerification(fiche.cachet), defi, signature);
     } catch {
       return false;
     }

@@ -3,7 +3,8 @@ new BancDeTest().lancer(async (banc) => {
   const election = await Securite.creerElection();
   const id = election.id;
   const cachet = await Securite.exporterPublique(election.signature.publique);
-  const fiche = { id, cachet };
+  const scellement = await Securite.exporterPublique(election.scellement.publique);
+  const fiche = { id, cachet, scellement };
   const cles = { signature: election.signature.privee, scellement: election.scellement.privee };
   await Stockage.oublierElection(id);
 
@@ -23,6 +24,10 @@ new BancDeTest().lancer(async (banc) => {
   const reprises = await CleOrganisateur.importer(fichier.texte, lien, fiche);
   banc.verifier("Clé de signature non exportable", reprises.signature.extractable === false);
   banc.verifier("Clé de scellement exportable (ordre de clôture)", reprises.scellement.extractable === true);
+  const sansFiche = await CleOrganisateur.importer(fichier.texte, lien);
+  banc.verifier("Sans fiche (appareil neuf) : le cachet est rendu pour comparer plus tard", sansFiche.cachet === cachet);
+  const avecFiche = await CleOrganisateur.exporter(id, cles, secret, cachet, fiche);
+  banc.verifier("La fiche rangée dans le fichier ressort à l'import", (await CleOrganisateur.importer(avecFiche.texte, lien)).fiche?.id === id);
 
   // 4. Mauvaise carte, mauvais fichier
   const echec = async (fonction) => { try { await fonction(); return ""; } catch (e) { return e.message; } };
@@ -33,6 +38,9 @@ new BancDeTest().lancer(async (banc) => {
     (await echec(() => CleOrganisateur.importer(fichier.texte, { id: "zzzzzzzzzz", secret }, fiche))).includes("pas de la même"));
   banc.verifier("Fichier abîmé refusé",
     (await echec(() => CleOrganisateur.importer("{ pas du json", lien, fiche))).includes("pas un fichier"));
+  const autreScellement = await Securite.exporterPublique((await Securite.creerElection()).scellement.publique);
+  banc.verifier("Clé de scellement différente de celle de la fiche refusée",
+    (await echec(() => CleOrganisateur.importer(fichier.texte, lien, { ...fiche, scellement: autreScellement }))).includes("pas celles"));
 
   // 5. Reconnaissance de l'organisateur
   banc.verifier("Pas encore reconnu (aucune clé rangée)", (await CleOrganisateur.estOrganisateur(fiche)) === false);

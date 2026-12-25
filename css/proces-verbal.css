@@ -4,6 +4,7 @@
 body { background: var(--ev-progression-vide); }
 .pv-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 794px; margin: 16px auto; }
 .pv-boutons { display: flex; gap: 8px; flex-wrap: wrap; }
+.pv-message { flex-basis: 100%; }
 
 .pv-page {
   width: 794px; max-width: 100%; min-height: 1123px; margin: 0 auto 32px; padding: 56px 64px;
