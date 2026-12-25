@@ -155,6 +155,7 @@ class EcranEnDirect {
       piedScelle: $("pied-scelle"), piedDepouillement: $("pied-depouillement"), piedResultat: $("pied-resultat"),
       enTete: $("en-tete"), ouverts: $("ouverts"), barreOuverts: $("barre-ouverts"),
       detail: $("detail"), bandeauTitre: $("bandeau-titre"),
+      jauge: $("jauge"), barreParticipation: $("barre-participation"), pourcentage: $("pourcentage"),
     };
     this.#colonnes = new ColonnesEnDirect($("colonnes"), (index) => this.#detailler(index));
     this.#billes = new PluieDeBilles(this.#el.scene, this.#el.urne, this.#colonnes);
@@ -185,10 +186,7 @@ class EcranEnDirect {
     );
     this.#el.attente.hidden = false;
     this.#minuterie.viser(ouvert ? s.fin : s.ouverture);
-    this.#el.participation.hidden = !ouvert;
-    this.#el.participation.textContent = Traduction.t("direct.participation", {
-      votants: Nombres.entier(s.votants), inscrits: Nombres.entier(s.inscrits),
-    });
+    this.#jauge(s, ouvert);
     this.#scene("est-scelle");
     const options = Situation.options(s, null);
     this.#colonnes.preparer(options);
@@ -204,6 +202,7 @@ class EcranEnDirect {
       Traduction.t("direct.titre-clos")
     );
     this.#el.attente.hidden = true;
+    this.#el.jauge.hidden = true;
     this.#minuterie.arreter();
     this.#scene("est-depouillement");
 
@@ -233,6 +232,7 @@ class EcranEnDirect {
     this.#entete(Traduction.t("direct.surtitre-resultat"), titre);
     this.#el.progression.classList.add("est-termine");
     this.#el.attente.hidden = true;
+    this.#el.jauge.hidden = true;
     this.#minuterie.arreter();
     this.#scene("est-resultat");
 
@@ -244,6 +244,20 @@ class EcranEnDirect {
       ? Traduction.t("direct.compte")
       : Traduction.t("direct.verifie", { n: Nombres.entier(s.temoins) });
     this.#pied("resultat");
+  }
+
+  /** Jauge de participation : seul le nombre de votants est connu, jamais leurs choix. */
+  #jauge(s, ouvert) {
+    this.#el.jauge.hidden = !ouvert;
+    if (!ouvert) return;
+    const part = s.inscrits ? Math.min(1, s.votants / s.inscrits) : 0;
+    this.#el.participation.textContent = Traduction.t("direct.participation", {
+      votants: Nombres.entier(s.votants), inscrits: Nombres.entier(s.inscrits),
+    });
+    this.#el.pourcentage.textContent = Nombres.pourcent(part * 100, 0);
+    this.#el.barreParticipation.style.setProperty("--part", part);
+    this.#el.barreParticipation.classList.toggle("est-pleine", part >= 1);
+    this.#el.barreParticipation.setAttribute("aria-valuenow", String(Math.round(part * 100)));
   }
 
   #detailler(index) {

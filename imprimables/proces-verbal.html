@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../js/interface/navigation.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap">
+  <link rel="stylesheet" href="../css/charte.css">
+  <link rel="stylesheet" href="../css/proces-verbal.css">
+  <title>E-vote · Procès-verbal</title>
+</head>
+<body>
+  <!-- Procès-verbal A4 (BF31). Démo : ?demo=resultats · PDF : ?imprimer=1 ou « Imprimer » puis « Enregistrer au format PDF » -->
+  <div class="pv-outils">
+    <p class="ev-petit ev-doux m-0" data-texte="pv.consigne">Procès-verbal au format A4. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante.</p>
+    <div class="pv-boutons">
+      <button class="ev-bouton ev-bouton-contour" type="button" id="exporter-json" data-texte="resultats.json">Exporter en JSON</button>
+      <button class="ev-bouton ev-bouton-principal" type="button" id="imprimer" data-texte="pv.imprimer">Imprimer ou enregistrer en PDF</button>
+    </div>
+  </div>
+
+  <article class="pv-page">
+    <header class="pv-entete">
+      <span class="ev-marque">E-vote</span>
+      <span class="pv-reference" id="reference"></span>
+    </header>
+
+    <p class="ev-surtitre m-0" data-texte="pv.surtitre">Procès-verbal de l'élection</p>
+    <h1 id="titre"></h1>
+    <p class="pv-question" id="question"></p>
+
+    <dl class="pv-infos">
+      <div><dt data-texte="pv.type">Type de scrutin</dt><dd id="type"></dd></div>
+      <div><dt data-texte="pv.ouverture">Ouverture du vote</dt><dd id="ouverture"></dd></div>
+      <div><dt data-texte="pv.cloture">Clôture du vote</dt><dd id="cloture"></dd></div>
+      <div><dt data-texte="resultats.inscrits">Électeurs inscrits</dt><dd id="inscrits"></dd></div>
+      <div><dt data-texte="resultats.votants-maj">Votants</dt><dd id="votants"></dd></div>
+      <div><dt data-texte="resultats.abstentions">Abstentions</dt><dd id="abstentions"></dd></div>
+      <div><dt data-texte="resultats.blancs">Votes blancs</dt><dd id="blancs"></dd></div>
+      <div><dt data-texte="resultats.nuls">Bulletins nuls</dt><dd id="nuls"></dd></div>
+      <div><dt data-texte="resultats.exprimes">Suffrages exprimés</dt><dd id="exprimes"></dd></div>
+    </dl>
+
+    <h2 data-texte="pv.resultats">Résultats</h2>
+    <table class="pv-tableau">
+      <thead>
+        <tr><th data-texte="pv.option">Option</th><th data-texte="pv.voix">Voix</th><th data-texte="pv.pct-votants">% des votants</th><th data-texte="pv.pct-exprimes">% des exprimés</th></tr>
+      </thead>
+      <tbody id="lignes-resultats"></tbody>
+    </table>
+    <p class="pv-phrase" id="phrase-resultat"></p>
+
+    <h2 data-texte="pv.integrite">Intégrité du scrutin</h2>
+    <p id="integrite"></p>
+
+    <div class="pv-signatures">
+      <div><p data-texte="pv.president">Le président de la commission</p><span></span></div>
+      <div><p data-texte="pv.assesseurs">Les assesseurs</p><span></span></div>
+    </div>
+    <p class="pv-genere ev-petit ev-doux" id="genere"></p>
+
+    <section class="pv-annexe" id="annexe">
+      <h2 data-texte="pv.annexe">Annexe · Bulletins scellés</h2>
+      <table class="pv-tableau pv-tableau-annexe">
+        <thead>
+          <tr><th data-texte="pv.numero">N°</th><th data-texte="pv.empreinte">Empreinte du bulletin</th><th data-texte="pv.recu-a">Reçu à</th></tr>
+        </thead>
+        <tbody id="lignes-annexe"></tbody>
+      </table>
+    </section>
+  </article>
+
+  <template id="gabarit-ligne-resultat">
+    <tr><td data-champ="option"></td><td data-champ="voix"></td><td data-champ="votants"></td><td data-champ="exprimes"></td></tr>
+  </template>
+  <template id="gabarit-ligne-annexe">
+    <tr><td data-champ="numero"></td><td data-champ="empreinte"></td><td data-champ="heure"></td></tr>
+  </template>
+
+  <script src="../js/stockage.js"></script>
+  <script src="../js/empreinte.js"></script>
+  <script src="../js/qrcode.js"></script>
+  <script src="../js/comptage.js"></script>
+  <script src="../js/interface/traduction.js"></script>
+  <script src="../js/resultats.js"></script>
+  <script src="../js/interface/affichage.js"></script>
+  <script src="../js/interface/proces-verbal.js"></script>
+</body>
+</html>

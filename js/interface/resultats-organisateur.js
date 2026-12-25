@@ -15,6 +15,7 @@ class LegendeVoix {
 
   /** Renvoie les éléments créés : le donut y lit la couleur de chaque option. */
   afficher(options) {
+    const plusGrand = Math.max(1, ...options.map((o) => o.pctVotants));
     const lignes = options.map((option) => {
       const ligne = Modele.remplir(Modele.cloner("gabarit-legende"), {
         nom: option.nom,
@@ -23,7 +24,7 @@ class LegendeVoix {
         }),
       });
       ligne.classList.add(option.classe);
-      ligne.querySelector(".ev-avancement").style.setProperty("--part", option.pctVotants / 100);
+      ligne.querySelector(".ev-avancement").style.setProperty("--part", (option.pctVotants / plusGrand) * 0.94);
       return ligne;
     });
     this.#liste.replaceChildren(...lignes);
