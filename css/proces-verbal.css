@@ -39,3 +39,22 @@ body { background: var(--ev-progression-vide); }
   .pv-page { width: auto; min-height: 0; margin: 0; padding: 18mm 16mm; box-shadow: none; }
   .pv-tableau tr { break-inside: avoid; }
 }
+
+/* ---- Alignement sur la maquette « Procès-verbal · A4 » ---- */
+.pv-page { padding: 64px 72px; }
+.pv-page h1 { font-size: 32px; }
+.pv-infos { display: block; border: 1px solid #eee7dc; border-radius: 12px; overflow: hidden; }
+.pv-infos > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 16px; }
+.pv-infos > div:nth-child(odd) { background: #fcf9f4; }
+.pv-infos dt { font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; color: #0e1e3a; }
+.pv-infos dd { margin: 0; font-size: 13px; font-weight: 500; text-align: right; }
+.pv-page h2 { font-size: 16px; border-bottom: 0; padding-bottom: 0; margin: 26px 0 10px; }
+.pv-tableau { border: 1px solid #eee7dc; border-radius: 12px; border-collapse: separate; border-spacing: 0; overflow: hidden; font-size: 13px; }
+.pv-tableau td { border-bottom: 0; }
+.pv-tableau tbody tr:nth-child(even) td { background: #fcf9f4; }
+.pv-tableau th { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.pv-phrase { margin: 18px 0 0; padding: 14px 20px; border-radius: 10px; background: #d7f6e6; font-size: 15px; }
+.pv-signatures { gap: 32px; margin-top: 44px; }
+.pv-signatures p { margin: 0 0 40px; font-weight: 500; font-size: 13px; color: #5b6478; }
+.pv-signatures span { border-top: 1px solid #1c3f94; }
+.pv-genere { margin-top: 20px; padding-top: 10px; border-top: 1px solid #eee7dc; text-align: left; }

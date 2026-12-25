@@ -61,7 +61,7 @@ class EcranProjection {
   }
 
   #ouvert(s) {
-    this.#etat("etat.ouvert");
+    this.#etat("etat.ouvert", "est-officiel");
     const part = s.inscrits ? Math.min(1, s.votants / s.inscrits) : 0;
     this.#el.votants.textContent = Nombres.entier(s.votants);
     this.#el.sur.textContent = Traduction.t("projection.sur", { n: Nombres.entier(s.inscrits) });

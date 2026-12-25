@@ -4,13 +4,13 @@
    ========================================================================== */
 
 /* ---------- Couleurs des options (une par colonne, part du donut, avatar) ---------- */
-.est-option-1 { --couleur: var(--ev-ocean); }
-.est-option-2 { --couleur: var(--ev-mandarine); }
-.est-option-3 { --couleur: var(--ev-emeraude); }
+.est-option-1 { --couleur: var(--ev-mandarine); }
+.est-option-2 { --couleur: var(--ev-emeraude); }
+.est-option-3 { --couleur: var(--ev-ocean); }
 .est-option-4 { --couleur: var(--ev-soleil); }
 .est-option-5 { --couleur: #8a5cf6; }
 .est-option-6 { --couleur: var(--ev-brique); }
-.est-blanc { --couleur: var(--ev-texte-doux); }
+.est-blanc { --couleur: #5b6478; }
 .ev-point { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--couleur, var(--ev-ocean)); }
 
 /* ---------- Éléments communs ---------- */
@@ -161,3 +161,79 @@
 
 /* Pendant le dépouillement, les chiffres changent plusieurs fois par seconde : pas de transition (elle retarderait les barres). */
 .ev-scene.est-depouillement .ev-colonne-barre { transition: none; }
+
+
+/* ==========================================================================
+   Alignement sur les maquettes Figma (Maquettes_E-vote.pdf)
+   ========================================================================== */
+
+/* ---- En direct (maquettes 4 à 7, thème clair et sombre) ---- */
+.ev-direct .ev-entete { justify-content: space-between; }
+.ev-direct .ev-progression > span { background: var(--ev-progression-vide); }
+.ev-direct .ev-progression > span.est-fait { background: var(--ev-ocean); }
+.ev-direct .ev-progression.est-termine > span { background: var(--ev-emeraude); }
+.ev-direct-titres .ev-surtitre { color: var(--ev-texte-doux); font-size: 11px; }
+.ev-direct-titres h1 { font-size: 26px; }
+.ev-scene { padding: 8px 0 0; background: transparent; border: 0; border-radius: 0; overflow: visible; }
+.ev-scene.est-resultat .ev-urne { display: none; }
+.ev-urne { width: 56px; height: 34px; margin: 12px auto 18px; border-radius: 9px; background: var(--ev-ocean); position: relative; }
+.ev-urne::before { content: ""; position: absolute; left: 50%; top: -12px; width: 26px; height: 13px; margin-left: -13px; border-radius: 13px 13px 0 0; background: var(--ev-soleil); }
+.ev-urne::after { left: 50%; top: 7px; width: 28px; height: 4px; margin-left: -14px; background: var(--ev-fond); }
+.ev-scene.est-scelle .ev-urne { opacity: .35; }
+.ev-colonnes { gap: 4px; min-height: 280px; }
+.ev-colonne-barre { max-width: 38px; border-radius: 9px 9px 4px 4px; }
+.ev-scene.est-scelle .ev-colonne-barre { height: 4px; min-height: 4px; background: var(--couleur); opacity: .4; }
+.ev-scene.est-scelle .ev-colonne { opacity: .55; }
+.ev-colonne .ev-avatar { width: 34px; height: 34px; font-size: 11px; }
+.ev-colonne-nom { font-size: 11px; font-weight: 500; color: var(--ev-texte-doux); }
+.ev-colonne.est-en-tete .ev-colonne-barre { box-shadow: none; }
+.ev-colonne.est-en-tete .ev-colonne-nombre::before { content: "\2600"; display: block; text-align: center; font-size: 16px; line-height: 1; color: var(--ev-soleil); }
+.ev-scene.est-resultat .ev-colonne:not(.est-en-tete) { opacity: .5; }
+.ev-scene.est-resultat .ev-colonne.est-en-tete .ev-colonne-barre { outline: 4px solid var(--ev-soleil-halo); }
+.ev-bille { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.ev-pied-direct { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ev-pied-direct::before { content: "\1F512"; font-size: 12px; filter: grayscale(1); }
+#pied-depouillement .ev-ligne { align-items: center; margin-bottom: 4px; }
+#pied-depouillement .ev-gras { text-align: left; margin: 0; font-size: 13px; }
+#pied-depouillement .ev-petit { color: var(--ev-texte-doux); font-size: 12px; }
+.ev-bandeau-compte { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; border-radius: var(--ev-rayon-s); background: var(--ev-emeraude-clair); color: var(--ev-texte); }
+.ev-bandeau-compte .ev-coche { flex: none; }
+.ev-bandeau-compte strong { display: block; font-size: 14px; }
+.ev-bandeau-compte .ev-detail { min-height: 0; margin: 0; text-align: left; font-size: 12px; }
+
+/* ---- Résultats de l'organisateur (maquettes 10 et 11) ---- */
+.ev-entete-resultats .ev-surtitre { color: var(--ev-emeraude); }
+.ev-entete-resultats .ev-bouton { border-radius: var(--ev-rayon-pilule); padding-left: 26px; padding-right: 26px; }
+.ev-carte-avancement .ev-ligne span:last-child { color: var(--ev-ocean); font-weight: 700; }
+.ev-etape-picto { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+.ev-etape.est-en-cours .ev-etape-picto { background: var(--ev-soleil-halo); border: 0; animation: none; }
+.ev-etape.est-en-cours .ev-etape-picto::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ev-soleil); }
+.ev-soleil-depouillement { width: 104px; height: 104px; }
+.ev-legende-voix .est-blanc .ev-point { background: var(--ev-progression-vide); }
+.ev-legende-voix .est-blanc .ev-avancement > span { background: var(--ev-texte-doux); }
+.ev-coche { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+
+/* ---- Projection (maquettes 29 à 36) ---- */
+.ev-toile { border: 1px solid var(--ev-bordure); }
+.ev-toile .ev-etat { display: inline-flex; align-items: center; }
+.ev-toile .ev-etat::before { content: ""; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: currentColor; }
+.ev-vue-ouvert { align-items: stretch; }
+.ev-gauche { justify-content: flex-start; gap: 24px; }
+.ev-suivre { margin-top: auto; padding: 0; background: transparent; border: 0; }
+.ev-qr-salle { width: 250px; height: 250px; padding: 22px; border-radius: 30px; border: 1px solid var(--ev-bordure); }
+.ev-votre-carte { color: var(--ev-mandarine); font-weight: 700; }
+.ev-temoins-salle { padding: 20px 24px; border-radius: var(--ev-rayon); background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+.ev-temoins-salle .ev-gras { font-size: 26px; color: var(--ev-emeraude); }
+.ev-compteur-case { min-width: 160px; padding: 14px 20px; border: 1px solid var(--ev-bordure); border-radius: var(--ev-rayon); background: var(--ev-surface); }
+.ev-carte-salle .ev-compteur-case .ev-chiffre { font-size: 64px; }
+.ev-vue-resultats { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 48px; }
+.ev-vue-resultats .ev-gagnant { flex: 0 0 640px; }
+.ev-gagnant-avatar { border: 10px solid var(--ev-soleil); box-sizing: border-box; }
+.ev-gagnant h1 { font-size: 72px; }
+.ev-sous-titre { font-size: 32px; font-weight: 700; }
+.ev-pastille-voix { background: var(--ev-ocean-clair); color: var(--ev-ocean); }
+.ev-barres-salle { flex: 1; width: auto; margin: 0; padding: 56px 48px; gap: 36px; border-radius: var(--ev-rayon-l); background: var(--ev-surface); border: 1px solid var(--ev-bordure); }
+.ev-barre-option .ev-avancement { height: 20px; }
+.ev-barre-option .ev-ligne span:last-child { font-weight: 500; color: var(--ev-texte-doux); }
+.ev-pied-resultats { flex: 0 0 100%; }
+.ev-pied-resultats .ev-etat { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }

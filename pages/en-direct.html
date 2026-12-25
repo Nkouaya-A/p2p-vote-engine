@@ -21,6 +21,7 @@
   <main class="ev-direct">
     <header class="ev-entete">
       <a class="ev-marque" href="../index.html">E-vote</a>
+      <button class="ev-bouton-aide" type="button" aria-label="Aide" data-texte-aria="commun.aide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
     </header>
 
     <div class="ev-progression" id="progression" aria-hidden="true">
@@ -30,7 +31,6 @@
     <div class="ev-direct-titres">
       <p class="ev-surtitre m-0" id="surtitre"></p>
       <h1 id="titre"></h1>
-      <p class="ev-bandeau-compte" id="bandeau-titre" hidden></p>
     </div>
 
     <!-- Avant l'ouverture et pendant le vote : compte à rebours et jauge de participation -->
@@ -58,12 +58,14 @@
     <footer>
       <p class="ev-pied-direct ev-petit ev-doux m-0" id="pied-scelle" data-texte="direct.scelles" hidden>Les résultats restent scellés jusqu'à la clôture</p>
       <div id="pied-depouillement" hidden>
-        <p class="ev-gras text-center" id="en-tete"></p>
-        <div class="ev-ligne ev-petit"><span id="ouverts"></span></div>
+        <div class="ev-ligne"><p class="ev-gras" id="en-tete"></p><span class="ev-petit" id="ouverts"></span></div>
         <div class="ev-avancement ev-barre-ouverts est-soleil" id="barre-ouverts"><span></span></div>
       </div>
       <div id="pied-resultat" hidden>
-        <p class="ev-detail ev-petit ev-doux" id="detail" data-texte="direct.detail">Touchez une colonne pour le détail</p>
+        <div class="ev-bandeau-compte">
+          <span class="ev-coche">✓</span>
+          <div><strong id="bandeau-titre"></strong><p class="ev-detail ev-petit ev-doux" id="detail" data-texte="direct.detail">Touchez une colonne pour le détail</p></div>
+        </div>
       </div>
     </footer>
   </main>
