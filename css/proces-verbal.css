@@ -1,0 +1,41 @@
+/* ==========================================================================
+   E-vote · Procès-verbal imprimable (A4)                           (Bryan)
+   ========================================================================== */
+body { background: var(--ev-progression-vide); }
+.pv-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 794px; margin: 16px auto; }
+.pv-boutons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.pv-page {
+  width: 794px; max-width: 100%; min-height: 1123px; margin: 0 auto 32px; padding: 56px 64px;
+  background: #fff; color: #0e1e3a; box-shadow: 0 4px 24px rgba(14, 30, 58, .15);
+}
+.pv-page h1, .pv-page h2 { color: #0e1e3a; }
+.pv-page h1 { font-size: 30px; margin: 6px 0 4px; }
+.pv-page h2 { font-size: 18px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #eee7dc; }
+.pv-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.pv-reference { font-size: 13px; font-weight: 700; color: #5b6478; letter-spacing: .04em; }
+.pv-question { font-size: 16px; color: #5b6478; margin: 0 0 20px; }
+.pv-infos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 20px; margin: 0; }
+.pv-infos dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #5b6478; }
+.pv-infos dd { margin: 2px 0 0; font-weight: 700; }
+.pv-tableau { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pv-tableau th { text-align: left; padding: 8px 10px; background: #eef3fd; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.pv-tableau td { padding: 8px 10px; border-bottom: 1px solid #eee7dc; }
+.pv-tableau th:not(:first-child), .pv-tableau td:not(:first-child) { text-align: right; }
+.pv-tableau-annexe { font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+.pv-tableau-annexe th:nth-child(2), .pv-tableau-annexe td:nth-child(2) { text-align: left; }
+.pv-phrase { margin: 14px 0 0; font-weight: 700; }
+.pv-signatures { display: flex; gap: 48px; margin-top: 56px; }
+.pv-signatures > div { flex: 1; }
+.pv-signatures p { margin: 0 0 56px; font-weight: 700; }
+.pv-signatures span { display: block; border-top: 1px solid #0e1e3a; }
+.pv-genere { margin-top: 32px; text-align: center; }
+.pv-annexe { break-before: page; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .pv-outils { display: none; }
+  .pv-page { width: auto; min-height: 0; margin: 0; padding: 18mm 16mm; box-shadow: none; }
+  .pv-tableau tr { break-inside: avoid; }
+}

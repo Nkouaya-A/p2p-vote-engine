@@ -1,0 +1,163 @@
+/* ==========================================================================
+   E-vote · Après le vote : En direct, Résultats, Projection        (Bryan)
+   Utilise seulement les variables de la charte (css/charte.css).
+   ========================================================================== */
+
+/* ---------- Couleurs des options (une par colonne, part du donut, avatar) ---------- */
+.est-option-1 { --couleur: var(--ev-ocean); }
+.est-option-2 { --couleur: var(--ev-mandarine); }
+.est-option-3 { --couleur: var(--ev-emeraude); }
+.est-option-4 { --couleur: var(--ev-soleil); }
+.est-option-5 { --couleur: #8a5cf6; }
+.est-option-6 { --couleur: var(--ev-brique); }
+.est-blanc { --couleur: var(--ev-texte-doux); }
+.ev-point { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--couleur, var(--ev-ocean)); }
+
+/* ---------- Éléments communs ---------- */
+.ev-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ev-avancement { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--ev-progression-vide); overflow: hidden; }
+.ev-avancement > span { display: block; height: 100%; width: calc(var(--part, 0) * 100%); border-radius: 4px; background: var(--couleur, var(--ev-ocean)); transition: width 500ms ease; }
+.ev-avancement.est-soleil > span { background: var(--ev-soleil); transition: none; }
+.ev-etat {
+  display: inline-flex; align-items: center; padding: 4px 12px; border-radius: var(--ev-rayon-pilule);
+  font-size: 13px; font-weight: 700; background: var(--ev-ocean-clair); color: var(--ev-ocean);
+}
+.ev-etat.est-clos { background: var(--ev-progression-vide); color: var(--ev-texte); }
+.ev-etat.est-officiel { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+
+/* Soleil du dépouillement */
+.ev-soleil-halo { fill: var(--ev-soleil-halo); }
+.ev-soleil-rayons { stroke: var(--ev-soleil); stroke-linecap: round; fill: none; transform-origin: 36px 36px; animation: ev-tourne 18s linear infinite; }
+.ev-soleil-disque { fill: var(--ev-soleil); }
+.ev-soleil-coche { stroke: var(--ev-texte); stroke-linecap: round; stroke-linejoin: round; fill: none; }
+@keyframes ev-tourne { to { transform: rotate(360deg); } }
+
+/* ==========================================================================
+   Page En direct (téléphone)
+   ========================================================================== */
+.ev-direct { max-width: 430px; margin: 0 auto; min-height: 100dvh; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
+.ev-direct-titres { display: flex; flex-direction: column; gap: 6px; }
+
+/* Jauge de participation (pendant le vote : seul le nombre de votants est visible) */
+.ev-jauge-participation { padding: 16px; border-radius: var(--ev-rayon); background: var(--ev-surface); border: 1px solid var(--ev-bordure); }
+.ev-jauge-participation .ev-ligne { align-items: center; }
+.ev-jauge-participation .ev-pourcentage { font-family: var(--ev-police-titre); font-size: 28px; color: var(--ev-ocean); line-height: 1; }
+.ev-jauge-participation .ev-avancement { height: 14px; margin-top: 12px; border-radius: 7px; }
+.ev-jauge-participation .ev-avancement > span { border-radius: 7px; transition: width 700ms cubic-bezier(.3,.7,.4,1); }
+.ev-jauge-participation .ev-avancement.est-pleine > span { background: var(--ev-emeraude); }
+
+/* Scène : urne en haut, colonnes en dessous */
+.ev-scene { position: relative; padding: 16px 8px 8px; border-radius: var(--ev-rayon); background: var(--ev-surface); border: 1px solid var(--ev-bordure); overflow: hidden; }
+.ev-urne { display: block; width: 84px; height: 34px; margin: 0 auto 12px; border-radius: 10px 10px 4px 4px; background: var(--ev-ocean); position: relative; }
+.ev-urne::after { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--ev-fond); }
+.ev-colonnes { display: flex; align-items: flex-end; justify-content: space-around; gap: 6px; min-height: 300px; }
+.ev-colonne {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px;
+  padding: 6px 2px; border: 0; background: transparent; color: var(--ev-texte); font: inherit; cursor: pointer;
+}
+.ev-colonne:disabled { cursor: default; }
+.ev-colonne-nombre { font-family: var(--ev-police-titre); font-size: 22px; }
+.ev-colonne-barre {
+  width: 100%; max-width: 64px; height: var(--hauteur, 0px); min-height: 6px; border-radius: 10px 10px 4px 4px;
+  background: var(--couleur, var(--ev-ocean)); transition: height 600ms cubic-bezier(.3,.7,.4,1);
+}
+.ev-scene.est-scelle .ev-colonne-barre { background: repeating-linear-gradient(45deg, var(--ev-progression-vide) 0 6px, transparent 6px 12px); min-height: 80px; }
+.ev-colonne.est-en-tete .ev-colonne-barre { box-shadow: 0 0 0 3px var(--ev-soleil); }
+.ev-colonne .ev-avatar { background: var(--couleur, var(--ev-ocean)); width: 38px; height: 38px; font-size: 12px; }
+.ev-colonne-nom { font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+
+.ev-bille { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--couleur, var(--ev-ocean)); pointer-events: none; }
+.ev-confettis { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.ev-confetti { position: absolute; top: -12px; left: calc(var(--x) * 1%); width: 8px; height: 14px; background: var(--couleur); transform: rotate(var(--angle)); animation: ev-chute var(--duree) linear var(--delai) infinite; }
+@keyframes ev-chute { to { transform: translateY(110vh) rotate(calc(var(--angle) + 540deg)); } }
+
+.ev-pied-direct { text-align: center; }
+.ev-detail { min-height: 22px; text-align: center; }
+.ev-barre-ouverts { width: 100%; }
+.ev-bandeau-compte { text-align: center; padding: 14px; border-radius: var(--ev-rayon-s); background: var(--ev-emeraude-clair); color: var(--ev-emeraude); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ev-soleil-rayons, .ev-confetti { animation: none; }
+  .ev-colonne-barre, .ev-avancement > span { transition: none; }
+}
+
+/* ==========================================================================
+   Page Résultats (ordinateur)
+   ========================================================================== */
+.ev-page-resultats { max-width: 1120px; margin: 0 auto; padding: 32px 24px 48px; }
+.ev-depouillement-organisateur { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 24px; }
+.ev-carte-avancement { width: 100%; max-width: 520px; margin-top: 24px; text-align: left; }
+.ev-etapes { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ev-etape { display: flex; gap: 12px; align-items: flex-start; }
+.ev-etape-picto { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--ev-emeraude); color: #fff; }
+.ev-etape.est-en-cours .ev-etape-picto { background: transparent; border: 3px solid var(--ev-progression-vide); border-top-color: var(--ev-ocean); animation: ev-tourne 1s linear infinite; }
+.ev-entete-resultats { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.ev-repartition { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; margin-top: 20px; }
+.ev-donut { position: relative; width: 260px; height: 260px; flex: none; }
+.ev-donut-centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.ev-legende-voix { list-style: none; margin: 0; padding: 0; flex: 1 1 240px; display: flex; flex-direction: column; gap: 16px; }
+.ev-chiffres-cles { margin: 16px 0 0; display: flex; flex-direction: column; }
+.ev-chiffres-cles > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ev-bordure); }
+.ev-chiffres-cles > div:last-child { border-bottom: 0; }
+.ev-chiffres-cles dt { font-weight: 500; color: var(--ev-texte-doux); }
+.ev-chiffres-cles dd { margin: 0; font-weight: 700; }
+.ev-verification { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ev-garantie { display: flex; gap: 12px; align-items: center; }
+.ev-coche { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ev-emeraude); color: #fff; font-weight: 700; }
+
+/* ==========================================================================
+   Projection (écran de la salle, dessiné en 1920 × 1080)
+   ========================================================================== */
+.ev-salle { position: fixed; inset: 0; background: var(--ev-fond); overflow: hidden; }
+.ev-toile { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--echelle, 1)); padding: 56px 96px; display: flex; flex-direction: column; }
+.ev-toile .ev-marque { font-size: 40px; }
+.ev-toile-entete { display: flex; align-items: center; justify-content: space-between; }
+.ev-toile .ev-etat { font-size: 24px; padding: 8px 22px; }
+.ev-vue { flex: 1; display: flex; }
+.ev-vue[hidden] { display: none; }
+.ev-vue-avant, .ev-vue-depouillement { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 28px; }
+.ev-vue-avant .ev-surtitre, .ev-vue-ouvert .ev-surtitre { font-size: 26px; }
+.ev-question-geante { font-size: 120px; line-height: 1.05; max-width: 1500px; }
+.ev-ouvre-a { font-family: var(--ev-police-titre); font-size: 56px; color: var(--ev-ocean); }
+.ev-vue-avant .ev-doux, .ev-vue-depouillement .ev-doux { font-size: 32px; }
+.ev-vue-depouillement h1 { font-size: 84px; }
+.ev-bulletins-ouverts { width: 900px; font-size: 32px; font-weight: 700; }
+.ev-bulletins-ouverts .ev-avancement { height: 18px; border-radius: 9px; }
+.ev-vue-ouvert { gap: 72px; align-items: center; position: relative; padding-bottom: 60px; }
+.ev-gauche { flex: 1.2; display: flex; flex-direction: column; gap: 32px; }
+.ev-droite { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.ev-question-ouverte { font-size: 84px; line-height: 1.05; }
+.ev-suivre { display: flex; align-items: center; gap: 40px; padding: 32px; border-radius: var(--ev-rayon-l); background: var(--ev-surface); border: 1px solid var(--ev-bordure); }
+.ev-qr-salle { flex: none; width: 260px; height: 260px; padding: 12px; background: #fff; border-radius: 16px; }
+.ev-qr-salle svg { display: block; width: 100%; height: 100%; }
+.ev-suivre h2 { font-size: 40px; }
+.ev-description { font-size: 26px; color: var(--ev-texte-doux); margin: 10px 0 0; }
+.ev-electeur { font-size: 26px; font-weight: 700; }
+.ev-votre-carte { font-size: 24px; color: var(--ev-texte-doux); margin: 4px 0 0; }
+.ev-carte-salle { padding: 32px; border-radius: var(--ev-rayon-l); background: var(--ev-surface); border: 1px solid var(--ev-bordure); }
+.ev-carte-salle h2 { font-size: 30px; color: var(--ev-texte-doux); }
+.ev-participation-salle { display: flex; align-items: baseline; gap: 16px; margin-top: 12px; }
+.ev-participation-salle .ev-chiffre { font-size: 120px; }
+.ev-sur { font-size: 36px; color: var(--ev-texte-doux); font-weight: 700; }
+.ev-carte-salle .ev-avancement { height: 24px; border-radius: 12px; }
+.ev-legende { font-size: 26px; margin: 14px 0 0; color: var(--ev-texte-doux); }
+.ev-compte-a-rebours { display: flex; gap: 24px; margin-top: 12px; }
+.ev-compteur-case { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ev-carte-salle .ev-compteur-case .ev-chiffre { font-size: 84px; }
+.ev-unite { font-size: 22px; color: var(--ev-texte-doux); }
+.ev-temoins-salle { display: flex; align-items: center; gap: 16px; font-size: 26px; color: var(--ev-emeraude); }
+.ev-pied-salle { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 24px; color: var(--ev-texte-doux); }
+.ev-vue-resultats { flex-direction: column; justify-content: center; gap: 48px; }
+.ev-gagnant { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.ev-gagnant-avatar { display: grid; place-items: center; width: 180px; height: 180px; border-radius: 50%; background: var(--couleur, var(--ev-ocean)); color: #fff; font-family: var(--ev-police-titre); font-size: 72px; }
+.ev-gagnant h1 { font-size: 96px; }
+.ev-sous-titre { font-size: 36px; color: var(--ev-texte-doux); }
+.ev-pastille-voix { margin: 0; padding: 10px 28px; border-radius: var(--ev-rayon-pilule); background: var(--ev-emeraude-clair); color: var(--ev-emeraude); font-size: 32px; font-weight: 700; }
+.ev-barres-salle { display: flex; flex-direction: column; gap: 22px; width: 1300px; margin: 0 auto; }
+.ev-barre-option .ev-ligne { font-size: 32px; font-weight: 700; }
+.ev-barre-option .ev-avancement { height: 28px; border-radius: 14px; }
+.ev-pied-resultats { display: flex; justify-content: center; gap: 40px; align-items: center; font-size: 26px; color: var(--ev-texte-doux); }
+.ev-pied-resultats .ev-etat { font-size: 24px; }
+
+/* Pendant le dépouillement, les chiffres changent plusieurs fois par seconde : pas de transition (elle retarderait les barres). */
+.ev-scene.est-depouillement .ev-colonne-barre { transition: none; }
