@@ -1,0 +1,515 @@
+.choix {
+  background: var(--ev-surface);
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  cursor: pointer;
+  min-height: 64px;
+}
+
+.choix:has(input:checked) {
+  border-color: var(--ev-ocean);
+  background: var(--ev-ocean-clair);
+}
+
+.choix:has(input:checked) .coche {
+  background: var(--ev-ocean);
+  border-color: var(--ev-ocean);
+  color: var(--ev-sur-couleur);
+}
+
+.choix:has(input:focus-visible) {
+  outline: 3px solid var(--ev-ocean);
+  outline-offset: 2px;
+}
+
+.pastille {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-ocean);
+  color: var(--ev-ocean-halo);
+  font-weight: 700;
+}
+
+.pastille-1 {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-soleil);
+  color: var(--ev-soleil-halo);
+}
+.pastille-2 {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-emeraude);
+  color: var(--ev-emeraude-halo);
+}
+.pastille-3 {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-brique);
+  color: var(--ev-sur-couleur);
+}
+
+.pastille-neutre {
+  background: var(--ev-bordure);
+  color: var(--ev-texte-doux);
+}
+
+.coche {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--ev-bordure);
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: transparent;
+}
+
+.etape {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ev-bordure);
+}
+.etape.active {
+  background: var(--ev-ocean);
+}
+.ecran {
+  max-width: 430px;
+}
+
+.surtitre {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.detail {
+  color: var(--ev-texte-doux);
+}
+
+.aide {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ev-texte);
+  font-weight: 700;
+}
+
+.btn-continuer {
+  min-height: 52px;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--ev-mandarine);
+  color: var(--ev-sur-couleur);
+  font-weight: 600;
+}
+
+.btn-continuer:disabled {
+  opacity: 0.45;
+}
+
+.marque-nom {
+  font-weight: 700;
+  color: var(--ev-texte);
+}
+
+.verif-centre {
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+}
+
+.verif-halo {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: var(--ev-ocean-clair);
+  display: grid;
+  place-items: center;
+  color: var(--ev-ocean);
+  font-size: 2rem;
+}
+
+.verif-bouclier {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--ev-ocean);
+  display: grid;
+  place-items: center;
+  color: var(--ev-sur-couleur);
+  font-size: 2rem;
+}
+
+.verif-liste {
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.verif-etape {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.verif-icone {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ev-bordure);
+}
+
+/*etat "en cours": un cercle qui tourne */
+.verif-etape[data-etat="en-cours"] .verif-icone {
+  border: 2px solid var(--ev-bordure);
+  border-top-color: var(--ev-emeraude);
+  animation: rotation 1s linear infinite;
+}
+
+/*etat "terminé": une coche */
+.verif-etape[data-etat="ok"] .verif-icone {
+  background: var(--ev-emeraude-clair);
+  color: var(--ev-sur-emeraude);
+}
+
+.verif-etape[data-etat="ok"] .verif-icone::after {
+  content: "✓";
+  font-weight: 700;
+  color: var(--ev-emeraude);
+}
+
+@keyframes rotation {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verif-etape[data-etat="en-cours"] .verif-icone {
+    animation: none;
+  }
+}
+
+.accueil-centre {
+  margin-top: 4rem;
+  margin-bottom: 2rem;
+}
+
+.lien-carte {
+  background: var(--ev-surface);
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  color: var(--ev-texte);
+  text-decoration: none;
+  min-height: 64px;
+}
+
+.lien-carte:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-texte);
+}
+
+.lien-carte:focus-visible {
+  outline: 3px solid var(--ev-ocean);
+  outline-offset: 2px;
+}
+
+.lien-icone {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 0.75rem;
+  background: var(--ev-ocean-clair);
+  color: var(--ev-ocean);
+  display: grid;
+  place-items: center;
+}
+
+a.btn-continuer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+a.btn-continuer:hover {
+  color: var(--ev-sur-couleur);
+}
+
+/* ---------- Champ du code de secours ---------- */
+.champ-code {
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+  font-family: var(--ev-police-titre);
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.champ-code:focus {
+  outline: 3px solid var(--ev-ocean);
+  outline-offset: 2px;
+  border-color: var(--ev-ocean);
+}
+.astuces {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--ev-ocean-clair);
+  color: var(--ev-texte);
+  font-size: 0.9rem;
+}
+.lien-aide {
+  color: var(--ev-ocean);
+  font-weight: 600;
+}
+
+/* ---------- Boutons ---------- */
+.btn-secondaire {
+  min-height: 52px;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 1rem;
+  background: transparent;
+  color: var(--ev-texte);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.btn-secondaire:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-ocean);
+}
+
+/* ---------- Bouton à maintenir (composants.js) ---------- */
+.ev-maintenir {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ev-maintenir::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progression, 0) * 100%);
+  background: var(--ev-emeraude);
+}
+.ev-maintenir > * {
+  position: relative;
+}
+.ev-maintenir.est-maintenu {
+  transform: scale(0.98);
+}
+
+/* ---------- Fenêtre de confirmation (composants.js) ---------- */
+.ev-fenetre {
+  width: min(92vw, 400px);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+}
+.ev-fenetre::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Bandeau réseau (composants.js) ---------- */
+.ev-bandeau-reseau {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--ev-surface);
+  border: 1px solid var(--ev-bordure);
+  font-size: 0.85rem;
+}
+.ev-bandeau-reseau.est-succes { background: var(--ev-emeraude-clair); }
+.ev-bandeau-reseau.est-attention { background: var(--ev-soleil-halo); }
+.ev-bandeau-reseau.est-erreur { background: var(--ev-brique-clair); }
+.ev-point-reseau {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ev-texte-doux);
+}
+.est-succes > .ev-point-reseau { background: var(--ev-emeraude); }
+.est-attention > .ev-point-reseau { background: var(--ev-soleil); }
+.est-erreur > .ev-point-reseau { background: var(--ev-brique); }
+
+/* ---------- Bulletin : points à répartir, récapitulatif, reçu ---------- */
+.choix-points .pas {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 50%;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.choix-points .points {
+  min-width: 1.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+.choix-points.est-choisi {
+  border-color: var(--ev-ocean);
+  background: var(--ev-ocean-clair);
+}
+.resume-ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 2px solid var(--ev-ocean);
+  border-radius: 1rem;
+  background: var(--ev-ocean-clair);
+}
+.recu {
+  padding: 1.25rem 1rem;
+  border: 2px dashed var(--ev-bordure);
+  border-radius: 1rem;
+  background: var(--ev-surface);
+}
+.recu-code {
+  margin: 0.25rem 0 0.75rem;
+  font-family: var(--ev-police-titre);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+.verif-halo.est-succes { background: var(--ev-emeraude-clair); }
+.verif-halo.est-attention { background: var(--ev-soleil-halo); }
+.verif-halo.est-erreur { background: var(--ev-brique-clair); }
+.verif-halo.est-succes .verif-bouclier { background: var(--ev-emeraude); }
+.verif-halo.est-attention .verif-bouclier { background: var(--ev-soleil); color: #0e1e3a; }
+.verif-halo.est-erreur .verif-bouclier { background: var(--ev-brique); }
+
+/* ---------- Bouton de langue (FR / EN) ---------- */
+.ev-bouton-langue {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 999px;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.ev-bouton-langue:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-ocean);
+}
+
+/* ---------- Bouton de thème (clair / sombre) ---------- */
+.ev-bouton-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--ev-bordure);
+  border-radius: 50%;
+  background: var(--ev-surface);
+  color: var(--ev-texte);
+}
+.ev-bouton-theme:hover {
+  border-color: var(--ev-ocean);
+  color: var(--ev-ocean);
+}
+
+
+/* ---------- Cas particuliers (maquettes « Erreur · … ») ---------- */
+.verif-halo.est-info { background: var(--ev-ocean-clair); }
+.verif-halo.est-info .verif-bouclier { background: var(--ev-ocean); }
+.verif-halo.est-neutre { background: var(--ev-progression-vide); }
+.verif-halo.est-neutre .verif-bouclier { background: #5b6478; color: #fff; }
+.cas-compte { display: flex; gap: 0.6rem; justify-content: center; margin: 1.25rem 0 1rem; }
+.cas-compte > div { flex: 1 1 0; max-width: 6.5rem; padding: 0.7rem 0.4rem; border: 1px solid var(--ev-bordure); border-radius: 1rem; background: var(--ev-surface); }
+.cas-compte strong { display: block; font-family: var(--ev-police-titre); font-size: 2rem; line-height: 1.1; color: var(--ev-ocean); }
+.cas-compte small { color: var(--ev-texte-doux); font-size: 0.75rem; }
+.cas-encadre { margin-top: 1.5rem; padding: 1rem 1.1rem; text-align: left; border: 1px solid var(--ev-bordure); border-radius: 1rem; background: var(--ev-surface); display: flex; flex-direction: column; gap: 0.85rem; }
+.cas-encadre strong { font-size: 0.95rem; }
+.cas-puces { list-style: none; margin: 1.5rem 0 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 0.9rem; }
+.cas-puces li { display: flex; gap: 0.7rem; align-items: flex-start; }
+.cas-puces strong { font-size: 0.95rem; }
+.cas-puce { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.7rem; font-weight: 700; }
+.cas-puces .est-succes .cas-puce { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+.cas-puces .est-attention .cas-puce { background: var(--ev-soleil-halo); color: #8a6a00; }
+.cas-pied { text-align: center; margin: 0; font-size: 0.85rem; }
+.cas-pied::before { content: "\1F512\00a0"; filter: grayscale(1); }
+a.btn-continuer.est-bleu { background: var(--ev-ocean); }
+a.btn-continuer.est-bleu:hover { background: var(--ev-ocean); filter: brightness(0.92); }
+
+/* ---------- Bandeau réseau : visible seulement en cas de problème (maquettes « Connexion interrompue ») ---------- */
+.ev-bandeau-reseau { align-items: flex-start; padding: 0.75rem 1rem; border-radius: 1rem; font-size: 0.8rem; }
+.ev-bandeau-reseau[hidden] { display: none; }
+.ev-bandeau-reseau strong { font-size: 0.95rem; }
+.ev-bandeau-reseau .ev-icone-bandeau { flex: none; margin-top: 2px; }
+
+/* ---------- Code de secours : erreur dans le champ ---------- */
+.champ-code.est-erreur { border-color: var(--ev-brique); }
+.ev-erreur-code { margin: 0.5rem 0 0; color: var(--ev-brique); font-size: 0.85rem; }
+
+/* ---------- Bulletin : ronds colorés avec initiales (maquette « Bulletin ») ---------- */
+.pastille-couleur-1 { background: var(--ev-mandarine); color: #fff; }
+.pastille-couleur-2 { background: var(--ev-emeraude); color: #fff; }
+.pastille-couleur-3 { background: var(--ev-ocean); color: #fff; }
+.pastille-couleur-4 { background: var(--ev-soleil); color: #0e1e3a; }
+.pastille-couleur-5 { background: #8a5cf6; color: #fff; }
+.pastille-couleur-6 { background: var(--ev-brique); color: #fff; }
+
+/* ---------- Confirmation : feuille du bas sur le bulletin grisé (maquette « 2 · Confirmation ») ---------- */
+.fond-bulletin { list-style: none; pointer-events: none; opacity: 0.75; padding-bottom: 22rem; }
+.fond-bulletin .resume-ligne { margin-bottom: 0.75rem; }
+.ev-voile { position: fixed; inset: 0; background: rgba(40, 40, 50, 0.35); z-index: 20; }
+.ev-feuille { position: fixed; z-index: 21; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 30rem; padding: 0.6rem 1.25rem 1.25rem; background: var(--ev-surface); border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12); }
+.ev-poignee { display: block; width: 2.5rem; height: 4px; margin: 0 auto 1rem; border-radius: 2px; background: var(--ev-bordure); }
+.ev-surtitre { margin: 0 0 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ev-texte-doux); }
+.resume-ligne { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--ev-bordure); border-radius: 1rem; background: var(--ev-surface); }
+.resume-ligne.est-choisi { border: 2px solid var(--ev-ocean); background: var(--ev-ocean-clair); }
+.coche-ronde { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ev-ocean); color: #fff; font-size: 0.8rem; }
+.verif-halo.est-soleil { background: var(--ev-soleil-halo); }
+.verif-halo.est-soleil .verif-bouclier { background: var(--ev-soleil); color: #0e1e3a; }
+#puces-sceau { margin-top: 1.25rem; }
+.recu.mt-4 { border: 0; background: none; padding: 0; }
+.recu.mt-4 .recu-code { font-size: 0.85rem; letter-spacing: 0.04em; color: var(--ev-texte); }
