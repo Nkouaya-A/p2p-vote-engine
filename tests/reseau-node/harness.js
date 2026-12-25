@@ -85,6 +85,7 @@ class Stockage {
   static async lireParIndex(t, i, v) { return [...Stockage.#t(t).values()].filter((o) => o[i] === v).map((o) => structuredClone(o)); }
   static async compter(t, i, v) { return [...Stockage.#t(t).values()].filter((o) => !i || o[i] === v).length; }
   static async supprimer(t, k) { Stockage.#t(t).delete(k); }
+  static async remplacer(t, ks, o) { ks.forEach((k) => Stockage.#t(t).delete(k)); Stockage.#t(t).set(o[Stockage.#cles[t]], structuredClone(o)); }
 }`;
 
 function fauxSessionStorage() {
@@ -100,11 +101,12 @@ function creerAppareil(nom) {
   };
   const ctx = vm.createContext(bac);
   vm.runInContext(SOURCE_STOCKAGE, ctx);
-  for (const f of ["securite.js", "empreinte.js", "cartes.js", "registre.js", "reseau.js"]) {
+  // comptage.js et resultats.js : pour vérifier le dépouillement automatique après la clôture (BF29).
+  for (const f of ["securite.js", "empreinte.js", "cartes.js", "registre.js", "reseau.js", "comptage.js", "resultats.js"]) {
     vm.runInContext(lire(f), ctx, { filename: f });
   }
   const dehors = (code) => vm.runInContext(code, ctx);
-  return { nom, ctx, dehors, Reseau: dehors("Reseau"), Registre: dehors("Registre"), Stockage: dehors("Stockage"), Securite: dehors("Securite"), Cartes: dehors("Cartes"), Empreinte: dehors("Empreinte") };
+  return { nom, ctx, dehors, Reseau: dehors("Reseau"), Registre: dehors("Registre"), Stockage: dehors("Stockage"), Securite: dehors("Securite"), Cartes: dehors("Cartes"), Empreinte: dehors("Empreinte"), Depouillement: dehors("Depouillement") };
 }
 
 // ---------- mini-banc ----------

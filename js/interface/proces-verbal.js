@@ -4,6 +4,8 @@
  *
  *   DocumentProcesVerbal   remplit le procès-verbal à partir de la situation finale de l'élection
  *   ?imprimer=1 dans l'adresse ouvre directement la fenêtre d'impression (bouton « Procès-verbal (PDF) »).
+ *   Une fois le procès-verbal exporté (JSON ou impression), les clés et les tampons de l'organisateur
+ *   sont effacés de l'appareil (BF24, CleOrganisateur.effacerApresProcesVerbal) ; les résultats restent.
  */
 class DocumentProcesVerbal {
   #situation = null;
@@ -12,13 +14,19 @@ class DocumentProcesVerbal {
 
   constructor() {
     document.getElementById("imprimer").addEventListener("click", () => window.print());
-    document.getElementById("exporter-json").addEventListener("click", () => this.#situation && ProcesVerbal.telecharger(this.#situation));
+    document.getElementById("exporter-json").addEventListener("click", () => {
+      if (!this.#situation) return;
+      ProcesVerbal.telecharger(this.#situation);
+      this.#effacerCles();
+    });
+    // « Imprimer ou enregistrer en PDF » : la fenêtre d'impression vient de se fermer.
+    window.addEventListener("afterprint", () => this.#effacerCles());
   }
 
   static async demarrer() {
     Traduction.appliquer();
     const documentPV = new DocumentProcesVerbal();
-    documentPV.#source = await SuiviElection.choisir({ rejouer: false });
+    documentPV.#source = await SuiviElection.choisir({ rejouer: false, reseau: false });
     documentPV.#source.demarrer((situation) => documentPV.recevoir(situation));
   }
 
@@ -87,6 +95,20 @@ class DocumentProcesVerbal {
     return Traduction.t("pv.heure-precise", {
       h: d.getHours(), m: Nombres.deuxChiffres(d.getMinutes()), s: Nombres.deuxChiffres(d.getSeconds()),
     });
+  }
+
+  /** BF24 : sur l'appareil de l'organisateur, une élection dépouillée n'a plus besoin de ses clés. */
+  async #effacerCles() {
+    const s = this.#situation;
+    if (!s || SuiviElection.estDemo() || typeof CleOrganisateur === "undefined") return;
+    const election = await Stockage.lire("elections", s.id);
+    if (!election || election.role !== "organisateur" || election.etat !== "depouille") return;
+    if (!(await Stockage.lire("cles", s.id)) && !(await Stockage.lire("cartes", s.id))) return; // déjà fait
+    if (await CleOrganisateur.effacerApresProcesVerbal(s.id)) {
+      const message = document.getElementById("cles-effacees");
+      message.textContent = Traduction.t("pv.cles-effacees");
+      message.hidden = false;
+    }
   }
 
   async #imprimerSiDemande() {

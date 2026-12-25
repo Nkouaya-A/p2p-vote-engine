@@ -63,4 +63,9 @@ new BancDeTest().lancer(async (banc) => {
   let refuse = false;
   try { new Comptage({ ...fiche, type: "plusieurs" }, 10); } catch { refuse = true; }
   banc.verifier("Type de scrutin inconnu refusé", refuse);
+
+  // 9. Règle manquante (relecture, point 4) : refusée au lieu de tout compter nul.
+  const refusee = (f) => { try { new Comptage(f, 10); return false; } catch { return true; } };
+  banc.verifier("Plusieurs choix sans regle.max refusé", refusee({ ...fiche, type: "multiple", regle: {} }));
+  banc.verifier("Pondéré sans regle.points refusé", refusee({ ...fiche, type: "pondere", regle: {} }));
 });

@@ -11,13 +11,15 @@
  *   Brouillon         élection en cours de création, enregistrée à chaque saisie
  *   FabriqueElection  transformer un brouillon en élection : fiche, cartes, carte organisateur
  *   DossierElection   relire une élection créée (fiche, clés, cartes, état)
+ *   PriseEnMain       installer l'élection sur un nouvel appareil (fichier de clé + carte, ou appairage)
  *   BoutonAMaintenir  une action qui ne part qu'après un appui maintenu
  *   Impression        ouvrir la fenêtre d'impression quand la page le demande
  *
  * Données rangées (contrat 5) :
  *   elections : { id, titre, role: "organisateur", etat, creeLe, vueLe, brouillon? }
  *   fiches    : { idElection, fiche, recueLe } : fiche signée du contrat 6 (plus listes, voteBlanc, electeurs, reserve)
- *   cles      : { idElection, signature, scellement, cartesImprimables: [{ code, lien, reserve }], carteOrganisateur }
+ *   cles      : { idElection, signature, scellement, cartesImprimables: [{ code, lien, reserve }], carteOrganisateur,
+ *                 fichierCle: { nom, texte } }   fichier evote-<id>.cle chiffré, fait à la création (BF07)
  */
 
 class Gabarit {
@@ -308,19 +310,25 @@ class FabriqueElection {
     }));
     const normales = Hasard.melanger(imprimables.filter((c) => !c.reserve));
 
+    // Le fichier de clé est fait maintenant : après ranger(), la clé de signature n'est plus exportable.
+    // Il est chiffré par le secret de la carte organisateur : il faut les deux pour reprendre la main (BF07, BF08).
+    const clesPrivees = { signature: election.signature.privee, scellement: election.scellement.privee };
+    const secret = CleOrganisateur.creerSecret();
+    const fichierCle = await CleOrganisateur.exporter(b.id, clesPrivees, secret, cachet, fiche);
+
     await Registre.ecrireFiche(fiche);
-    await CleOrganisateur.ranger(b.id, { signature: election.signature.privee, scellement: election.scellement.privee });
+    await CleOrganisateur.ranger(b.id, clesPrivees);
     await Stockage.ecrire("cles", {
       ...(await Stockage.lire("cles", b.id)),
       cartesImprimables: [...normales, ...imprimables.filter((c) => c.reserve)],
-      carteOrganisateur: this.fabriquerCarteOrganisateur(),
+      carteOrganisateur: this.fabriquerCarteOrganisateur(secret),
+      fichierCle,
     });
     await Stockage.ecrire("elections", { id: b.id, titre: fiche.titre, role: "organisateur", etat: "attente", creeLe: Date.now(), vueLe: Date.now() });
     return b.id;
   }
 
-  fabriquerCarteOrganisateur() {
-    const secret = CleOrganisateur.creerSecret();
+  fabriquerCarteOrganisateur(secret) {
     return {
       lien: Navigateur.racineSite() + CleOrganisateur.lienCarte(this.brouillon.id, secret),
       empreinte: Empreinte.versCode(Empreinte.calculer(secret)).slice(0, 14),
@@ -358,6 +366,52 @@ class DossierElection {
   async changerEtat(etat) {
     this.election = { ...this.election, etat, [etat === "ouvert" ? "ouvertLe" : "closLe"]: Date.now() };
     await Stockage.ecrire("elections", this.election);
+  }
+}
+
+/**
+ * Un nouvel appareil devient l'organisateur (BF07, BF08, BF09). Il reçoit, par l'import du fichier
+ * ou par l'appairage : la fiche signée, le fichier de clé chiffré et le lien de la carte organisateur.
+ * Les clés privées sortent du fichier, vérifiées contre la fiche (cachet et clé de scellement).
+ */
+class PriseEnMain {
+  /** Ce que l'ancien appareil transmet par l'appairage. Lève une erreur claire s'il n'a pas de fichier de clé. */
+  static async donneesATransmettre(idElection) {
+    const [fiche, cles] = await Promise.all([Registre.lireFiche(idElection), Stockage.lire("cles", idElection)]);
+    if (!fiche) throw new Error("Cette élection n'est pas sur cet appareil.");
+    if (!cles || !cles.fichierCle || !cles.carteOrganisateur) {
+      throw new Error("Cette élection n'a pas de fichier de clé (créée avant le 25/12) : elle ne peut pas être transférée.");
+    }
+    return { fiche, fichierCle: cles.fichierCle, lienCarte: cles.carteOrganisateur.lien };
+  }
+
+  /** Installe l'élection ; renvoie son identifiant. donnees = { fiche, fichierCle: { nom, texte }, lienCarte } */
+  static async installer({ fiche, fichierCle, lienCarte }) {
+    const lien = CleOrganisateur.lireLien(lienCarte);
+    if (!lien) throw new Error("La carte organisateur n'a pas pu être lue.");
+    if (!fiche || fiche.v !== 1 || fiche.id !== lien.id) throw new Error("La fiche reçue n'est pas celle de cette élection.");
+    // Vérifie la signature de la fiche, puis que les clés du fichier sont bien celles de son organisateur.
+    if (!(await Securite.verifierFiche(fiche, { e: fiche.id, o: await Securite.empreinteCle(fiche.cachet) }))) {
+      throw new Error("La fiche reçue n'est pas signée par son organisateur.");
+    }
+    const cles = await CleOrganisateur.importer(fichierCle.texte, lien, fiche);
+
+    const id = fiche.id;
+    if (!(await Registre.lireFiche(id))) await Registre.ecrireFiche(fiche);
+    await CleOrganisateur.ranger(id, cles);
+    const ancienne = await Stockage.lire("cles", id);
+    await Stockage.ecrire("cles", {
+      ...ancienne,
+      carteOrganisateur: { lien: lienCarte, empreinte: Empreinte.versCode(Empreinte.calculer(lien.secret)).slice(0, 14), creeeLe: Date.now() },
+      fichierCle,
+    });
+    // L'état vient du réseau s'il l'a déjà donné (clos, dépouillé) ; sinon le vote est en cours.
+    const election = (await Stockage.lire("elections", id)) || { creeLe: Date.now() };
+    await Stockage.ecrire("elections", {
+      ...election, id, titre: fiche.titre, role: "organisateur",
+      etat: election.etat && election.etat !== "attente" ? election.etat : "ouvert", vueLe: Date.now(),
+    });
+    return id;
   }
 }
 

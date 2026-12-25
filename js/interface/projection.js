@@ -30,7 +30,8 @@ class EcranProjection {
     Traduction.appliquer();
     Toile.adapter(document.getElementById("toile"));
     const ecran = new EcranProjection();
-    const source = await SuiviElection.choisir();
+    // Spectateur : sur l'ordinateur de l'organisateur, le tableau de bord reste l'hôte du réseau.
+    const source = await SuiviElection.choisir({ reseau: "spectateur" });
     source.demarrer((situation) => situation && ecran.afficher(situation));
   }
 

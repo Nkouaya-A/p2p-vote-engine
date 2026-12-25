@@ -8,6 +8,8 @@ Un test par besoin fonctionnel (BF01 à BF38). Chaque membre écrit les tests de
 
 Les tests automatiques de chaque module sont dans `tests/*.html` : ouvrir la page, le titre de l'onglet indique ✓ ou ✗.
 
+« ✓ PC auto » : vérifié le 25/12 par un parcours automatique dans Chromium (4 appareils simulés, PeerJS simulé). Il ne remplace pas l'essai sur de vrais téléphones.
+
 ---
 
 ## Adriana · Stockage et algorithmes
@@ -17,13 +19,16 @@ Tests automatiques : `stockage.html`, `empreinte.html`, `qrcode.html`, `reprise.
 | BF | Action | Résultat attendu | Résultat obtenu |
 |---|---|---|---|
 | BF05 | Imprimer la planche de cartes et scanner 5 cartes avec 5 téléphones différents | Chaque téléphone ouvre le site sur la bonne élection | |
-| BF07 | L'organisateur télécharge le fichier `evote-<id>.cle` | Le fichier s'ouvre dans un éditeur sans montrer aucune clé lisible | |
-| BF08 | Sur un 2e appareil : charger le fichier de clé, puis scanner la carte organisateur | L'appareil est reconnu comme organisateur ; avec une autre carte : « La carte organisateur n'ouvre pas ce fichier. » | |
+| BF07 | Sur « Votre élection est créée », cliquer « Télécharger le fichier de clé » | Le fichier `evote-<id>.cle` s'ouvre dans un éditeur sans montrer aucune clé lisible | ✓ PC auto |
+| BF08 | Sur un 2e appareil : scanner la carte organisateur, puis choisir le fichier de clé | « Reprendre la main » s'ouvre, l'adresse ne garde pas le secret ; l'appareil est reconnu et le tableau de bord s'ouvre | ✓ PC auto |
+| BF08 | Même essai avec un autre fichier, ou une autre carte | « Ce fichier n'est pas un fichier de clé E-vote. » ou « La carte organisateur n'ouvre pas ce fichier. » | ✓ PC auto (autre fichier) |
+| BF08 | Rouvrir `index.html` sur l'appareil de l'organisateur | Le tableau de bord (ou les résultats) s'ouvre sans rien demander | ✓ PC auto |
 | BF18 | Voter, puis noter le code du reçu | Un code de 16 caractères (XXXX-XXXX-XXXX-XXXX) s'affiche | |
 | BF19 | Voter avec le Wi-Fi coupé, puis le rallumer | L'écran passe seul de « en attente » à « ✓ Votre vote a été compté » | |
 | BF24 | Rafraîchir la page à chaque étape (carte scannée, vote envoyé, scrutin clos) | On revient sur le même écran, rien n'est perdu | |
-| BF24 | Exporter le procès-verbal | Les clés et les tampons sont effacés ; les résultats restent consultables | |
-| BF29 | Dépouiller une élection d'essai (votes connus à l'avance) | Totaux, pourcentages, blancs, nuls, abstentions et gagnant exacts | |
+| BF24 | Exporter le procès-verbal (JSON ou impression) | Message « les clés de l'élection et les tampons ont été effacés » ; les résultats restent consultables | ✓ PC auto |
+| BF29 | Dépouiller une élection d'essai (votes connus à l'avance) | Totaux, pourcentages, blancs, nuls, abstentions et gagnant exacts | ✓ (`chaine-complete.html`) |
+| BF29 | Clôturer : chaque appareil ouvert sur En direct ou Résultats dépouille seul | Le résultat apparaît en quelques secondes, le même partout ; un bulletin arrivé en retard est recompté | ✓ PC auto, ✓ `reseau-node` |
 ---
 
 ## Titi · Réseau de témoins
@@ -44,7 +49,8 @@ Test automatique, hors navigateur : `node tests/reseau-node/scenario.js`. Essai 
 | BF26 | Comparer les empreintes après la clôture | Elles sont identiques partout | ✓ PC |
 | BF10, BF27 | Regarder le nombre de témoins et de bulletins | Les chiffres suivent les arrivées et les votes | |
 | BF35, BF36 | Rattacher une élection, annuler une carte | Les électeurs le reçoivent ; la carte annulée est refusée | |
-| BF09 | Appairer un second appareil de l'organisateur | Même symbole sur les deux écrans, puis transfert | |
+| BF09 | Appairer un second appareil de l'organisateur | Même symbole sur les deux écrans, puis transfert | ✓ `reseau-node`, ✓ PC auto |
+| BF09 | L'hôte change d'appareil pendant le vote | Les électeurs se relient seuls au nouvel hôte (nouvel essai toutes les 5 s) et reçoivent la clôture | ✓ PC auto |
 | BF33 | Rejoindre en spectateur | Il voit le registre et ne peut pas voter | |
 
 ---
@@ -78,3 +84,53 @@ Tests automatiques : `electeur.html` (et `verification.html` pour le reçu). Les
 | — | Rafraîchir la page à chaque écran du parcours | On revient au même écran, rien n'est perdu | |
 | — | Parcours complet : scan, vérification, vote, reçu, chrono | Moins de 30 secondes, sans jamais être perdu | |
 | — | Refaire le parcours sur chaque téléphone listé dans `telephones.md` | Affichage correct (pas de texte coupé, boutons atteignables au pouce) | |
+
+---
+
+## Arnold · Sécurité, cartes et fiche
+
+Tests automatiques : `securite.html` (sécurité et cartes), `chaine-complete.html`.
+
+| BF | Action | Résultat attendu | Résultat obtenu |
+|---|---|---|---|
+| BF03 | Créer une élection | Identifiant de 10 caractères, deux paires de clés | ✓ (`securite.html`) |
+| BF05 | Imprimer la planche, scanner une carte | Le lien ouvre la bonne élection ; les 3 tampons sont lus | |
+| BF06 | Modifier un caractère de la fiche reçue | La fiche est refusée (« carte illisible ») | ✓ (`securite.html`) |
+| BF17 | Voter | Le bulletin est scellé (RSA-OAEP) et tamponné (ECDSA) | ✓ (`securite.html`) |
+| BF22 | Envoyer un bulletin modifié, d'une carte annulée, en double ou après la clôture | Refusé, avec la bonne raison | ✓ (`securite.html`, `registre.html`) |
+| BF23 | Deux bulletins de la même carte en même temps | Tous les appareils gardent le même | ✓ (`registre.html`, `reseau-node`) |
+| BF28 | Clôturer | L'ordre de clôture est signé ; un ordre signé par un autre est ignoré | ✓ (`securite.html`, `reseau-node`) |
+| BF35, BF36 | Rattacher une élection ; annuler une carte perdue | Le code de rattachement marche ; la carte annulée est refusée partout | ✓ (`securite.html`, `reseau-node`) |
+
+---
+
+## Hélène · Parcours organisateur
+
+Écrans : `organisateur-assistant`, `organisateur-carte-organisateur`, `organisateur-cartes`, `organisateur-tableau-de-bord`, `organisateur-gerer-cartes`, `organisateur-appairage`, `organisateur-reprendre`. Démo du tableau de bord : `?demo=1`.
+
+| BF | Action | Résultat attendu | Résultat obtenu |
+|---|---|---|---|
+| BF01, BF02 | Créer une élection de chaque type (unique, plusieurs, pondéré) avec l'assistant | L'aperçu suit la saisie ; la fiche a le bon type et la bonne règle | |
+| BF04 | Importer une liste d'électeurs (CSV avec doublons) | Le nombre d'électeurs est juste, les doublons sont signalés | |
+| BF05 | Imprimer les cartes de vote | Planches A4 à découper, 8 cartes par page, réserve à la fin | |
+| BF07 | Télécharger la carte organisateur et le fichier de clé | PDF de la carte ; fichier `evote-<id>.cle` | ✓ PC auto (fichier) |
+| BF09 | Tableau de bord → « Piloter depuis un autre appareil » | Un code de 6 caractères et son QR, valables 2 minutes ; scanné, le même symbole s'affiche sur les deux écrans | ✓ PC auto |
+| BF10 | Ouvrir le vote, voter avec un téléphone | La participation et le graphique suivent les votes | ✓ PC auto |
+| BF12 | Maintenir « Clôturer », puis confirmer | Le vote est clos partout ; le bouton mène au dépouillement | ✓ PC auto |
+| BF35 | Gérer les cartes → partager le code de rattachement | L'autre organisateur rattache son élection | |
+| BF36 | Gérer les cartes → annuler une carte perdue | La carte est refusée partout | |
+
+---
+
+## Bryan · En direct, projection, résultats et procès-verbal
+
+Tests automatiques : `resultats.html`. Démo de chaque écran : `?demo=avant`, `ouvert`, `depouillement`, `resultats`, `film`.
+
+| BF | Action | Résultat attendu | Résultat obtenu |
+|---|---|---|---|
+| BF19 | Après le vote, rester sur En direct | Participation, témoins et « ✓ Votre vote a été compté » | ✓ PC auto |
+| BF30 | Clôturer pendant qu'un électeur est sur En direct | Le dépouillement s'anime bulletin par bulletin, puis le gagnant s'affiche | ✓ PC auto |
+| BF30 | Ouvrir Résultats (organisateur) | Graphique Chart.js, détail par candidat, égalité signalée | |
+| BF31 | Exporter le procès-verbal en JSON, puis l'imprimer en PDF | Chiffres identiques à l'écran ; annexe des empreintes | ✓ PC auto (JSON) |
+| BF32 | Lancer la projection sur un grand écran | QR pour suivre, compte à rebours, puis dépouillement et résultat | |
+| BF34 | Ajouter `?langue=en` | Tous les textes sont en anglais | |

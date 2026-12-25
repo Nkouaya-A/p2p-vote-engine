@@ -27,10 +27,7 @@
   };
   const avecHeure = (ms, avec, sans) => (ms ? Textes.t(avec, { heure: heure(ms) }) : sans);
 
-  const ICONES = {
-    horloge: '<svg viewBox="0 0 24 24" width="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>',
-    drapeau: '<svg viewBox="0 0 24 24" width="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>',
-  };
+  const ICONES = { horloge: IconeSVG.HORLOGE, drapeau: IconeSVG.DRAPEAU }; // dessins fixes (electeur-textes.js)
 
   const suivre = { texte: "Suivre l'élection", page: "en-direct", avecId: true, bleu: true };
   const accueil = { texte: "Retour à l'accueil", page: "accueil" };
@@ -118,7 +115,7 @@
 
   // ---------- Dessin ----------
   const icone = $("icone");
-  if (ICONES[c.icone]) icone.innerHTML = ICONES[c.icone]; // dessins fixes écrits ci-dessus, jamais du texte reçu
+  if (ICONES[c.icone]) icone.replaceChildren(IconeSVG.creer(ICONES[c.icone]));
   else icone.textContent = c.icone;
   $("halo").classList.add(c.ton);
   $("titre-cas").textContent = Textes.t(c.titre);

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FCF9F4">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../js/interface/navigation.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/charte.css">
+  <link rel="stylesheet" href="../css/organisateur.css">
+  <title>E-vote · Piloter depuis un autre appareil</title>
+</head>
+<body>
+  <!-- Organisateur · Piloter depuis un autre appareil (BF09)
+       Ancien appareil : ?e=<id> (bouton du tableau de bord) → montre un code et son QR, valables 2 minutes.
+       Nouvel appareil : en scannant ce QR (?code=…), ou en tapant le code. Les deux écrans comparent un symbole. -->
+  <header class="ev-barre-superieure">
+    <a class="ev-marque" href="../index.html">E-vote</a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="ev-contexte" id="contexte"></span>
+    </div>
+  </header>
+
+  <main class="ev-centre ev-appairage">
+    <p class="ev-surtitre mb-1">Piloter depuis un autre appareil</p>
+
+    <!-- Ancien appareil : le code à scanner -->
+    <section class="ev-etape-appairage" id="etape-code" hidden>
+      <h1 class="ev-titre-xl">Scannez ce code avec le nouvel appareil</h1>
+      <p class="ev-corps ev-doux mt-2 ev-introduction">Ouvrez l'appareil photo du téléphone ou de l'ordinateur qui doit prendre le relais. Vous pouvez aussi taper le code sur la page « Piloter depuis un autre appareil ».</p>
+      <div class="ev-qr ev-qr-appairage mt-3" id="qr-appairage"></div>
+      <p class="ev-code-appairage mt-3 mb-1" id="code-appairage" aria-live="polite"></p>
+      <p class="ev-petit ev-doux m-0" id="validite">Valable 2 minutes.</p>
+    </section>
+
+    <!-- Nouvel appareil : saisir le code -->
+    <section class="ev-etape-appairage" id="etape-saisie" hidden>
+      <h1 class="ev-titre-xl">Prendre le relais d'un autre appareil</h1>
+      <p class="ev-corps ev-doux mt-2 ev-introduction">Sur l'appareil qui pilote l'élection, ouvrez le tableau de bord puis « Piloter depuis un autre appareil ». Scannez le QR code affiché, ou tapez son code ici.</p>
+      <form class="ev-formulaire-appairage mt-3" id="formulaire-code" novalidate>
+        <div class="ev-champ">
+          <label for="saisie-code">Code affiché sur l'autre appareil</label>
+          <input class="form-control ev-saisie-code" id="saisie-code" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX">
+        </div>
+        <button class="ev-bouton ev-bouton-voter w-100 mt-3" type="submit" id="relier" disabled>Se relier</button>
+      </form>
+    </section>
+
+    <!-- Les deux appareils : comparer le symbole -->
+    <section class="ev-etape-appairage" id="etape-symbole" hidden>
+      <h1 class="ev-titre-xl">Le même symbole s'affiche-t-il sur les deux écrans&nbsp;?</h1>
+      <p class="ev-symbole-appairage mt-3" id="symbole" aria-live="polite"></p>
+      <p class="ev-corps ev-doux mt-2 ev-introduction">Comparez avec l'autre appareil. Les clés de l'élection ne passent que si vous confirmez des deux côtés.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+        <button class="ev-bouton ev-bouton-voter" type="button" id="identique">Oui, c'est le même</button>
+        <button class="ev-bouton ev-bouton-contour" type="button" id="different">Non, il est différent</button>
+      </div>
+      <p class="ev-petit ev-doux mt-3 mb-0" id="attente-autre" hidden>Confirmé ici. En attente de l'autre appareil…</p>
+    </section>
+
+    <!-- Fin -->
+    <section class="ev-etape-appairage" id="etape-fin" hidden>
+      <div class="ev-halo-succes mx-auto" aria-hidden="true"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+      <h1 class="ev-titre-xl mt-4" id="fin-titre">Transfert terminé</h1>
+      <p class="ev-corps ev-doux mt-2 ev-introduction" id="fin-texte"></p>
+      <a class="ev-bouton ev-bouton-voter mt-3" id="fin-lien" href="#" hidden>Ouvrir le tableau de bord</a>
+    </section>
+
+    <!-- Erreur -->
+    <section class="ev-etape-appairage" id="etape-erreur" hidden>
+      <h1 class="ev-titre-xl">Le transfert n'a pas eu lieu</h1>
+      <p class="ev-corps ev-erreur mt-2 ev-introduction" id="erreur-texte" role="alert"></p>
+      <button class="ev-bouton ev-bouton-voter mt-3" type="button" id="recommencer">Recommencer</button>
+    </section>
+
+    <a class="ev-lien-suite mt-4" id="retour" href="#" hidden>←&nbsp;&nbsp;Retour au tableau de bord</a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="../js/stockage.js"></script>
+  <script src="../js/securite.js"></script>
+  <script src="../js/cartes.js"></script>
+  <script src="../js/empreinte.js"></script>
+  <script src="../js/registre.js"></script>
+  <script src="../js/reseau.js"></script>
+  <script src="../js/qrcode.js"></script>
+  <script src="../js/cle-organisateur.js"></script>
+  <script src="../js/interface/organisateur.js"></script>
+  <script src="../js/interface/appairage.js"></script>
+</body>
+</html>

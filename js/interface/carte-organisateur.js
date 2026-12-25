@@ -22,6 +22,11 @@ class EcranCarteOrganisateur {
     document.getElementById("contexte").textContent = fiche.titre;
     document.getElementById("carte-titre").textContent = fiche.titre;
     QRVisuel.placer(document.getElementById("carte-qr"), cles.carteOrganisateur.lien, "QR code de la carte organisateur");
+    // Fichier de clé (BF07) : fait à la création. Une élection créée avant le 25/12 n'en a pas.
+    const fichier = cles.fichierCle;
+    document.getElementById("fichier-cle").hidden = !fichier;
+    document.getElementById("fichier-cle-aide").hidden = !fichier;
+    if (fichier) document.getElementById("fichier-cle-nom").textContent = fichier.nom;
   }
 
   ecouter() {
@@ -29,6 +34,7 @@ class EcranCarteOrganisateur {
     const ouvrir = () => Navigateur.ouvrirDocument("carte-organisateur", this.dossier.id);
     document.getElementById("telecharger").addEventListener("click", ouvrir);
     document.getElementById("imprimer").addEventListener("click", ouvrir);
+    document.getElementById("fichier-cle").addEventListener("click", () => CleOrganisateur.telecharger(this.dossier.cles.fichierCle));
 
     // On ne passe à la suite qu'après avoir confirmé que la carte est rangée.
     this.caseLieuSur.addEventListener("change", () => this.lienSuite.setAttribute("aria-disabled", String(!this.caseLieuSur.checked)));

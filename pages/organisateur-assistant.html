@@ -18,65 +18,72 @@
   <!-- Maquette Figma : Organisateur · 1 à 4 · Assistant de création (BF01, BF02, BF04, BF36) -->
   <header class="ev-barre-superieure">
     <a class="ev-marque" href="../index.html">E-vote</a>
-    <span class="ev-contexte">Nouvelle élection</span>
+    <span class="d-flex align-items-center"><span class="ev-contexte">Nouvelle élection</span>
+    <button class="ev-bouton-aide" type="button" aria-label="Aide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button></span>
   </header>
 
   <main class="ev-assistant">
     <form class="ev-assistant-formulaire" id="formulaire" novalidate>
       <div class="ev-assistant-contenu">
         <ol class="ev-etapes list-unstyled p-0">
-          <li class="ev-etape" data-etape="1"><span class="ev-etape-numero"><span class="ev-etape-chiffre">1</span><span class="ev-etape-coche">✓</span></span>Élection</li>
+          <li class="ev-etape" data-etape="1"><span class="ev-etape-numero"><span class="ev-etape-chiffre">1</span><span class="ev-etape-coche">✓</span></span>La question</li>
           <li class="ev-etape-trait" aria-hidden="true"></li>
-          <li class="ev-etape" data-etape="2"><span class="ev-etape-numero"><span class="ev-etape-chiffre">2</span><span class="ev-etape-coche">✓</span></span>Candidats</li>
+          <li class="ev-etape" data-etape="2"><span class="ev-etape-numero"><span class="ev-etape-chiffre">2</span><span class="ev-etape-coche">✓</span></span>Les candidats</li>
           <li class="ev-etape-trait" aria-hidden="true"></li>
-          <li class="ev-etape" data-etape="3"><span class="ev-etape-numero"><span class="ev-etape-chiffre">3</span><span class="ev-etape-coche">✓</span></span>Électeurs</li>
+          <li class="ev-etape" data-etape="3"><span class="ev-etape-numero"><span class="ev-etape-chiffre">3</span><span class="ev-etape-coche">✓</span></span>Les électeurs</li>
           <li class="ev-etape-trait" aria-hidden="true"></li>
-          <li class="ev-etape" data-etape="4"><span class="ev-etape-numero"><span class="ev-etape-chiffre">4</span><span class="ev-etape-coche">✓</span></span>Lancement</li>
+          <li class="ev-etape" data-etape="4"><span class="ev-etape-numero"><span class="ev-etape-chiffre">4</span><span class="ev-etape-coche">✓</span></span>L'heure de fin</li>
         </ol>
 
         <!-- Étape 1 : l'élection -->
         <section data-section="1">
-          <h1 class="ev-titre-xl mb-4">Votre élection</h1>
+          <p class="ev-surtitre mb-1">Étape 1 sur 4</p>
+          <h1 class="ev-titre-xl mb-2">Quelle est la question posée ?</h1>
+          <p class="ev-doux mb-4">Donnez un nom à l'élection et formulez la question telle que les électeurs la verront.</p>
           <div class="ev-champ">
             <label for="titre">Nom de l'élection</label>
             <input class="form-control" id="titre" type="text" maxlength="80" placeholder="Élection BDE 2027" autocomplete="off">
-            <span class="ev-aide" data-aide="Affiché en haut du bulletin">Affiché en haut du bulletin</span>
+            <span class="ev-aide" data-aide="Visible par tous les électeurs">Visible par tous les électeurs</span>
           </div>
           <div class="ev-champ">
             <label for="question">Question posée</label>
             <input class="form-control" id="question" type="text" maxlength="160" placeholder="Qui doit présider le BDE ?" autocomplete="off">
-            <span class="ev-aide" data-aide="La question lue par les électeurs">La question lue par les électeurs</span>
+            <span class="ev-aide" data-aide="Une phrase courte et claire">Une phrase courte et claire</span>
           </div>
           <fieldset class="mt-4">
             <legend class="ev-legende">Type de vote</legend>
             <div class="ev-choix">
-              <label class="ev-choix-carte"><input type="radio" name="type" value="unique"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Un seul choix</span><span class="ev-petit ev-doux">Une voix par électeur</span></label>
-              <label class="ev-choix-carte"><input type="radio" name="type" value="plusieurs"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Plusieurs choix</span><span class="ev-petit ev-doux">Cocher plusieurs candidats</span></label>
-              <label class="ev-choix-carte"><input type="radio" name="type" value="pondere"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Vote pondéré</span><span class="ev-petit ev-doux">Répartir des points</span></label>
+              <label class="ev-choix-carte"><input type="radio" name="type" value="unique"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Un seul choix</span><span class="ev-petit ev-doux">Chaque électeur choisit une seule option</span></label>
+              <label class="ev-choix-carte"><input type="radio" name="type" value="plusieurs"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Plusieurs choix</span><span class="ev-petit ev-doux">L'électeur peut cocher plusieurs options</span></label>
+              <label class="ev-choix-carte"><input type="radio" name="type" value="pondere"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Vote pondéré</span><span class="ev-petit ev-doux">Chaque voix a un poids défini</span></label>
             </div>
           </fieldset>
         </section>
 
         <!-- Étape 2 : les candidats -->
         <section data-section="2" hidden>
-          <h1 class="ev-titre-xl mb-4">Les candidats</h1>
+          <p class="ev-surtitre mb-1">Étape 2 sur 4</p>
+          <h1 class="ev-titre-xl mb-2">Qui sont les candidats ?</h1>
+          <p class="ev-doux mb-4">Ajoutez les candidats ou les options dans l'ordre où ils apparaîtront sur le bulletin.</p>
           <div id="candidats"></div>
           <button class="ev-ajouter" type="button" id="ajouter-candidat">+ Ajouter un candidat</button>
           <p class="ev-petit ev-erreur mt-2 mb-0" id="erreur-candidats" role="alert" hidden>Indiquez au moins deux candidats</p>
           <div class="ev-interrupteur form-check form-switch">
             <input class="form-check-input" type="checkbox" role="switch" id="vote-blanc">
-            <label for="vote-blanc"><span class="ev-gras d-block">Autoriser le vote blanc</span><span class="ev-petit ev-doux">Ajoute une option « Vote blanc » au bulletin</span></label>
+            <label for="vote-blanc"><span class="ev-gras d-block">Proposer le vote blanc</span><span class="ev-petit ev-doux">Il sera compté séparément dans les résultats</span></label>
           </div>
         </section>
 
         <!-- Étape 3 : les électeurs -->
         <section data-section="3" hidden>
-          <h1 class="ev-titre-xl mb-4">Les électeurs</h1>
+          <p class="ev-surtitre mb-1">Étape 3 sur 4</p>
+          <h1 class="ev-titre-xl mb-2">Qui peut voter ?</h1>
+          <p class="ev-doux mb-4">Chaque électeur recevra une carte de vote personnelle à scanner.</p>
           <fieldset class="ev-bloc">
-            <legend class="ev-legende">Comment les compter ?</legend>
+            <legend class="visually-hidden">Comment les compter ?</legend>
             <div class="ev-choix">
-              <label class="ev-choix-carte"><input type="radio" name="source" value="liste"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Importer une liste</span><span class="ev-petit ev-doux">Fichier .csv ou .txt</span></label>
-              <label class="ev-choix-carte"><input type="radio" name="source" value="nombre"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Saisir un nombre</span><span class="ev-petit ev-doux">Sans liste</span></label>
+              <label class="ev-choix-carte"><input type="radio" name="source" value="liste"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Importer une liste</span><span class="ev-petit ev-doux">Fichier .csv ou .txt fourni par votre organisation</span></label>
+              <label class="ev-choix-carte"><input type="radio" name="source" value="nombre"><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Indiquer un nombre</span><span class="ev-petit ev-doux">Vous donnez seulement le nombre d'électeurs</span></label>
               <label class="ev-choix-carte"><input type="radio" name="source" value="autre-election" disabled><span class="ev-rond" aria-hidden="true">✓</span><span class="ev-gras">Autre élection</span><span class="ev-petit ev-doux">Bientôt disponible</span></label>
             </div>
           </fieldset>
@@ -96,24 +103,27 @@
             </div>
           </div>
           <div class="ev-bloc ev-ligne-reglage">
-            <div><div class="ev-gras">Cartes de réserve</div><div class="ev-petit ev-doux">En cas de carte perdue ou abîmée</div></div>
+            <div><div class="ev-gras">Cartes de réserve</div><div class="ev-petit ev-doux">Pour remplacer une carte perdue pendant le vote</div></div>
             <div class="ev-compteur">
               <button type="button" id="reserve-moins" aria-label="Une carte de réserve en moins">−</button>
               <output id="reserve"></output>
               <button type="button" id="reserve-plus" aria-label="Une carte de réserve en plus">+</button>
             </div>
           </div>
+          <p class="ev-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Les cartes sont mélangées avant la distribution : personne, pas même vous, ne saura qui a reçu quelle carte. Le vote reste secret.</span></p>
         </section>
 
         <!-- Étape 4 : récapitulatif et fin du vote -->
         <section data-section="4" hidden>
-          <h1 class="ev-titre-xl mb-4">Tout est prêt ?</h1>
-          <dl class="ev-recap ev-bloc" id="recap"></dl>
-          <div class="ev-bloc row g-3">
-            <div class="col-7 ev-champ"><label for="date">Date de fin</label><input class="form-control" id="date" type="date"></div>
-            <div class="col-5 ev-champ m-0"><label for="heure-fin">Heure de fin</label><input class="form-control" id="heure-fin" type="time"></div>
+          <p class="ev-surtitre mb-1">Étape 4 sur 4</p>
+          <h1 class="ev-titre-xl mb-2">Quand le vote se termine-t-il ?</h1>
+          <p class="ev-doux mb-4">À l'heure de fin, le vote se clôture tout seul et les résultats s'affichent.</p>
+          <div class="row g-3 mb-3">
+            <div class="col-7 ev-champ m-0"><label for="date">Date du vote</label><input class="form-control" id="date" type="date"></div>
+            <div class="col-5 ev-champ m-0"><label for="heure-fin">Fin du vote</label><input class="form-control" id="heure-fin" type="time"></div>
           </div>
-          <p class="ev-petit ev-erreur mt-2 mb-0" id="erreur-fin" role="alert" hidden>Choisissez une fin de vote dans le futur</p>
+          <p class="ev-petit ev-erreur mb-3" id="erreur-fin" role="alert" hidden>Choisissez une fin de vote dans le futur</p>
+          <dl class="ev-recap ev-bloc" id="recap"></dl>
         </section>
       </div>
 
@@ -128,9 +138,13 @@
 
       <div class="ev-telephone" id="apercu-telephone">
         <div class="ev-entete"><span class="ev-marque">E-vote</span></div>
+        <div class="ev-progression-apercu" aria-hidden="true"><span class="est-actif"></span><span></span><span></span></div>
         <p class="ev-surtitre mb-0" id="apercu-election"></p>
         <p class="ev-titre-apercu" id="apercu-question"></p>
-        <p class="ev-petit ev-doux" id="apercu-attente">Vos candidats apparaîtront ici</p>
+        <div id="apercu-attente">
+          <div class="ev-carte-candidat est-attente"><span class="ev-avatar est-vide" aria-hidden="true">1</span><span><span class="ev-gras d-block">Candidat 1</span><span class="ev-petit ev-doux">Ajouté à l'étape suivante</span></span><span class="ev-rond-vide" aria-hidden="true"></span></div>
+          <div class="ev-carte-candidat est-attente"><span class="ev-avatar est-vide" aria-hidden="true">2</span><span><span class="ev-gras d-block">Candidat 2</span><span class="ev-petit ev-doux">Ajouté à l'étape suivante</span></span><span class="ev-rond-vide" aria-hidden="true"></span></div>
+        </div>
         <div id="apercu-choix"></div>
         <div class="ev-carte-candidat" id="apercu-blanc">
           <span class="ev-avatar est-blanc" aria-hidden="true">–</span>
@@ -162,7 +176,7 @@
         <input class="ev-saisie-discrete est-nom" data-saisie="nom" type="text" maxlength="60" placeholder="Nom du candidat" autocomplete="off">
         <input class="ev-saisie-discrete est-liste" data-saisie="liste" type="text" maxlength="60" placeholder="Liste ou slogan (facultatif)" autocomplete="off">
       </span>
-      <button class="ev-bouton-icone" type="button" data-supprimer aria-label="Supprimer ce candidat">×</button>
+      <button class="ev-bouton-icone" type="button" data-supprimer aria-label="Supprimer ce candidat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
     </div>
   </template>
 

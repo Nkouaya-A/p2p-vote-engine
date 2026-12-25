@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FCF9F4">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../js/interface/navigation.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Manrope:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/charte.css">
+  <link rel="stylesheet" href="../css/organisateur.css">
+  <title>E-vote · Gérer les cartes</title>
+</head>
+<body>
+  <!-- Maquette Figma : Organisateur · Gérer les cartes (BF35, BF36) -->
+  <header class="ev-barre-superieure">
+    <a class="ev-marque" href="../index.html">E-vote</a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="ev-contexte" id="contexte"></span>
+      <button class="ev-bouton-aide" type="button" aria-label="Aide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <main class="ev-tableau ev-gestion-cartes">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+      <div>
+        <p class="ev-surtitre mb-1">Cartes de vote</p>
+        <div class="d-flex align-items-center gap-3">
+          <h1 class="ev-titre-xl" id="titre"></h1>
+          <span class="ev-pastille" id="etat"></span>
+        </div>
+      </div>
+      <a class="ev-bouton ev-bouton-contour" id="retour" href="#">Retour au tableau de bord</a>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <section class="ev-carte">
+          <h2 class="ev-gras">Partager ces cartes</h2>
+          <p class="ev-petit ev-doux mt-2">Une autre élection a lieu en même temps ? Son organisateur scanne ce code : vos électeurs voteront pour les deux avec la même carte.</p>
+          <div id="bloc-partage">
+            <div class="d-flex align-items-center gap-3">
+              <div class="ev-qr ev-qr-rattachement" id="qr-rattachement"></div>
+              <div>
+                <p class="ev-surtitre mb-1">Code de rattachement</p>
+                <p class="ev-code-rattachement m-0" id="code-rattachement"></p>
+                <span class="ev-pastille est-attention mt-2" id="places"></span>
+              </div>
+            </div>
+            <p class="ev-petit ev-doux mt-3 mb-0">Valable jusqu'à l'ouverture du vote. Ensuite, plus aucune élection ne peut s'ajouter.</p>
+          </div>
+          <p class="ev-petit ev-doux m-0" id="partage-ferme" hidden>Le vote est ouvert : plus aucune élection ne peut s'ajouter.</p>
+        </section>
+      </div>
+
+      <div class="col-lg-4">
+        <section class="ev-carte">
+          <h2 class="ev-gras">Élections rattachées</h2>
+          <p class="ev-petit ev-doux mt-2">Chaque élection utilise un tampon différent de la carte : on ne peut pas relier les votes entre elles.</p>
+          <ol class="ev-rattachees" id="rattachees"></ol>
+        </section>
+      </div>
+
+      <div class="col-lg-4">
+        <section class="ev-carte">
+          <h2 class="ev-gras">Une carte a été perdue ?</h2>
+          <p class="ev-petit ev-doux mt-2">Saisissez son code de secours. Elle sera refusée partout, dans toutes les élections rattachées.</p>
+          <form id="formulaire-annulation" novalidate>
+            <div class="ev-champ">
+              <label for="code-perdu">Code de secours de la carte perdue</label>
+              <input class="form-control" id="code-perdu" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="H3PW-7KDA">
+              <span class="ev-aide" data-aide="Indiqué par l'électeur, ou retrouvé sur la liste d'émargement." id="aide-code">Indiqué par l'électeur, ou retrouvé sur la liste d'émargement.</span>
+            </div>
+            <button class="ev-bouton ev-bouton-voter w-100 mt-3" type="submit" id="annuler" disabled>Annuler cette carte</button>
+          </form>
+          <p class="ev-note mt-3 est-succes" id="reserve-note"></p>
+        </section>
+      </div>
+    </div>
+
+    <p class="ev-petit ev-doux mt-4">Les cartes ne servent qu'aux élections rattachées. Après la dernière clôture, elles ne permettent plus que de consulter les résultats.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="../js/stockage.js"></script>
+  <script src="../js/securite.js"></script>
+  <script src="../js/cartes.js"></script>
+  <script src="../js/empreinte.js"></script>
+  <script src="../js/registre.js"></script>
+  <script src="../js/reseau.js"></script>
+  <script src="../js/qrcode.js"></script>
+  <script src="../js/interface/organisateur.js"></script>
+  <script src="../js/interface/gerer-cartes.js"></script>
+</body>
+</html>

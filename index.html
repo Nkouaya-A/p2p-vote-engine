@@ -7,22 +7,21 @@
   <title>E-vote</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="js/interface/navigation.js"></script>
-  <style>
-    /* Écran d'attente très bref, pendant le choix de la première page */
-    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #FCF9F4; }
-    [data-bs-theme="dark"] body { background: #0E1A2B; }
-    img { width: 56px; height: 56px; opacity: .9; }
-  </style>
+  <link rel="stylesheet" href="css/entree.css">
 </head>
 <body>
   <!--
     Point d'entrée d'E-vote (responsable : Bryan).
     Le lien imprimé sur chaque carte de vote ouvre cette page avec un # (#v=1&e=…) :
     elle redirige aussitôt vers l'écran de vérification de l'électeur, en gardant le #.
-    Sans #, elle ouvre l'accueil.
+    La carte organisateur (#v=1&org=…) mène à « Reprendre la main ». Sans #, l'écran où l'on en était, ou l'accueil.
   -->
-  <img src="assets/logo.svg" alt="E-vote">
+  <img class="entree-logo" src="assets/logo.svg" alt="E-vote">
   <noscript>E-vote a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur.</noscript>
-  <script>Navigation.routeInitiale();</script>
+  <script src="js/stockage.js"></script>
+  <script src="js/securite.js"></script>
+  <script src="js/cle-organisateur.js"></script>
+  <script src="js/reprise.js"></script>
+  <script src="js/interface/entree.js"></script>
 </body>
 </html>

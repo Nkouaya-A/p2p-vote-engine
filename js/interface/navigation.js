@@ -17,7 +17,8 @@
  *   Navigation.langue()                → "fr" (par défaut) ou "en"
  *   Navigation.changerLangue(langue)   → mémorise la langue
  *   Navigation.ancreContientCarte()    → true si l'adresse contient un lien de carte (#v=1&e=…)
- *   Navigation.routeInitiale()         → utilisée par index.html pour choisir le premier écran
+ *   Navigation.ancreContientCarteOrganisateur() → true pour la carte organisateur (#v=1&org=…&k=…)
+ *   Navigation.routeInitiale()         → utilisée par index.html (js/interface/entree.js) pour choisir le premier écran
  *
  * Seules les préférences d'affichage sont gardées dans le LocalStorage
  * (evote:theme, evote:langue). Toutes les autres données vont dans IndexedDB (voir js/stockage.js).
@@ -121,19 +122,55 @@ const Navigation = (() => {
     });
   }
 
+  function ancreContientCarteOrganisateur() {
+    const parametres = new URLSearchParams(location.hash.slice(1));
+    return parametres.has("v") && parametres.has("org") && parametres.has("k");
+  }
+
   /**
    * Choix du premier écran quand on ouvre index.html :
-   *  1. un lien de carte (#v=1&e=…)  → écran de vérification de l'électeur (le # est conservé) ;
-   *  2. sinon                        → accueil (ou la page de la charte tant que l'accueil n'existe pas).
-   * Plus tard (sprint 3, avec Adriana) : un organisateur reconnu ira directement à son tableau de bord.
+   *  1. un lien de carte de vote (#v=1&e=…)      → vérification de l'électeur (le # est conservé) ;
+   *  2. la carte organisateur (#v=1&org=…&k=…)   → reprendre la main (BF08, le # est conservé) ;
+   *  3. une élection déjà sur l'appareil         → l'écran où l'on en était (Reprise, BF24),
+   *     sauf si l'on vient d'une page du site (clic sur « E-vote ») ;
+   *     un organisateur n'y retourne que s'il est reconnu par sa clé (CleOrganisateur, BF08) ;
+   *  4. sinon                                    → accueil.
+   * Reprise et CleOrganisateur sont chargés par index.html ; sans eux, on va à l'accueil.
    */
   async function routeInitiale() {
     if (ancreContientCarte()) {
       aller("electeur-verification", { garderAncre: true, remplacer: true });
       return;
     }
+    if (ancreContientCarteOrganisateur()) {
+      aller("organisateur-reprendre", { garderAncre: true, remplacer: true });
+      return;
+    }
+    const reprise = await ecranDeReprise();
+    if (reprise) {
+      aller(reprise, { remplacer: true });
+      return;
+    }
     const accueilPret = await pageExiste("accueil");
     aller(accueilPret ? "accueil" : "charte", { remplacer: true });
+  }
+
+  async function ecranDeReprise() {
+    if (typeof Reprise === "undefined") return null;
+    // Clic sur « E-vote » depuis une page du site : on veut l'accueil, pas la reprise.
+    if (document.referrer && new URL(document.referrer).origin === location.origin) return null;
+    try {
+      const page = await Reprise.reprendre();
+      if (!page || !page.startsWith("organisateur-")) return page;
+      // Pages de l'organisateur : seulement si cet appareil détient sa clé (sinon, quelqu'un d'autre l'utilise).
+      const id = await Reprise.electionCourante();
+      const ligne = id ? await Stockage.lire("fiches", id) : null;
+      if (!ligne) return page === "organisateur-assistant" ? page : null; // création pas terminée
+      return (await CleOrganisateur.estOrganisateur(ligne.fiche)) ? page : null;
+    } catch (erreur) {
+      console.error("Reprise impossible :", erreur);
+      return null;
+    }
   }
 
   // Appliqué immédiatement au chargement du script.
@@ -156,6 +193,7 @@ const Navigation = (() => {
     langue,
     changerLangue,
     ancreContientCarte,
+    ancreContientCarteOrganisateur,
     routeInitiale,
   };
 })();

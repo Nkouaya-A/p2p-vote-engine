@@ -15,7 +15,7 @@
   <title>E-vote · Carte organisateur</title>
 </head>
 <body>
-  <!-- Maquette Figma : Organisateur · 5 · Carte organisateur (BF07) -->
+  <!-- Maquette Figma : Organisateur · 5 · Carte organisateur (BF07) · fichier de clé ajouté le 25/12 -->
   <header class="ev-barre-superieure">
     <a class="ev-marque" href="../index.html">E-vote</a>
     <div class="d-flex align-items-center gap-3">
@@ -42,7 +42,9 @@
     <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
       <button class="ev-bouton ev-bouton-voter" type="button" id="telecharger">Télécharger la carte (PDF)</button>
       <button class="ev-bouton ev-bouton-contour" type="button" id="imprimer">Imprimer</button>
+      <button class="ev-bouton ev-bouton-contour" type="button" id="fichier-cle">Télécharger le fichier de clé</button>
     </div>
+    <p class="ev-petit ev-doux mt-3 mb-0 ev-introduction" id="fichier-cle-aide">Le fichier <span id="fichier-cle-nom">evote.cle</span> est chiffré : seul, il ne sert à rien. Avec la carte, il permet de reprendre la main sur un autre appareil.</p>
 
     <label class="ev-case mt-4">
       <input type="checkbox" id="en-lieu-sur">
@@ -55,6 +57,7 @@
   <script src="../js/stockage.js"></script>
   <script src="../js/registre.js"></script>
   <script src="../js/qrcode.js"></script>
+  <script src="../js/cle-organisateur.js"></script>
   <script src="../js/interface/organisateur.js"></script>
   <script src="../js/interface/carte-organisateur.js"></script>
 </body>

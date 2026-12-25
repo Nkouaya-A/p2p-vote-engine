@@ -44,14 +44,29 @@ class Registre {
   }
 
   // Deux bulletins avec le même tampon : tous les téléphones gardent celui dont l'empreinte est la plus petite.
-  static async departager(idElection, bulletin) {
+  // Les appels passent un par un (file d'attente) : deux départages simultanés ne gardent jamais 2 bulletins.
+  static #file = Promise.resolve();
+
+  static departager(idElection, bulletin) {
+    const suite = Registre.#file.then(() => Registre.#departager(idElection, bulletin));
+    Registre.#file = suite.catch(() => {}); // une erreur ne bloque pas les départages suivants
+    return suite;
+  }
+
+  static async #departager(idElection, bulletin) {
     const empreinte = Empreinte.calculer(bulletin);
     const lignes = await Stockage.lireParIndex("bulletins", "idElection", idElection);
-    const ancienne = lignes.find((l) => l.bulletin.tampon === bulletin.tampon);
-    if (!ancienne) return { garde: (await Registre.ajouterBulletin(idElection, bulletin)).ajoute, empreinte };
-    if (Securite.departager(ancienne.empreinte, empreinte) === ancienne.empreinte) return { garde: false, empreinte };
-    await Stockage.supprimer("bulletins", ancienne.empreinte);
-    await Stockage.ecrire("bulletins", { empreinte, idElection, bulletin, recuLe: Date.now() });
+    const memeTampon = lignes.filter((l) => l.bulletin.tampon === bulletin.tampon);
+    if (memeTampon.length === 0) return { garde: (await Registre.ajouterBulletin(idElection, bulletin)).ajoute, empreinte };
+    if (memeTampon.some((l) => l.empreinte === empreinte)) return { garde: false, empreinte }; // déjà là
+    // Le gagnant parmi tous les bulletins de ce tampon (s'il en reste deux d'avant, on corrige aussi).
+    const gagnante = memeTampon.reduce((g, l) => Securite.departager(g, l.empreinte), empreinte);
+    const perdantes = memeTampon.map((l) => l.empreinte).filter((e) => e !== gagnante);
+    if (gagnante !== empreinte) {
+      if (perdantes.length) await Stockage.remplacer("bulletins", perdantes, memeTampon.find((l) => l.empreinte === gagnante));
+      return { garde: false, empreinte };
+    }
+    await Stockage.remplacer("bulletins", perdantes, { empreinte, idElection, bulletin, recuLe: Date.now() });
     return { garde: true, empreinte };
   }
 

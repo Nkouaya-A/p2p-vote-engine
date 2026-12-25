@@ -98,6 +98,7 @@ class Traduction {
 
       "pv.titre-document": "Procès-verbal",
       "pv.imprimer": "Imprimer ou enregistrer en PDF",
+      "pv.cles-effacees": "Procès-verbal exporté : les clés de l'élection et les tampons ont été effacés de cet appareil.",
       "pv.consigne": "Procès-verbal au format A4. Pour un PDF, choisissez « Enregistrer au format PDF » comme imprimante.",
       "pv.surtitre": "Procès-verbal de l'élection",
       "pv.question": "Question : « {question} »",
@@ -213,6 +214,7 @@ class Traduction {
 
       "pv.titre-document": "Official record",
       "pv.imprimer": "Print or save as PDF",
+      "pv.cles-effacees": "Report exported: the election keys and stamps have been erased from this device.",
       "pv.consigne": "A4 official record. To get a PDF, choose « Save as PDF » as the printer.",
       "pv.surtitre": "Official record of the election",
       "pv.question": "Question: « {question} »",

@@ -780,6 +780,7 @@
   function demarrerParticipation() {
     clearInterval(minuteurParticipation);
     minuteurParticipation = setInterval(async () => {
+      veiller();
       if (!peer || !registreDispo() || nombreTemoins() === 0) return;
       try {
         const votes = await Registre.compterBulletins(election);
@@ -788,6 +789,23 @@
         console.error("Réseau : participation non diffusée", erreur);
       }
     }, PERIODE_PARTICIPATION);
+  }
+
+  /**
+   * Plus aucun voisin (l'hôte est parti, puis revenu sur un autre appareil après un appairage) :
+   * on retente d'entrer par l'hôte, puis par les témoins connus. Ajouté le 25/12 (BF09, BF28).
+   */
+  let veilleEnCours = false;
+  async function veiller() {
+    if (veilleEnCours || !peer || peer.disconnected || role === "organisateur" || voisins.size > 0) return;
+    veilleEnCours = true;
+    try {
+      await entrer();
+    } catch {
+      /* personne pour l'instant : on réessaiera au prochain tour */
+    } finally {
+      veilleEnCours = false;
+    }
   }
 
   function nombreTemoins() {
