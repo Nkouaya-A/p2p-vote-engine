@@ -456,3 +456,36 @@ a.btn-continuer:hover {
   border-color: var(--ev-ocean);
   color: var(--ev-ocean);
 }
+
+
+/* ---------- Cas particuliers (maquettes « Erreur · … ») ---------- */
+.verif-halo.est-info { background: var(--ev-ocean-clair); }
+.verif-halo.est-info .verif-bouclier { background: var(--ev-ocean); }
+.verif-halo.est-neutre { background: var(--ev-progression-vide); }
+.verif-halo.est-neutre .verif-bouclier { background: #5b6478; color: #fff; }
+.cas-compte { display: flex; gap: 0.6rem; justify-content: center; margin: 1.25rem 0 1rem; }
+.cas-compte > div { flex: 1 1 0; max-width: 6.5rem; padding: 0.7rem 0.4rem; border: 1px solid var(--ev-bordure); border-radius: 1rem; background: var(--ev-surface); }
+.cas-compte strong { display: block; font-family: var(--ev-police-titre); font-size: 2rem; line-height: 1.1; color: var(--ev-ocean); }
+.cas-compte small { color: var(--ev-texte-doux); font-size: 0.75rem; }
+.cas-encadre { margin-top: 1.5rem; padding: 1rem 1.1rem; text-align: left; border: 1px solid var(--ev-bordure); border-radius: 1rem; background: var(--ev-surface); display: flex; flex-direction: column; gap: 0.85rem; }
+.cas-encadre strong { font-size: 0.95rem; }
+.cas-puces { list-style: none; margin: 1.5rem 0 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 0.9rem; }
+.cas-puces li { display: flex; gap: 0.7rem; align-items: flex-start; }
+.cas-puces strong { font-size: 0.95rem; }
+.cas-puce { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 0.7rem; font-weight: 700; }
+.cas-puces .est-succes .cas-puce { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+.cas-puces .est-attention .cas-puce { background: var(--ev-soleil-halo); color: #8a6a00; }
+.cas-pied { text-align: center; margin: 0; font-size: 0.85rem; }
+.cas-pied::before { content: "\1F512\00a0"; filter: grayscale(1); }
+a.btn-continuer.est-bleu { background: var(--ev-ocean); }
+a.btn-continuer.est-bleu:hover { background: var(--ev-ocean); filter: brightness(0.92); }
+
+/* ---------- Bandeau réseau : visible seulement en cas de problème (maquettes « Connexion interrompue ») ---------- */
+.ev-bandeau-reseau { align-items: flex-start; padding: 0.75rem 1rem; border-radius: 1rem; font-size: 0.8rem; }
+.ev-bandeau-reseau[hidden] { display: none; }
+.ev-bandeau-reseau strong { font-size: 0.95rem; }
+.ev-bandeau-reseau .ev-icone-bandeau { flex: none; margin-top: 2px; }
+
+/* ---------- Code de secours : erreur dans le champ ---------- */
+.champ-code.est-erreur { border-color: var(--ev-brique); }
+.ev-erreur-code { margin: 0.5rem 0 0; color: var(--ev-brique); font-size: 0.85rem; }

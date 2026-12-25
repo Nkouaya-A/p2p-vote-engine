@@ -32,11 +32,25 @@
           </svg>
         </button></span>
       </header>
+      <div class="ev-bandeau-reseau est-attention mb-3" id="bandeau-cas" hidden>
+        <svg class="ev-icone-bandeau" viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"/></svg>
+        <div><strong class="d-block"></strong><span class="ev-sous-bandeau"></span></div>
+      </div>
+      <div class="ev-progression mb-3" id="progression-cas" hidden><span></span><span></span><span></span></div>
       <section class="verif-centre text-center">
         <div class="verif-halo" id="halo"><div class="verif-bouclier" id="icone" aria-hidden="true">!</div></div>
         <h1 class="h3 mb-2" id="titre-cas"></h1>
-        <p class="detail" id="texte-cas"></p>
+        <p class="detail" id="sous-cas" hidden></p>
+        <div class="cas-compte" id="compte" role="timer" aria-live="off" hidden>
+          <div><strong id="heures">00</strong><small>heures</small></div>
+          <div><strong id="minutes">00</strong><small>minutes</small></div>
+          <div><strong id="secondes">00</strong><small>secondes</small></div>
+        </div>
+        <p class="detail" id="texte-cas" hidden></p>
+        <ul class="cas-puces" id="puces" hidden></ul>
+        <div class="cas-encadre" id="encadre" hidden></div>
       </section>
+      <p class="cas-pied detail" id="pied-cas" hidden></p>
       <div class="mt-auto pt-3 d-flex flex-column gap-2">
         <a class="btn-continuer w-100" id="action" href="accueil.html"></a>
         <a class="btn-secondaire w-100" id="autre" href="accueil.html" hidden></a>

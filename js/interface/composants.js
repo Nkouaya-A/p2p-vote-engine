@@ -16,7 +16,7 @@
  *   Composants.informer({ titre, texte, lignes, ok }) → Promise<void>
  *        Fenêtre d'information : un titre, un texte et une liste facultative de lignes.
  *   Composants.bandeauReseau(element, { idElection })
- *        Remplit « element » : témoins connectés, hors connexion, votes en attente d'envoi.
+ *        Bandeau jaune « Pas de connexion » ou « Connexion interrompue » ; caché quand tout va bien.
  *        Se met à jour tout seul. Renvoie { arreter() }.
  */
 class Composants {
@@ -152,15 +152,35 @@ class Composants {
   }
 
   // ---------- Bandeau réseau ----------
+  /**
+   * Caché tant que tout va bien. Visible, en jaune, seulement en cas de problème :
+   *   « Pas de connexion »        le téléphone est hors ligne (le vote part au retour du réseau)
+   *   « Connexion interrompue »   en ligne, mais aucun témoin joint depuis plus de 6 secondes
+   */
   static bandeauReseau(element, { idElection = null } = {}) {
-    element.classList.add("ev-bandeau-reseau");
+    element.classList.add("ev-bandeau-reseau", "est-attention");
     element.setAttribute("role", "status");
     element.setAttribute("aria-live", "polite");
-    const point = document.createElement("span");
-    point.className = "ev-point-reseau";
-    point.setAttribute("aria-hidden", "true");
-    const texte = document.createElement("span");
-    element.replaceChildren(point, texte);
+    element.hidden = true;
+    const NS = "http://www.w3.org/2000/svg";
+    const icone = document.createElementNS(NS, "svg");
+    icone.setAttribute("viewBox", "0 0 24 24");
+    icone.setAttribute("width", "22");
+    icone.setAttribute("fill", "none");
+    icone.setAttribute("stroke", "currentColor");
+    icone.setAttribute("stroke-width", "1.8");
+    icone.setAttribute("stroke-linecap", "round");
+    icone.setAttribute("aria-hidden", "true");
+    icone.classList.add("ev-icone-bandeau");
+    const trace = document.createElementNS(NS, "path");
+    trace.setAttribute("d", "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18");
+    icone.append(trace);
+    const bloc = document.createElement("div");
+    const titre = document.createElement("strong");
+    titre.className = "d-block";
+    const detail = document.createElement("span");
+    bloc.append(titre, detail);
+    element.replaceChildren(icone, bloc);
 
     let arrete = false;
     const debut = Date.now();
@@ -168,27 +188,17 @@ class Composants {
       if (arrete) return;
       const enLigne = navigator.onLine !== false;
       const temoins = typeof Reseau !== "undefined" ? Reseau.nombreTemoins() : 0;
-      let attente = 0;
-      if (idElection && typeof Registre !== "undefined") {
-        try {
-          attente = (await Registre.lireEnvois(idElection)).length;
-        } catch {
-          /* base indisponible : on n'affiche pas ce détail */
-        }
-      }
-      let etat = "est-succes";
-      let message = Composants.#pluriel(temoins, "Connecté · {n} témoin", "Connecté · {n} témoins");
       if (!enLigne) {
-        etat = "est-erreur";
-        message = Composants.#t("Hors connexion");
-      } else if (temoins === 0) {
-        etat = "est-attention";
-        message = Composants.#t(Date.now() - debut < 6000 ? "Connexion aux témoins…" : "Aucun témoin joint pour le moment");
+        titre.textContent = Composants.#t("Pas de connexion");
+        detail.textContent = Composants.#t("Votre vote est gardé sur ce téléphone. Envoi automatique dès le retour du réseau.");
+        element.hidden = false;
+      } else if (temoins === 0 && Date.now() - debut >= 6000) {
+        titre.textContent = Composants.#t("Connexion interrompue");
+        detail.textContent = Composants.#t("Votre vote est en sécurité sur ce téléphone. Reconnexion en cours…");
+        element.hidden = false;
+      } else {
+        element.hidden = true;
       }
-      if (attente > 0) message += Composants.#pluriel(attente, " · {n} vote en attente d'envoi", " · {n} votes en attente d'envoi");
-      element.classList.remove("est-succes", "est-attention", "est-erreur");
-      element.classList.add(etat);
-      texte.textContent = message;
     };
 
     if (typeof Reseau !== "undefined") Reseau.surEtat(afficher);

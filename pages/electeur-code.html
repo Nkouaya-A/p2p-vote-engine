@@ -33,7 +33,7 @@
         </button></span>
       </header>
       <section class="verif-centre text-center">
-        <div class="verif-halo">
+        <div class="verif-halo" id="halo-code">
           <div class="verif-bouclier">
             <svg viewBox="0 0 24 24" width="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="3" height="7" width="7" rx="1" />
@@ -43,18 +43,19 @@
             </svg>
           </div>
         </div>
-        <h1 class="h3">Saisissez votre code de secours</h1>
+        <h1 class="h3" id="titre-code">Saisissez votre code de secours</h1>
         <p class="detail">Il est inscrit sous le QR code de votre carte de vote.</p>
       </section>
 
       <form id="formulaire-code" class="d-flex flex-column flex-grow-1" novalidate>
         <label for="code" class="fw-semibold d-block mb-2">Code de secours</label>
         <input id="code" name="code" type="text" class="champ-code" placeholder="K7F2-9QXM" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="aide-code" />
+        <p id="erreur-code" class="ev-erreur-code" role="alert" hidden>Ce code ne correspond à aucune carte de cette élection. Vérifiez chaque caractère.</p>
         <p id="aide-code" class="detail small mt-2">8 caractères, le tiret est ajouté pour vous.</p>
         <p class="astuces">Astuce : les codes n'utilisent ni O ni 0, ni I ni 1. Aucune confusion possible.</p>
         <div class="mt-auto pt-3">
           <button type="submit" id="valider" class="btn-continuer w-100" disabled>Valider le code</button>
-          <p class="text-center mt-3 mb-0"><a class="lien-aide" href="accueil.html">Retour à l'accueil</a></p>
+          <p class="text-center mt-3 mb-0"><a class="lien-aide" id="lien-scan" href="accueil.html">Comment scanner ma carte ?</a></p>
         </div>
       </form>
     </main>
