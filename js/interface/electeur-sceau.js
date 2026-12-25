@@ -15,13 +15,19 @@
 
   const etat = document.getElementById("etat-envoi");
   const titre = document.getElementById("titre-sceau");
+  const garde = document.getElementById("garde-titre");
+  const puce = document.getElementById("puce-garde");
   const verifier = async () => {
     if (await Electeur.envoiEnAttente(id)) {
-      titre.textContent = Textes.t("Votre vote est enregistré sur ce téléphone");
-      etat.textContent = Textes.t("En attente d'envoi : il partira dès que vous retrouverez la connexion.");
+      titre.textContent = Textes.t("Votre vote est prêt à partir");
+      garde.textContent = Textes.t("Il partira dès que la connexion revient.");
+      etat.textContent = Textes.t("En attente d'envoi : il est gardé sur ce téléphone.");
+      puce.classList.replace("est-succes", "est-attention");
     } else {
-      titre.textContent = Textes.t("Votre vote est scellé");
-      etat.textContent = Textes.t("✓ Envoyé : un témoin a bien reçu votre bulletin.");
+      titre.textContent = Textes.t("Votre vote est enregistré");
+      garde.textContent = Textes.t("Il est gardé en lieu sûr.");
+      etat.textContent = Textes.t("Personne ne peut l'effacer.");
+      puce.classList.replace("est-attention", "est-succes");
     }
   };
   verifier();

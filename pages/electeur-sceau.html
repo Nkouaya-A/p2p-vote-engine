@@ -39,18 +39,16 @@
         <span class="etape active"></span>
       </div>
       <section class="verif-centre text-center">
-        <div class="verif-halo"><div class="verif-bouclier"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>
-        <h1 class="h3 mb-2" id="titre-sceau">Votre vote est scellé</h1>
-        <p class="detail" id="etat-envoi" aria-live="polite">Envoi aux témoins…</p>
+        <div class="verif-halo est-soleil"><div class="verif-bouclier"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>
+        <h1 class="h3 mb-2" id="titre-sceau">Votre vote est enregistré</h1>
       </section>
-      <section class="recu text-center mb-3" aria-labelledby="titre-recu">
-        <p class="detail mb-1" id="titre-recu">Votre code de reçu</p>
-        <p class="recu-code" id="code-recu">—</p>
-        <p class="detail small mb-0">Gardez-le : après la clôture, il permet de vérifier que votre bulletin figure bien dans le registre. Il ne révèle pas votre choix.</p>
-      </section>
+      <ul class="cas-puces" id="puces-sceau">
+        <li class="est-succes"><span class="cas-puce">✓</span><span><strong>Votre choix a été scellé.</strong><br /><small class="detail">Personne ne peut le lire.</small></span></li>
+        <li class="est-succes" id="puce-garde"><span class="cas-puce">✓</span><span><strong id="garde-titre">Il est gardé en lieu sûr.</strong><br /><small class="detail" id="etat-envoi" aria-live="polite">Personne ne peut l'effacer.</small></span></li>
+      </ul>
+      <p class="recu text-center mt-4 mb-0 detail small"><span>Votre code de reçu :</span> <strong class="recu-code d-inline" id="code-recu">—</strong></p>
       <div class="mt-auto pt-3 d-flex flex-column gap-2">
-        <a class="btn-continuer w-100" id="suivre" href="en-direct.html">Suivre le scrutin</a>
-        <a class="btn-secondaire w-100" href="electeur-mes-elections.html">Mes élections</a>
+        <a class="btn-continuer est-bleu w-100" id="suivre" href="en-direct.html">Suivre l'élection</a>
       </div>
     </main>
 

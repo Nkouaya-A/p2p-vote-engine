@@ -149,6 +149,16 @@ class Textes {
     "Vote en attente d'envoi": "Vote waiting to be sent",
     "Votre vote est gardé sur ce téléphone et partira dès le retour de la connexion. Vous pouvez fermer cette page : rouvrez E-vote plus tard.": "Your vote is kept on this phone and will be sent as soon as the connection is back. You can close this page and reopen E-vote later.",
     "Voir mon reçu": "See my receipt",
+    "Aucun candidat": "No candidate",
+    "Maintenir pour voter": "Hold to vote",
+    "Une fois scellé, votre vote ne pourra plus être modifié.": "Once sealed, your vote can no longer be changed.",
+    "Votre vote est enregistré": "Your vote is recorded",
+    "Votre choix a été scellé.": "Your choice has been sealed.",
+    "Personne ne peut le lire.": "No one can read it.",
+    "Il est gardé en lieu sûr.": "It is kept safe.",
+    "Personne ne peut l'effacer.": "No one can erase it.",
+    "Votre code de reçu :": "Your receipt code:",
+    "En attente d'envoi : il est gardé sur ce téléphone.": "Waiting to be sent: it is kept on this phone.",
 
     // ---------- Alignement sur les maquettes (cas particuliers, code, accueil) ----------
     "Cette carte a déjà servi": "This card has already been used",

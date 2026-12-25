@@ -489,3 +489,27 @@ a.btn-continuer.est-bleu:hover { background: var(--ev-ocean); filter: brightness
 /* ---------- Code de secours : erreur dans le champ ---------- */
 .champ-code.est-erreur { border-color: var(--ev-brique); }
 .ev-erreur-code { margin: 0.5rem 0 0; color: var(--ev-brique); font-size: 0.85rem; }
+
+/* ---------- Bulletin : ronds colorés avec initiales (maquette « Bulletin ») ---------- */
+.pastille-couleur-1 { background: var(--ev-mandarine); color: #fff; }
+.pastille-couleur-2 { background: var(--ev-emeraude); color: #fff; }
+.pastille-couleur-3 { background: var(--ev-ocean); color: #fff; }
+.pastille-couleur-4 { background: var(--ev-soleil); color: #0e1e3a; }
+.pastille-couleur-5 { background: #8a5cf6; color: #fff; }
+.pastille-couleur-6 { background: var(--ev-brique); color: #fff; }
+
+/* ---------- Confirmation : feuille du bas sur le bulletin grisé (maquette « 2 · Confirmation ») ---------- */
+.fond-bulletin { list-style: none; pointer-events: none; opacity: 0.75; padding-bottom: 22rem; }
+.fond-bulletin .resume-ligne { margin-bottom: 0.75rem; }
+.ev-voile { position: fixed; inset: 0; background: rgba(40, 40, 50, 0.35); z-index: 20; }
+.ev-feuille { position: fixed; z-index: 21; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 30rem; padding: 0.6rem 1.25rem 1.25rem; background: var(--ev-surface); border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12); }
+.ev-poignee { display: block; width: 2.5rem; height: 4px; margin: 0 auto 1rem; border-radius: 2px; background: var(--ev-bordure); }
+.ev-surtitre { margin: 0 0 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ev-texte-doux); }
+.resume-ligne { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid var(--ev-bordure); border-radius: 1rem; background: var(--ev-surface); }
+.resume-ligne.est-choisi { border: 2px solid var(--ev-ocean); background: var(--ev-ocean-clair); }
+.coche-ronde { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ev-ocean); color: #fff; font-size: 0.8rem; }
+.verif-halo.est-soleil { background: var(--ev-soleil-halo); }
+.verif-halo.est-soleil .verif-bouclier { background: var(--ev-soleil); color: #0e1e3a; }
+#puces-sceau { margin-top: 1.25rem; }
+.recu.mt-4 { border: 0; background: none; padding: 0; }
+.recu.mt-4 .recu-code { font-size: 0.85rem; letter-spacing: 0.04em; color: var(--ev-texte); }

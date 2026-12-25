@@ -14,23 +14,42 @@
   document.getElementById("titre-election").textContent = fiche.titre;
   document.getElementById("modifier").href = Electeur.adresse("electeur-bulletin", id);
 
-  const resume = document.getElementById("resume");
-  const ligne = (texte, detail) => {
+  document.getElementById("question").textContent = fiche.question;
+  const initiales = (nom) => nom.trim().split(/\s+/).slice(0, 2).map((m) => m[0]).join("").toUpperCase();
+  const carte = (nom, i, detail, choisi) => {
     const li = document.createElement("li");
-    li.className = "resume-ligne";
+    li.className = "resume-ligne" + (choisi ? " est-choisi" : "");
+    const rond = document.createElement("span");
+    rond.className = i === null ? "pastille pastille-neutre" : `pastille pastille-couleur-${(i % 6) + 1}`;
+    rond.textContent = i === null ? "–" : initiales(nom);
+    const textes = document.createElement("span");
+    textes.className = "flex-grow-1";
     const a = document.createElement("strong");
-    a.textContent = texte;
-    li.append(a);
+    a.className = "d-block";
+    a.textContent = nom;
+    textes.append(a);
     if (detail) {
-      const b = document.createElement("span");
+      const b = document.createElement("small");
       b.className = "detail";
       b.textContent = detail;
-      li.append(b);
+      textes.append(b);
     }
-    resume.append(li);
+    li.append(rond, textes);
+    if (choisi) {
+      const coche = document.createElement("span");
+      coche.className = "coche-ronde";
+      coche.textContent = "✓";
+      li.append(coche);
+    }
+    return li;
   };
-  if (choix.blanc) ligne(Textes.t("Vote blanc"));
-  else choix.votes.forEach((v, i) => v > 0 && ligne(fiche.choix[i], fiche.type === "pondere" ? Textes.pluriel(v, "{n} point", "{n} points") : ""));
+  // Votre choix (dans la feuille du bas) ; le bulletin reste visible, grisé, derrière.
+  const resume = document.getElementById("resume");
+  if (choix.blanc) resume.append(carte(Textes.t("Vote blanc"), null, Textes.t("Aucun candidat"), true));
+  else choix.votes.forEach((v, i) => v > 0 && resume.append(carte(fiche.choix[i], i, fiche.type === "pondere" ? Textes.pluriel(v, "{n} point", "{n} points") : "", true)));
+  const fond = document.getElementById("fond");
+  fiche.choix.forEach((nom, i) => fond.append(carte(nom, i, "", !choix.blanc && choix.votes[i] > 0)));
+  fond.append(carte(Textes.t("Vote blanc"), null, Textes.t("Aucun candidat"), !!choix.blanc));
 
   const bouton = document.getElementById("voter");
   const erreur = document.getElementById("erreur");
@@ -50,7 +69,7 @@
         console.error("Envoi du vote :", e);
         erreur.textContent = Textes.t("Le vote n'a pas pu être scellé. Réessayez.");
         erreur.hidden = false;
-        libelle.textContent = Textes.t("Maintenez pour voter");
+        libelle.textContent = Textes.t("Maintenir pour voter");
         bouton.disabled = false;
         maintien.reinitialiser();
       }

@@ -24,8 +24,10 @@
     pondere: Textes.t("Répartissez {points} points entre les options.", { points: fiche.regle.points }),
   }[fiche.type];
   document.getElementById("consigne").textContent = consigne;
+  document.getElementById("consigne").hidden = fiche.type === "unique"; // la maquette n'ajoute rien sous la question
 
-  const PASTILLES = ["pastille", "pastille-1", "pastille-2"];
+  // Maquette « Bulletin » : un rond coloré avec les initiales du candidat (mêmes couleurs que les résultats).
+  const initiales = (nom) => nom.trim().split(/\s+/).slice(0, 2).map((m) => m[0]).join("").toUpperCase();
   const votes = new Array(fiche.choix.length).fill(0);
   let blanc = false;
   const sauvegarde = Electeur.choix(id);
@@ -46,7 +48,7 @@
   const lignes = [];
   fiche.choix.forEach((nom, i) => {
     const ligne = el(fiche.type === "pondere" ? "div" : "label", "choix d-flex align-items-center gap-3 p-3 mb-3"); // un <label> renverrait un clic sur « − »
-    const pastille = el("span", PASTILLES[i % PASTILLES.length], String(i + 1));
+    const pastille = el("span", `pastille pastille-couleur-${(i % 6) + 1}`, initiales(nom));
     const textes = el("span", "flex-grow-1");
     textes.append(el("strong", "d-block", nom));
     ligne.append(pastille, textes);
@@ -97,7 +99,7 @@
     rafraichir();
   });
   const textesBlanc = el("span", "flex-grow-1");
-  textesBlanc.append(el("strong", "d-block", Textes.t("Vote blanc")), el("small", "", Textes.t("Je ne souhaite soutenir aucune option")));
+  textesBlanc.append(el("strong", "d-block", Textes.t("Vote blanc")), el("small", "", Textes.t("Aucun candidat")));
   ligneBlanc.append(entreeBlanc, el("span", "pastille pastille-neutre", "–"), textesBlanc, el("span", "coche", "✓"));
   zone.append(ligneBlanc);
 
