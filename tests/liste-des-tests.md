@@ -46,3 +46,35 @@ Test automatique, hors navigateur : `node tests/reseau-node/scenario.js`. Essai 
 | BF35, BF36 | Rattacher une élection, annuler une carte | Les électeurs le reçoivent ; la carte annulée est refusée | |
 | BF09 | Appairer un second appareil de l'organisateur | Même symbole sur les deux écrans, puis transfert | |
 | BF33 | Rejoindre en spectateur | Il voit le registre et ne peut pas voter | |
+
+---
+
+## Erna · Parcours électeur
+
+Tests automatiques : `electeur.html` (et `verification.html` pour le reçu). Les écrans se testent aussi avec `?langue=en` et en thème sombre.
+
+| BF | Action | Résultat attendu | Résultat obtenu |
+|---|---|---|---|
+| BF13 | Scanner une carte avec l'appareil photo | L'écran de vérification s'ouvre ; la barre d'adresse ne montre plus les informations de la carte | |
+| BF13 | Ouvrir E-vote sans carte, saisir le code de secours (8 caractères) | La carte est reconnue et on arrive sur la vérification | |
+| BF13 | Saisir un code faux | Écran « Code non reconnu » avec un lien pour réessayer | |
+| BF14 | Scanner une carte valide | Les trois étapes de la vérification se déroulent, puis le bulletin s'affiche | |
+| BF14 | Scanner une carte dont le lien est coupé ou modifié | Écran « Carte illisible », aucun bulletin | |
+| BF15 | Ouvrir le bulletin pour chaque type de scrutin de l'élection d'essai | Le bulletin correspond au type (choix unique, multiple, classement, etc.) et refuse une sélection invalide | |
+| BF16 | Maintenir le bouton de vote, puis le relâcher trop tôt | Le vote ne part que si le bouton est maintenu jusqu'au bout | |
+| BF16 | Ouvrir la fenêtre de confirmation, puis annuler | On revient au bulletin, rien n'est envoyé | |
+| BF16 | Voter, puis regarder le sceau et les détails du reçu | Le sceau s'affiche ; le code du reçu (XXXX-XXXX-XXXX-XXXX) est lisible et copiable | |
+| BF16 | Couper le Wi-Fi pendant l'écran | Le bandeau réseau apparaît, discret ; il disparaît au retour du réseau | |
+| BF38 | Scanner une carte déjà utilisée | « Cette carte a déjà été utilisée », lien vers le suivi | |
+| BF38 | Scanner une carte avant l'ouverture du vote | « Le vote n'est pas encore ouvert », bouton « Réessayer » | |
+| BF38 | Scanner une carte après la clôture | « Le vote est terminé », lien vers le dépouillement | |
+| BF38 | Scanner une carte annulée | « Cette carte a été annulée », renvoi vers l'organisateur | |
+| BF38 | Ouvrir un lien sans joindre aucun appareil de l'élection | « Connexion interrompue » avec bouton pour réessayer | |
+| BF38 | Voter en mode avion | « Vote en attente d'envoi » ; le vote part seul au retour du réseau | |
+| BF37 | Scanner une carte rattachée à deux élections | « Mes élections » liste les deux, chacune avec son état | |
+| BF37, BF19 | Voter dans l'une des deux | Elle affiche « ✓ Voté » ; l'autre reste votable | |
+| BF19 | Depuis « Mes élections » ou la confirmation, ouvrir En direct | La page En direct s'ouvre sur la bonne élection | |
+| — | Passer en anglais (`?langue=en`), puis en thème sombre | Tous les textes sont traduits, rien n'est illisible | |
+| — | Rafraîchir la page à chaque écran du parcours | On revient au même écran, rien n'est perdu | |
+| — | Parcours complet : scan, vérification, vote, reçu, chrono | Moins de 30 secondes, sans jamais être perdu | |
+| — | Refaire le parcours sur chaque téléphone listé dans `telephones.md` | Affichage correct (pas de texte coupé, boutons atteignables au pouce) | |

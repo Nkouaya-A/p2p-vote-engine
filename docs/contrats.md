@@ -433,7 +433,15 @@ Autres variables : `--ev-police-titre`, `--ev-police-texte`, `--ev-rayon-s` (14 
 
 ### Composants maison (Erna, `js/interface/composants.js`)
 
-À écrire au sprint 2 : bouton à maintenir, fenêtre de confirmation, bandeau réseau. Leurs classes seront ajoutées ici.
+Écrits dans `js/interface/composants.js` (classe `Composants`, styles dans `css/electeur.css`) :
+
+| Composant | Appel | Classes CSS |
+|---|---|---|
+| Bouton à maintenir | `Composants.boutonAMaintenir(bouton, { duree, surValide })` | `.ev-maintenir` (variable `--progression` de 0 à 1) |
+| Fenêtre de confirmation | `Composants.confirmer({ titre, texte, oui, non })` → `Promise<boolean>` | `.ev-fenetre` |
+| Bandeau réseau | `Composants.bandeauReseau(element, { idElection })` | `.ev-bandeau-reseau` (+ `.est-succes`, `.est-attention`, `.est-erreur`) |
+
+Données de l'électeur (table `cartes`, contrat 5) : `{ idElection, lien: { e, o }, tampons: [{ publique, privee } × 3], code, luLe }`. Le réseau lit `lien` pour vérifier la fiche reçue.
 
 ### Navigation (`js/interface/navigation.js`)
 

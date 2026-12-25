@@ -179,6 +179,7 @@ class TableauDeBord {
     this.compte = new CompteARebours(dossier.fiche.fin);
     this.fenetre = new FenetreCloture(() => this.cloturer());
     this.dernierTotal = null;
+    this.clotureEnCours = false;
     this.$ = (id) => document.getElementById(id);
   }
 
@@ -191,6 +192,8 @@ class TableauDeBord {
     tableau.afficherEtat();
     tableau.ecouter();
     await tableau.rafraichir();
+    // Le vote est déjà ouvert (ou clos) : on redevient l'hôte du réseau après un rechargement.
+    if (!demo && dossier.election.etat !== "attente") await tableau.connecter();
     tableau.compter();
     setInterval(() => tableau.compter(), 1000);
     setInterval(() => tableau.rafraichir(), 5000);
@@ -252,29 +255,57 @@ class TableauDeBord {
     this.$("cloture-titre").textContent = etat === "clos" || etat === "depouille" ? "Vote clôturé" : "Clôture dans";
   }
 
+  /** L'organisateur est l'hôte : les électeurs reçoivent la fiche et lui envoient leurs bulletins. */
+  async connecter() {
+    try {
+      await Reseau.rejoindre(this.dossier.id, "organisateur");
+      return true;
+    } catch (erreur) {
+      console.error("Réseau indisponible :", erreur);
+      this.activite.ajouter("Réseau indisponible", "vérifiez la connexion, puis rechargez la page", "est-attention");
+      return false;
+    }
+  }
+
   async changerEtat(etat) {
     if (this.demo) this.dossier.election = { ...this.dossier.election, etat };
     else await this.dossier.changerEtat(etat);
-    if (typeof Reseau !== "undefined" && Reseau.diffuser) Reseau.diffuser(etat === "ouvert" ? "OUVERTURE" : "CLOTURE", { idElection: this.dossier.id });
     this.afficherEtat();
   }
 
   async cloturer() {
+    if (this.clotureEnCours) return;
+    this.clotureEnCours = true;
     this.fenetre.fermer();
-    await this.changerEtat("clos");
-    this.activite.ajouter("Vote clôturé", "plus aucun bulletin accepté", "est-succes");
+    try {
+      if (!this.demo) {
+        // Ordre de clôture signé (contrat 8) : il contient la clé qui ouvrira les bulletins.
+        const { id, cles } = this.dossier;
+        const ordre = await Securite.signerCloture(id, cles.signature, await Securite.exporterPrivee(cles.scellement));
+        await Reseau.cloturer(ordre);
+        this.dossier.election = await Stockage.lire("elections", id); // garde l'ordre rangé par le réseau
+      }
+      await this.changerEtat("clos");
+      this.activite.ajouter("Vote clôturé", "plus aucun bulletin accepté", "est-succes");
+    } catch (erreur) {
+      console.error("Clôture impossible :", erreur);
+      this.activite.ajouter("Clôture impossible", erreur.message, "est-attention");
+    } finally {
+      this.clotureEnCours = false;
+    }
   }
 
   ecouter() {
     this.$("action").addEventListener("click", async () => {
       const etat = this.dossier.election.etat;
-      if (etat === "attente") await this.changerEtat("ouvert");
+      if (etat === "attente") {
+        if (this.demo || (await this.connecter())) await this.changerEtat("ouvert");
+      }
       else if (etat === "ouvert") this.fenetre.ouvrir(this.dernierLu ? this.dernierLu.total : 0, this.dossier.fiche.electeurs);
       else Navigation.aller("resultats");
     });
-    // Branchement du réseau (Titi) dès que son module est fusionné
+    // Les nouveaux votes sont ajoutés par rafraichir(), à partir du registre.
     if (typeof Reseau !== "undefined" && Reseau.surMessage) {
-      Reseau.surMessage("BULLETIN", () => this.activite.ajouter("Nouveau vote reçu"));
       Reseau.surMessage("BONJOUR", () => this.activite.ajouter("Un appareil a rejoint l'élection", "", "est-succes"));
     }
   }
