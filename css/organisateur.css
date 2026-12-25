@@ -308,3 +308,17 @@
 @media (min-width: 576px) and (max-width: 991.98px) { .ev-etapes { flex-wrap: wrap; } }
 .ev-barre-superieure .ev-contexte { white-space: nowrap; }
 @media (max-width: 399.98px) { .ev-barre-superieure .ev-contexte { display: none; } }
+
+/* ---------- Gérer les cartes (maquette « Cartes de vote · gestion ») ---------- */
+.ev-gestion-cartes .ev-qr-rattachement { flex: none; width: 96px; height: 96px; }
+.ev-code-rattachement { font-family: var(--ev-police-titre); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; color: var(--ev-ocean); }
+.ev-rattachees { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.ev-rattachee { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem 0.9rem; border-radius: 0.9rem; border: 1px solid var(--ev-bordure); background: var(--ev-surface); }
+.ev-rattachee.est-actif { background: var(--ev-ocean-clair); border-color: transparent; }
+.ev-rattachee.est-libre { opacity: 0.7; }
+.ev-gestion-cartes .ev-note.est-succes { background: var(--ev-emeraude-clair); color: var(--ev-emeraude); }
+.ev-gestion-cartes .ev-note.est-attention { background: var(--ev-soleil-halo); color: #8a6a00; }
+.ev-gestion-cartes .ev-aide.ev-succes { color: var(--ev-emeraude); }
+.ev-code-rattachement { white-space: nowrap; }
+.ev-gestion-cartes #bloc-partage > .d-flex { flex-wrap: wrap; }
+@media (max-width: 575.98px) { .ev-code-rattachement { font-size: 1.35rem; } }
